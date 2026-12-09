@@ -194,6 +194,11 @@ body.editing { padding-right: var(--drawer-w); }
   display: grid; grid-template-rows: auto auto 1fr auto;
   padding-top: env(safe-area-inset-top, 0px); padding-right: env(safe-area-inset-right, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
 .drawer-top { display: flex; align-items: center; gap: .5rem; padding: .75rem 1rem; border-bottom: 1px solid var(--line); }
+.drawer-top select { width: auto; min-height: 0; padding: .35rem .4rem; font-size: .88rem; }
+/* View: the site as a device of that size shows it, in a frame over the page (left of the editor) */
+.preview { position: fixed; z-index: 35; top: 0; left: 0; bottom: 0; right: var(--drawer-w); background: var(--pebble); display: grid; place-items: center; overflow: hidden; }
+.device { border: 10px solid #0b0f14; border-radius: 28px; overflow: hidden; background: #0b0f14; transform-origin: center; flex: none; }
+.device iframe { display: block; border: 0; background: var(--ice); }
 .drawer-top strong { font: 700 1.25rem/1 var(--display); flex: 1; }
 .tabs { display: flex; gap: .25rem; overflow-x: auto; padding: .5rem 1rem; border-bottom: 1px solid var(--line); scrollbar-width: thin; }
 .tabs button { font: 600 .88rem/1 var(--body); background: none; border: 0; padding: .5rem .6rem; border-radius: var(--radius); color: var(--muted); cursor: pointer; white-space: nowrap; }
@@ -257,6 +262,7 @@ a, button, summary, label { touch-action: manipulation; }
   body.editing { overflow: hidden; padding-right: 0; }
   .drawer-top { min-height: 60px; }
   .drawer-top strong { font-size: 1.5rem; }
+  #viewSize, .preview { display: none !important; }   /* the phone is the device: no room for another */
   .drawer-body { overscroll-behavior: contain; }
   .page-row { grid-template-columns: 1fr; }
   .swatch { width: 60px; height: 48px; }
@@ -293,6 +299,7 @@ a, button, summary, label { touch-action: manipulation; }
 <footer class="site"><div class="wrap" id="footer"></div></footer>
 <nav class="tabbar" id="tabbar" aria-label="Pages"></nav>
 <div class="more" id="more" hidden><div class="more-back" data-more-close></div><ul id="moreList" aria-label="More pages"></ul></div>
+<div class="preview" id="preview" hidden><div class="device" id="device"><iframe id="previewFrame" title="The site at this device's size"></iframe></div></div>
 <aside class="drawer" id="drawer" hidden aria-label="Site editor"></aside>
 
 <script>
@@ -725,6 +732,7 @@ function renderMain() {
   if (pi < 0) { main.innerHTML = "<p>No pages. Open the editor and add one.</p>"; return; }
   const p = content.pages[pi];
   main.innerHTML = (R[p.type] || R.text)(p, pi);
+  if (viewSize) sendPreview(false);
   if (canEdit()) main.querySelectorAll("[data-edit]").forEach(el => { try { el.contentEditable = "plaintext-only"; } catch (e) {} if (el.contentEditable !== "plaintext-only") el.contentEditable = "true"; el.spellcheck = true; });
 }
 /* The page's text is editable in place only while an editor is signed in with the editor open. */
@@ -940,7 +948,7 @@ const pinFirst = (rows, i) => i < 0 ? rows : [...rows.filter(x => x.i === i), ..
 function renderDrawer() {
   const d = document.getElementById("drawer");
   const scroll = d.querySelector(".drawer-body")?.scrollTop || 0;
-  const top = `<div class="drawer-top"><strong>Edit site</strong>${act("close", "Close", `aria-label="Close the editor"`)}</div>`;
+  const top = `<div class="drawer-top"><strong>Edit site</strong><select id="viewSize" aria-label="View the site as">${Object.entries(VIEW_SIZES).map(([k, l]) => `<option value="${k}"${k === viewSize ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>${act("close", "Close", `aria-label="Close the editor"`)}</div>`;
   if (!session) {
     d.innerHTML = top + `<div class="drawer-body" style="grid-row:3">${signInHtml()}</div>`;
     if (EDITING_SET_UP && !busy) showSignInButton();
@@ -956,6 +964,7 @@ function renderDrawer() {
 }
 function setEditing(on) {
   editing = on; document.body.classList.toggle("editing", on);
+  if (!on && viewSize) setView("");
   document.getElementById("drawer").hidden = !on;
   document.getElementById("editToggle").textContent = on ? "Close editor" : "Edit site";
   // Still signed in from earlier in this tab (the token lasts about an hour): straight in.
@@ -979,7 +988,7 @@ drawer.addEventListener("input", e => {
   setPath(path, e.target.type === "checkbox" ? e.target.checked : e.target.value);
   markDirty(); softRender();
 });
-drawer.addEventListener("change", e => { if (e.target.dataset.bind && /\.(date|start|end|kind|darkMode)$/.test(e.target.dataset.bind)) renderDrawer(); });
+drawer.addEventListener("change", e => { if (e.target.id === "viewSize") { setView(e.target.value); return; }  if (e.target.dataset.bind && /\.(date|start|end|kind|darkMode)$/.test(e.target.dataset.bind)) renderDrawer(); });
 drawer.addEventListener("toggle", e => { const s = e.target.querySelector("[data-bind]"); if (e.target.open && s) { const [k, i] = s.dataset.bind.split("."); if (k in openItem) openItem[k] = +i; } }, true);
 document.getElementById("main").addEventListener("input", e => {
   const el = e.target.closest("[data-edit]"); if (!el) return;
@@ -1002,7 +1011,7 @@ document.getElementById("editToggle").addEventListener("click", () => { if (cont
 document.getElementById("tabbar").addEventListener("click", e => { if (e.target.closest("#moreBtn")) setMore(!moreOpen); else if (moreOpen) setMore(false); });
 document.getElementById("more").addEventListener("click", e => { if (e.target.closest("[data-more-close], a")) setMore(false); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && moreOpen) setMore(false); });
-window.addEventListener("hashchange", () => { if (!content) return; moreOpen = false; renderChrome(); renderMain(); if (editing && tab === "page") renderDrawer(); window.scrollTo(0, 0); });
+window.addEventListener("hashchange", () => { if (!content) return; if (viewSize) sendPreview(true); moreOpen = false; renderChrome(); renderMain(); if (editing && tab === "page") renderDrawer(); window.scrollTo(0, 0); });
 
 const move = (arr, i, d) => { const j = i + d; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; };
 const curPage = () => content.pages.find(p => p.slug === currentSlug());
@@ -1091,6 +1100,39 @@ drawer.addEventListener("click", e => {
   if (editing) renderAll();
 });
 
+/* ---- View: the site at a device's size, while editing ----
+   The editor's View picks a size; the page then shows itself (?preview) in a frame of that size over the page, scaled
+   down to fit when it's bigger than the room. The frame gets the editor's content as it is, unsaved changes and
+   uploads included, each time the page is drawn here, and follows this page's address (the page being edited); it
+   can be browsed on its own. Not on a phone (the editor fills the screen). */
+const PREVIEW = new URLSearchParams(location.search).has("preview");
+const VIEW_SIZES = { "": "View: editing", "375x667": "iPhone SE", "393x852": "iPhone 16", "430x932": "iPhone 16 Pro Max", "360x780": "Android phone",
+  "744x1133": "iPad mini", "820x1180": "iPad", "1180x820": "iPad, sideways", "1366x900": "Laptop" };
+let viewSize = "";
+const frame = document.getElementById("previewFrame");
+function setView(size) {
+  viewSize = size; document.getElementById("preview").hidden = !size;
+  if (!size) { frame.removeAttribute("src"); return; }
+  const [w, h] = size.split("x").map(Number); frame.width = w; frame.height = h; fitPreview();
+  if (!frame.getAttribute("src")) frame.src = location.pathname + "?preview" + location.hash;   // it asks for the content once loaded
+}
+function fitPreview() {
+  if (!viewSize) return;
+  const [w, h] = viewSize.split("x").map(Number), pane = document.getElementById("preview");
+  const k = Math.min(1, (pane.clientWidth - 32) / (w + 20), (pane.clientHeight - 32) / (h + 20));
+  document.getElementById("device").style.transform = `scale(${k})`;
+}
+window.addEventListener("resize", fitPreview);
+/* go: also take the frame to this page's address */
+function sendPreview(go) { frame.contentWindow?.postMessage({ content, localImages, slug: go ? currentSlug() : "" }, location.origin); }
+window.addEventListener("message", e => {
+  if (e.origin !== location.origin) return;
+  if (PREVIEW && e.source === parent && e.data.content) {
+    content = e.data.content; Object.assign(localImages, e.data.localImages);
+    if (e.data.slug && currentSlug() !== e.data.slug) location.hash = e.data.slug; else renderAll();
+  } else if (!PREVIEW && e.source === frame.contentWindow && e.data.previewReady) sendPreview(false);
+});
+
 /* Who sees "Edit site": nobody on the public pages, except on a device where an editor has signed in (until they
    sign out). Editors reach the editor at /admin (admin/index.html sends them to /?admin), which shows the button and
    opens the editor. */
@@ -1098,10 +1140,11 @@ const EDITOR_DEVICE_KEY = "inwcc-editor-device";
 const ADMIN_PAGE = new URLSearchParams(location.search).has("admin");
 function showEditButton(on) { document.getElementById("editToggle").hidden = !on; }
 let editorDevice = false; try { editorDevice = localStorage.getItem(EDITOR_DEVICE_KEY) === "1"; } catch (e) {}
-showEditButton(ADMIN_PAGE || editorDevice);
+showEditButton(!PREVIEW && (ADMIN_PAGE || editorDevice));
 
 /* Start: the published content, then the page. */
 (async () => {
+  if (PREVIEW) { parent.postMessage({ previewReady: true }, location.origin); return; }   // the editor sends the content
   try { localStorage.removeItem("inwcc-cms-v1"); } catch (e) {}   // where the mockup kept browser-only edits: retired
   try { content = await loadPublished(); }
   catch (e) { document.getElementById("main").innerHTML = `<p class="sheet">The club's pages couldn't be loaded. Check your connection and reload.</p>`; return; }
@@ -1109,7 +1152,7 @@ showEditButton(ADMIN_PAGE || editorDevice);
   if (ADMIN_PAGE) setEditing(true);
 })();
 /* Offline: sw.js keeps the page, its icons and fonts, so the home-screen app opens without a connection (only over http(s)). */
-if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(() => {});
+if (!PREVIEW && "serviceWorker" in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
 </body>
 </html>
