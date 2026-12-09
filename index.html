@@ -737,11 +737,11 @@ const EDITORS = {
     return `<p class="hint">Tip: with the editor open you can also click any outlined text on the page and type.</p>
       ${f(`pages.${pi}.title`, "Page title")}${p.type !== "home" ? f(`pages.${pi}.intro`, "Intro line", "textarea", 'style="min-height:4rem"') : `<p class="hint">The home page shows the club name, tagline and about text (Look & contact), the next ice time, the latest news and the press links.</p>`}
       ${coll ? `<p class="hint">This page lists entries from the <button type="button" class="btn small" data-tab="${coll}">${TABS[coll]}</button> tab.</p>` : ""}
-      ${p.type !== "home" ? `<p class="label">Sections</p>${p.sections.map((s, si) => `<div class="card">
+      ${p.type !== "home" ? `<p class="label">Sections</p>${act("sec-add", "Add section")}${MARKUP_HINT}${p.sections.map((s, si) => `<div class="card">
         ${f(`pages.${pi}.sections.${si}.heading`, "Heading")}${f(`pages.${pi}.sections.${si}.body`, "Text", "textarea", 'style="min-height:9rem"')}
         ${imageField(`pages.${pi}.sections.${si}.image`)}
         <div class="row">${act("sec-up", "Move up", `data-i="${si}"`)}${act("sec-down", "Move down", `data-i="${si}"`)}${act("sec-del", "Delete section", `data-i="${si}"`, "danger")}</div></div>`).join("")}
-        ${act("sec-add", "Add section")}${MARKUP_HINT}` : ""}`;
+        ` : ""}`;
   },
   pages() {
     return `<p class="hint">The menu shows pages in this order. Hidden pages stay reachable by link.</p>
@@ -909,7 +909,7 @@ const curPage = () => content.pages.find(p => p.slug === currentSlug());
 const slugify = s => (s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "page");
 const ACTIONS = {
   close: () => setEditing(false),
-  "sec-add": () => curPage().sections.push({ heading: "New section", body: "" }),
+  "sec-add": () => curPage().sections.unshift({ heading: "New section", body: "" }),   // new sections go at the top
   "sec-up": i => move(curPage().sections, i, -1), "sec-down": i => move(curPage().sections, i, 1),
   "sec-del": i => curPage().sections.splice(i, 1),
   "pg-up": i => move(content.pages, i, -1), "pg-down": i => move(content.pages, i, 1),
