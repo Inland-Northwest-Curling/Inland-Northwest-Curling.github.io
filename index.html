@@ -608,36 +608,37 @@ const R = {
     const sched = sortedSchedule().map(x => x.e);
     const upcoming = sched.find(e => e.date >= TODAY);
     const next = upcoming || sched[sched.length - 1];
-    const news = sortedBy(content.news, "date").slice(0, 3);
+    const h = content.home;
+    const news = sortedBy(content.news, "date").slice(0, +h.news.count || 0);
     return `<section class="hero">
         ${ed("site.tagline", "p", "tag", s.tagline)}
         ${ed("site.name", "h1", "", s.name)}
         ${ed("site.about", "p", "lede", s.about)}
-        <div class="hero-actions"><a class="btn primary" href="#leagues">Join a league</a><a class="btn" href="#learn">Learn to curl</a><a class="btn" href="#schedule">See the schedule</a></div>
+        ${h.buttons.length ? `<div class="hero-actions">${h.buttons.map((b, i) => `<a class="btn${i ? "" : " primary"}" href="${esc(safeUrl(b.link))}"${safeUrl(b.link)[0] === "#" ? "" : ' target="_blank" rel="noopener"'}>${esc(b.label)}</a>`).join("")}</div>` : ""}
       </section>
       <div class="grid2">
-        <section class="sheet next">
+        ${h.nextIce.show ? `<section class="sheet next">
           <p class="label">${upcoming ? "Next on the ice" : "Most recent ice time"}</p>
           ${next ? `<p class="when">${esc(fmtDate(next.date, true))}</p><p><strong>${esc(next.title)}</strong></p><p class="mono">${esc(slotTime(next))}</p><p class="note">${esc(next.sheet)}${next.notes ? " · " + esc(next.notes) : ""}</p>` : `<p>No ice times posted yet.</p>`}
           <p><a href="#schedule">Full schedule</a></p>
-        </section>
-        <section class="sheet">
-          <p class="label">Where we curl</p>
+        </section>` : ""}
+        ${h.venue.show ? `<section class="sheet">
+          <p class="label">${esc(h.venue.label)}</p>
           <h2>${esc(s.venue.name)}</h2>
           <p>${esc(s.venue.address)}</p>
           <p><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.venue.name + ", " + s.venue.address)}" target="_blank" rel="noopener">Open in maps</a></p>
-          <p class="note">Spectators are welcome any week during the season.</p>
-        </section>
-        <section class="sheet">
-          <p class="label">Latest news</p>
+          ${h.venue.note ? `<p class="note">${esc(h.venue.note)}</p>` : ""}
+        </section>` : ""}
+        ${h.news.show ? `<section class="sheet">
+          <p class="label">${esc(h.news.label)}</p>
           <ul class="list-plain">${news.map(({ e }) => `<li><a href="#news">${esc(e.title)}</a><span class="meta">${esc(fmtDate(e.date))}</span></li>`).join("")}</ul>
-        </section>
-        <section class="sheet press">
-          <p class="label">In the news</p>
-          <ul class="list-plain">${content.press.slice(0, 4).map(x => `<li><a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(x.title)}</a><span class="meta">${esc(x.source)}</span></li>`).join("")}</ul>
-        </section>
+        </section>` : ""}
+        ${h.press.show ? `<section class="sheet press">
+          <p class="label">${esc(h.press.label)}</p>
+          <ul class="list-plain">${content.press.slice(0, +h.press.count || 0).map(x => `<li><a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(x.title)}</a><span class="meta">${esc(x.source)}</span></li>`).join("")}</ul>
+        </section>` : ""}
       </div>
-      <section class="sheet" style="margin-top:1.25rem"><p class="label">Support the club</p><p style="margin:.4rem 0 .8rem">Donations help the club grow curling in the Spokane and Coeur d'Alene area.</p><a class="btn primary" href="${esc(safeUrl(s.donateUrl))}" target="_blank" rel="noopener">Donate</a></section>`;
+      ${h.support.show ? `<section class="sheet" style="margin-top:1.25rem"><p class="label">${esc(h.support.label)}</p><p style="margin:.4rem 0 .8rem">${esc(h.support.text)}</p><a class="btn primary" href="${esc(safeUrl(s.donateUrl))}" target="_blank" rel="noopener">${esc(h.support.button)}</a></section>` : ""}`;
   },
   text(p, pi) { return pageHead(p, pi) + `<div class="stack">${sectionsHtml(p, pi)}</div>`; },
   schedule(p, pi) {
@@ -731,6 +732,26 @@ const imageField = path => f(path, "Image address (optional)", "url") +
   `<div class="row">${act("img-up", "Upload an image", `data-path="${path}"` + (busy ? " disabled" : ""))}<span class="hint">or paste an image's web address above.</span></div>`;
 const MARKUP_HINT = `<p class="hint">Blank line starts a new paragraph. Start a line with "- " for a list, "## " for a subheading. Links: [text](https://...). Bold: **text**.</p>`;
 
+/* The home page's own pieces (content.home): the buttons under the about text, then each card - shown or hidden,
+   its heading and text. The club name, tagline and about text are in Look & contact; the cards' entries come from
+   their tabs (Schedule, News), the press links are edited here. */
+const homeEditor = () => {
+  const h = content.home, card = (key, title, body) => `<div class="card"><p class="label">${title}</p>${f(`home.${key}.show`, "Show on the home page", "checkbox")}${body}</div>`;
+  return `<p class="hint">The club name, tagline and about text are in Look & contact.</p>
+    <div class="card"><p class="label">Buttons</p><p class="hint">Under the about text; the first is highlighted. A link is a page (#schedule) or a web address.</p>
+      ${h.buttons.map((b, i) => `<div class="row">${f(`home.buttons.${i}.label`, "Text")}${f(`home.buttons.${i}.link`, "Link")}</div>
+        <div class="row">${act("home-btn-up", "Up", `data-i="${i}"`)}${act("home-btn-down", "Down", `data-i="${i}"`)}${act("home-btn-del", "Delete button", `data-i="${i}"`, "danger")}</div>`).join("")}
+      <div>${act("home-btn-add", "Add button")}</div></div>
+    ${card("nextIce", "Next ice time", `<p class="hint">The next entry from the Schedule tab.</p>`)}
+    ${card("venue", "Where we curl", `${f("home.venue.label", "Heading")}${f("home.venue.note", "Note under the address")}<p class="hint">The venue and address are in Look & contact.</p>`)}
+    ${card("news", "Latest news", `${f("home.news.label", "Heading")}${f("home.news.count", "How many posts", "number", 'min="1" max="20"')}`)}
+    ${card("press", "In the news", `${f("home.press.label", "Heading")}${f("home.press.count", "How many links", "number", 'min="1" max="20"')}
+      ${content.press.map((x, i) => `<details class="card"><summary>${esc(x.title || "Untitled")}</summary>${f(`press.${i}.title`, "Title")}${f(`press.${i}.source`, "Source")}${f(`press.${i}.url`, "Link", "url")}
+        <div class="row">${act("press-up", "Up", `data-i="${i}"`)}${act("press-down", "Down", `data-i="${i}"`)}${act("press-del", "Delete link", `data-i="${i}"`, "danger")}</div></details>`).join("")}
+      <div>${act("press-add", "Add link")}</div>`)}
+    ${card("support", "Support the club", `${f("home.support.label", "Heading")}${f("home.support.text", "Text", "textarea", 'style="min-height:4rem"')}${f("home.support.button", "Button text")}<p class="hint">The button goes to the Donate link in Look & contact.</p>`)}`;
+};
+
 const TABS = { page: "This page", pages: "Pages", schedule: "Schedule", news: "News", events: "Events", rates: "Rates", look: "Look & contact", data: "Export" };
 const tabsShown = () => editorsState ? { ...TABS, editors: "Editors" } : TABS;   // Editors: admins only
 const EDITORS = {
@@ -739,7 +760,7 @@ const EDITORS = {
     if (!p) return "<p>No page selected.</p>";
     const coll = { schedule: "schedule", news: "news", events: "events", rates: "rates" }[p.type];
     return `<p class="hint">Tip: with the editor open you can also click any outlined text on the page and type.</p>
-      ${f(`pages.${pi}.title`, "Page title")}${p.type !== "home" ? f(`pages.${pi}.intro`, "Intro line", "textarea", 'style="min-height:4rem"') : `<p class="hint">The home page shows the club name, tagline and about text (Look & contact), the next ice time, the latest news and the press links.</p>`}
+      ${f(`pages.${pi}.title`, "Page title")}${p.type !== "home" ? f(`pages.${pi}.intro`, "Intro line", "textarea", 'style="min-height:4rem"') : homeEditor()}
       ${coll ? `<p class="hint">This page lists entries from the <button type="button" class="btn small" data-tab="${coll}">${TABS[coll]}</button> tab.</p>` : ""}
       ${p.type !== "home" ? `<p class="label">Sections</p>${act("sec-add", "Add section")}${MARKUP_HINT}${p.sections.map((s, si) => `<div class="card">
         ${f(`pages.${pi}.sections.${si}.heading`, "Heading")}${f(`pages.${pi}.sections.${si}.body`, "Text", "textarea", 'style="min-height:9rem"')}
@@ -913,6 +934,12 @@ const curPage = () => content.pages.find(p => p.slug === currentSlug());
 const slugify = s => (s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "page");
 const ACTIONS = {
   close: () => setEditing(false),
+  "home-btn-add": () => content.home.buttons.push({ label: "New button", link: "#home" }),
+  "home-btn-up": i => move(content.home.buttons, i, -1), "home-btn-down": i => move(content.home.buttons, i, 1),
+  "home-btn-del": i => content.home.buttons.splice(i, 1),
+  "press-add": () => content.press.unshift({ title: "New link", source: "", url: "https://" }),
+  "press-up": i => move(content.press, i, -1), "press-down": i => move(content.press, i, 1),
+  "press-del": i => content.press.splice(i, 1),
   "sec-add": () => curPage().sections.unshift({ heading: "New section", body: "" }),   // new sections go at the top
   "sec-up": i => move(curPage().sections, i, -1), "sec-down": i => move(curPage().sections, i, 1),
   "sec-del": i => curPage().sections.splice(i, 1),
@@ -979,7 +1006,7 @@ drawer.addEventListener("click", e => {
   const b = e.target.closest("[data-act]"); if (!b || b.disabled) return;
   const r = ACTIONS[b.dataset.act](b.dataset.i != null ? +b.dataset.i : undefined, b);
   if (r === "keep") return;
-  if (/^(sec|pg|sch|news|ev|rate)-/.test(b.dataset.act) && b.dataset.act !== "pg-go") markDirty();   // the site's content changed
+  if (/^(sec|pg|sch|news|ev|rate|home|press)-/.test(b.dataset.act) && b.dataset.act !== "pg-go") markDirty();   // the site's content changed
   if (editing) renderAll();
 });
 

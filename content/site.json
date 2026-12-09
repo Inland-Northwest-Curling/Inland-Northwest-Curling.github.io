@@ -31,6 +31,46 @@
     ],
     "about": "Inland Northwest Curling Club is an organization committed to teaching, promoting encouraging the good sportsmanship of curling to people of all ages and physical abilities. We are working to create programs for youth and adults to experience the great sport of curling. We host Learn to Curls, open and beginner leagues, as well as private events."
   },
+  "home": {
+    "buttons": [
+      {
+        "label": "Join a league",
+        "link": "#leagues"
+      },
+      {
+        "label": "Learn to curl",
+        "link": "#learn"
+      },
+      {
+        "label": "See the schedule",
+        "link": "#schedule"
+      }
+    ],
+    "nextIce": {
+      "show": true
+    },
+    "venue": {
+      "show": true,
+      "label": "Where we curl",
+      "note": "Spectators are welcome any week during the season."
+    },
+    "news": {
+      "show": true,
+      "label": "Latest news",
+      "count": 3
+    },
+    "press": {
+      "show": true,
+      "label": "In the news",
+      "count": 4
+    },
+    "support": {
+      "show": true,
+      "label": "Support the club",
+      "text": "Donations help the club grow curling in the Spokane and Coeur d'Alene area.",
+      "button": "Donate"
+    }
+  },
   "pages": [
     {
       "slug": "home",
