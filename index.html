@@ -849,7 +849,7 @@ const SECTION_TYPES = {
         <div class="row">${f(`schedule.${i}.start`, "Starts", "time")}${f(`schedule.${i}.end`, "Ends", "time")}</div>
         ${f(`schedule.${i}.title`, "What")}${f(`schedule.${i}.sheet`, "Where / sheet")}${f(`schedule.${i}.notes`, "Notes")}${f(`schedule.${i}.placeholder`, "Mark as placeholder", "checkbox")}
         <div class="row">${act("sch-dup", "Copy to next week", `data-i="${i}"`)}${act("sch-del", "Delete", `data-i="${i}"`, "danger")}</div></details>`).join(""),
-    add: () => act("sch-add", "Add entry", "", "primary") },
+    add: () => act("sch-add", "Add event", "", "primary") },
   newsList: { name: "News posts", bare: true, make: { width: "full" },
     html: () => `<div class="stack">${sortedBy(content.news, "date").map(({ e, i }) => `<article class="sheet post prose">
       ${ed(`news.${i}.title`, "h2", "", e.title)}<p class="post-meta">${esc(fmtDate(e.date))} · ${esc(e.author)}</p>
