@@ -191,7 +191,7 @@ body.can-edit main [data-edit]:focus { outline: 2px solid var(--blue); }
 :root { --drawer-w: clamp(340px, 40vw, 460px); }
 body.editing { padding-right: var(--drawer-w); }
 .drawer { position: fixed; z-index: 40; top: 0; right: 0; bottom: 0; width: var(--drawer-w); background: var(--surface); border-left: 1px solid var(--line);
-  display: grid; grid-template-rows: auto auto 1fr auto;
+  display: grid; grid-template-rows: auto auto 1fr auto auto;
   padding-top: env(safe-area-inset-top, 0px); padding-right: env(safe-area-inset-right, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
 .drawer-top { display: flex; align-items: center; gap: .5rem; padding: .75rem 1rem; border-bottom: 1px solid var(--line); }
 .drawer-top select { width: auto; min-height: 0; padding: .35rem .4rem; font-size: .88rem; }
@@ -204,6 +204,9 @@ body.editing { padding-right: var(--drawer-w); }
 .tabs button { font: 600 .88rem/1 var(--body); background: none; border: 0; padding: .5rem .6rem; border-radius: var(--radius); color: var(--muted); cursor: pointer; white-space: nowrap; }
 .tabs button[aria-selected="true"] { background: var(--pebble); color: var(--ink); }
 .drawer-body { overflow-y: auto; padding: 1rem; display: grid; gap: .9rem; align-content: start; -webkit-overflow-scrolling: touch; }
+/* the tab's Add bar: under the list, always in view whatever the scroll (the same on every tab) */
+.drawer-add { border-top: 1px solid var(--line); padding: .6rem 1rem; display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; }
+.drawer-add .field { flex: 1 1 9rem; }
 .drawer-foot { border-top: 1px solid var(--line); padding: .6rem 1rem; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .drawer-foot .status { font-size: .82rem; color: var(--muted); flex: 1 1 100%; }
 .card { border: 1px solid var(--line); border-radius: var(--radius); padding: .8rem; display: grid; gap: .6rem; }
@@ -217,8 +220,6 @@ details.card:not([open]) { gap: 0; } /* a closed card is only its summary: no em
 .page-row .kind { font-size: .78rem; color: var(--muted); }
 .hint { font-size: .86rem; color: var(--muted); }
 .confirm { background: var(--warn-bg); color: var(--warn-ink); border-radius: var(--radius); padding: .7rem; display: grid; gap: .5rem; }
-table.edit-rates { width: 100%; border-collapse: collapse; }
-table.edit-rates td { padding: .2rem; vertical-align: top; }
 .swatch { width: 44px; height: 40px; padding: 2px; }
 @media (prefers-reduced-motion: no-preference) { .drawer { animation: slidein .18s ease-out; } @keyframes slidein { from { transform: translateX(24px); opacity: .6; } } }
 
@@ -808,12 +809,28 @@ const homeEditor = () => {
         <div class="row">${act("home-btn-up", "Up", `data-i="${i}"`)}${act("home-btn-down", "Down", `data-i="${i}"`)}${act("home-btn-del", "Delete button", `data-i="${i}"`, "danger")}</div>`).join("")}
       <div>${act("home-btn-add", "Add button")}</div></div>
     <p class="label">Sections</p>
-    <div class="card"><div class="field"><label for="newHomeSec">Add a section</label><select id="newHomeSec">${Object.entries(HOME_SECTIONS).map(([k, t]) => `<option value="${k}">${t.name}</option>`).join("")}</select></div>
-      <div>${act("hsec-add", "Add section", "", "primary")}</div></div>
     ${h.sections.map((x, i) => HOME_SECTIONS[x.type] ? `<div class="card"><p class="label">${HOME_SECTIONS[x.type].name}</p>
       <div class="row">${f(hs(i, "show"), "Show on the home page", "checkbox")}${sel(hs(i, "width"), "Width", { half: "Half (two side by side)", full: "Full" })}</div>
       ${HOME_SECTIONS[x.type].fields(i)}
       <div class="row">${act("hsec-up", "Move up", `data-i="${i}"`)}${act("hsec-down", "Move down", `data-i="${i}"`)}${act("hsec-del", "Delete section", `data-i="${i}"`, "danger")}</div></div>` : "").join("")}`;
+};
+
+/* Each tab's Add bar (the drawer's row under the list): what's added and its button; "" for a tab with none. */
+const ADD = {
+  page() {
+    const p = curPage(); if (!p) return "";
+    if (p.type === "home") return `<div class="field"><label for="newHomeSec">Add a section</label><select id="newHomeSec">${Object.entries(HOME_SECTIONS).map(([k, t]) => `<option value="${k}">${t.name}</option>`).join("")}</select></div>${act("hsec-add", "Add section", "", "primary")}`;
+    return act("sec-add", "Add section", "", "primary");
+  },
+  pages: () => `<div class="field"><label for="newPageTitle">New page's title</label><input id="newPageTitle" placeholder="e.g. Sponsors"></div>
+    <div class="field"><label for="newPageType">Kind</label><select id="newPageType">${Object.entries(PAGE_TYPES).filter(([k]) => k !== "home").map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select></div>${act("pg-add", "Add page", "", "primary")}`,
+  schedule: () => act("sch-add", "Add entry", "", "primary"),
+  news: () => act("news-add", "Add post", "", "primary"),
+  events: () => act("ev-add", "Add event", "", "primary"),
+  rates: () => act("rate-add", "Add row", "", "primary"),
+  editors: () => `<div class="field"><label for="newEditorName">Name (shown here and in the site's history)</label><input id="newEditorName" autocomplete="off" maxlength="60" placeholder="e.g. Sam"></div>
+    <div class="field"><label for="newEditorEmail">Google account email (not stored)</label><input id="newEditorEmail" type="email" autocomplete="off" placeholder="name@gmail.com"></div>
+    <label class="row" for="newEditorAdmin"><input id="newEditorAdmin" type="checkbox" style="width:auto"> Admin</label>${act("ed-add", "Add editor", "", "primary")}`
 };
 
 const TABS = { page: "This page", pages: "Pages", schedule: "Schedule", news: "News", events: "Events", rates: "Rates", look: "Look", contact: "Contact", data: "Export" };
@@ -826,7 +843,7 @@ const EDITORS = {
     return `<p class="hint">Tip: with the editor open you can also click any outlined text on the page and type.</p>
       ${f(`pages.${pi}.title`, "Page title")}${p.type !== "home" ? f(`pages.${pi}.intro`, "Intro line", "textarea", 'style="min-height:4rem"') : homeEditor()}
       ${coll ? `<p class="hint">This page lists entries from the <button type="button" class="btn small" data-tab="${coll}">${TABS[coll]}</button> tab.</p>` : ""}
-      ${p.type !== "home" ? `<p class="label">Sections</p>${act("sec-add", "Add section")}${MARKUP_HINT}${p.sections.map((s, si) => `<div class="card">
+      ${p.type !== "home" ? `<p class="label">Sections</p>${MARKUP_HINT}${p.sections.map((s, si) => `<div class="card">
         ${f(`pages.${pi}.sections.${si}.heading`, "Heading")}${f(`pages.${pi}.sections.${si}.body`, "Text", "textarea", 'style="min-height:9rem"')}
         ${imageField(`pages.${pi}.sections.${si}.image`)}
         <div class="row">${act("sec-up", "Move up", `data-i="${si}"`)}${act("sec-down", "Move down", `data-i="${si}"`)}${act("sec-del", "Delete section", `data-i="${si}"`, "danger")}</div></div>`).join("")}
@@ -835,14 +852,10 @@ const EDITORS = {
   pages() {
     return `<p class="hint">The menu shows pages in this order. Hidden pages stay reachable by link.</p>
       ${content.pages.map((p, i) => `<div class="page-row"><div><div class="name">${esc(p.title)}</div><div class="kind">${PAGE_TYPES[p.type] || p.type} · #${esc(p.slug)}${p.nav ? "" : " · hidden from menu"}</div></div>
-        <div class="row">${act("pg-up", "Up", `data-i="${i}" aria-label="Move ${esc(p.title)} up"`)}${act("pg-down", "Down", `data-i="${i}" aria-label="Move ${esc(p.title)} down"`)}${act("pg-nav", p.nav ? "Hide" : "Show", `data-i="${i}"`)}${act("pg-go", "Edit", `data-i="${i}"`)}${act("pg-del", "Remove", `data-i="${i}"`, "danger")}</div></div>`).join("")}
-      <div class="card"><p class="label">Add a page</p>
-        <div class="field"><label for="newPageTitle">Title</label><input id="newPageTitle" placeholder="e.g. Sponsors"></div>
-        <div class="field"><label for="newPageType">Kind</label><select id="newPageType">${Object.entries(PAGE_TYPES).filter(([k]) => k !== "home").map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select></div>
-        ${act("pg-add", "Add page", "", "primary")}</div>`;
+        <div class="row">${act("pg-up", "Up", `data-i="${i}" aria-label="Move ${esc(p.title)} up"`)}${act("pg-down", "Down", `data-i="${i}" aria-label="Move ${esc(p.title)} down"`)}${act("pg-nav", p.nav ? "Hide" : "Show", `data-i="${i}"`)}${act("pg-go", "Edit", `data-i="${i}"`)}${act("pg-del", "Remove", `data-i="${i}"`, "danger")}</div></div>`).join("")}`;
   },
   schedule() {
-    return `<p class="hint">Entries sort themselves by date and time. Leave the times empty for "Time TBA".</p>${act("sch-add", "Add entry", "", "primary")}
+    return `<p class="hint">Entries sort themselves by date and time. Leave the times empty for "Time TBA".</p>
       ${pinFirst(sortedSchedule(), addedEntry).map(({ e, i }) => `<details class="card"${i === openItem.schedule ? " open" : ""}><summary>${esc(fmtDate(e.date, true))} · ${esc(e.start ? fmtTime(e.start) : "TBA")} · ${esc(e.title)}</summary>
         <div class="row">${f(`schedule.${i}.date`, "Date", "date")}${sel(`schedule.${i}.kind`, "Kind", KINDS)}</div>
         <div class="row">${f(`schedule.${i}.start`, "Starts", "time")}${f(`schedule.${i}.end`, "Ends", "time")}</div>
@@ -850,22 +863,21 @@ const EDITORS = {
         <div class="row">${act("sch-dup", "Copy to next week", `data-i="${i}"`)}${act("sch-del", "Delete", `data-i="${i}"`, "danger")}</div></details>`).join("")}`;
   },
   news() {
-    return act("news-add", "Add post", "", "primary") + sortedBy(content.news, "date").map(({ e, i }) => `<details class="card"${i === openItem.news ? " open" : ""}><summary>${esc(e.title || "Untitled")} · ${esc(fmtDate(e.date))}</summary>
+    return sortedBy(content.news, "date").map(({ e, i }) => `<details class="card"${i === openItem.news ? " open" : ""}><summary>${esc(e.title || "Untitled")} · ${esc(fmtDate(e.date))}</summary>
       ${f(`news.${i}.title`, "Title")}<div class="row">${f(`news.${i}.date`, "Date", "date")}${f(`news.${i}.author`, "Author")}</div>
       ${imageField(`news.${i}.image`)}${f(`news.${i}.body`, "Text", "textarea", 'style="min-height:10rem"')}${MARKUP_HINT}
       ${act("news-del", "Delete post", `data-i="${i}"`, "danger")}</details>`).join("");
   },
   events() {
-    return act("ev-add", "Add event", "", "primary") + sortedBy(content.events, "start").map(({ e, i }) => `<details class="card"${i === openItem.events ? " open" : ""}><summary>${esc(e.title || "Untitled")} · ${esc(fmtDate(e.start))}</summary>
+    return sortedBy(content.events, "start").map(({ e, i }) => `<details class="card"${i === openItem.events ? " open" : ""}><summary>${esc(e.title || "Untitled")} · ${esc(fmtDate(e.start))}</summary>
       ${f(`events.${i}.title`, "Title")}<div class="row">${f(`events.${i}.start`, "Starts", "date")}${f(`events.${i}.end`, "Ends", "date")}</div>
       ${f(`events.${i}.time`, "Times (as text)")}<div class="row">${f(`events.${i}.venue`, "Venue")}${f(`events.${i}.price`, "Price")}</div>
       ${f(`events.${i}.body`, "Details", "textarea")}${act("ev-del", "Delete event", `data-i="${i}"`, "danger")}</details>`).join("");
   },
   rates() {
-    return `<p class="hint">Each row is one line of the rates table.</p><div style="overflow-x:auto"><table class="edit-rates"><tbody>
-      ${content.rates.map((r, i) => `<tr><td style="width:100%"><div class="card">${f(`rates.${i}.item`, "What")}<div class="row">${f(`rates.${i}.price`, "Price")}${f(`rates.${i}.notes`, "Notes")}</div>
-        <div class="row">${act("rate-up", "Up", `data-i="${i}"`)}${act("rate-down", "Down", `data-i="${i}"`)}${act("rate-del", "Delete row", `data-i="${i}"`, "danger")}</div></div></td></tr>`).join("")}
-      </tbody></table></div>${act("rate-add", "Add row", "", "primary")}`;
+    return `<p class="hint">Each row is one line of the rates table.</p>
+      ${content.rates.map((r, i) => `<div class="card">${f(`rates.${i}.item`, "What")}<div class="row">${f(`rates.${i}.price`, "Price")}${f(`rates.${i}.notes`, "Notes")}</div>
+        <div class="row">${act("rate-up", "Up", `data-i="${i}"`)}${act("rate-down", "Down", `data-i="${i}"`)}${act("rate-del", "Delete row", `data-i="${i}"`, "danger")}</div></div>`).join("")}`;
   },
   look() {
     const t = content.site.theme, T = "site.theme.";
@@ -905,11 +917,6 @@ const EDITORS = {
       ${s.list.length ? "" : `<p class="hint">No editors added yet.</p>`}
       ${s.list.map((x, i) => `<div class="page-row"><div><div class="name">${esc(x.name)}</div><div class="kind">${x.admin ? "Admin" : "Editor"}${x.id === session.id ? " · you" : ""}${x.email ? " · added, not saved yet" : ""}</div></div>
         <div class="row"><label class="row"><input type="checkbox" data-ed-admin="${i}" style="width:auto"${x.admin ? " checked" : ""}> Admin</label>${act("ed-del", "Remove", `data-i="${i}" aria-label="Remove ${esc(x.name)}"`, "danger")}</div></div>`).join("")}
-      <div class="card"><p class="label">Add an editor</p>
-        <div class="field"><label for="newEditorName">Name (shown here and in the site's history)</label><input id="newEditorName" autocomplete="off" maxlength="60" placeholder="e.g. Sam"></div>
-        <div class="field"><label for="newEditorEmail">Google account email (not stored)</label><input id="newEditorEmail" type="email" autocomplete="off" placeholder="name@gmail.com"></div>
-        <label class="row" for="newEditorAdmin"><input id="newEditorAdmin" type="checkbox" style="width:auto"> Admin (can change this list)</label>
-        <div>${act("ed-add", "Add")}</div></div>
       ${editorsMsg ? `<p class="ph-note" role="alert">${esc(editorsMsg)}</p>` : ""}
       <div>${act("ed-save", "Save editors list", s.dirty && !busy ? "" : "disabled", "primary")}</div>`;
   }
@@ -958,6 +965,7 @@ function renderDrawer() {
   const off = dirty && !busy && !conflict ? "" : " disabled";   // after a refused save, only Load the latest goes on
   d.innerHTML = top + `<div class="tabs" role="tablist">${Object.entries(tabsShown()).map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${tab === k}">${l}</button>`).join("")}</div>
     <div class="drawer-body" role="tabpanel">${noticeHtml()}${EDITORS[tab]()}</div>
+    ${ADD[tab] && ADD[tab]() ? `<div class="drawer-add">${ADD[tab]()}</div>` : ""}
     <div class="drawer-foot"><span class="status" id="saveStatus" aria-live="polite">${esc(saveStatus)}</span>
       ${act("save", "Save", 'id="saveBtn"' + off, "primary")}${act("discard", "Discard changes", 'id="discardBtn"' + off, "danger")}${act("signout", "Sign out")}</div>`;
   d.querySelector(".drawer-body").scrollTop = scroll;
@@ -1019,7 +1027,7 @@ const slugify = s => (s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$
 const ACTIONS = {
   close: () => setEditing(false),
   "hsec-add": () => { const type = document.getElementById("newHomeSec").value;   // new sections go at the top
-    content.home.sections.unshift({ type, show: true, width: "half", ...clone(HOME_SECTIONS[type].make) }); },
+    content.home.sections.unshift({ type, show: true, width: "half", ...clone(HOME_SECTIONS[type].make) }); addedPath = "home.sections.0"; },
   "hsec-up": i => move(content.home.sections, i, -1), "hsec-down": i => move(content.home.sections, i, 1),
   "hsec-del": i => content.home.sections.splice(i, 1),
   "logo-del": () => { content.site.theme.logo = ""; },
@@ -1030,7 +1038,7 @@ const ACTIONS = {
   "press-add": () => content.press.unshift({ title: "New link", source: "", url: "https://" }),
   "press-up": i => move(content.press, i, -1), "press-down": i => move(content.press, i, 1),
   "press-del": i => content.press.splice(i, 1),
-  "sec-add": () => curPage().sections.unshift({ heading: "New section", body: "" }),   // new sections go at the top
+  "sec-add": () => { curPage().sections.unshift({ heading: "New section", body: "" }); addedPath = `pages.${content.pages.indexOf(curPage())}.sections.0`; },   // new sections go at the top
   "sec-up": i => move(curPage().sections, i, -1), "sec-down": i => move(curPage().sections, i, 1),
   "sec-del": i => curPage().sections.splice(i, 1),
   "pg-up": i => move(content.pages, i, -1), "pg-down": i => move(content.pages, i, 1),
@@ -1043,14 +1051,14 @@ const ACTIONS = {
     content.pages.push({ slug, type: document.getElementById("newPageType").value, title, nav: true, intro: "", sections: [] });
     tab = "page"; location.hash = slug;
   },
-  "sch-add": () => { content.schedule.push({ date: TODAY, start: "18:45", end: "20:45", title: "New entry", kind: "league", sheet: "", notes: "", placeholder: false }); addedEntry = openItem.schedule = content.schedule.length - 1; },
-  "sch-dup": i => { const e = clone(content.schedule[i]); const t = parseDate(e.date); if (t) { t.setDate(t.getDate() + 7); e.date = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0"); } content.schedule.push(e); addedEntry = openItem.schedule = content.schedule.length - 1; },
+  "sch-add": () => { content.schedule.push({ date: TODAY, start: "18:45", end: "20:45", title: "New entry", kind: "league", sheet: "", notes: "", placeholder: false }); addedEntry = openItem.schedule = content.schedule.length - 1; addedPath = "schedule." + addedEntry; },
+  "sch-dup": i => { const e = clone(content.schedule[i]); const t = parseDate(e.date); if (t) { t.setDate(t.getDate() + 7); e.date = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0"); } content.schedule.push(e); addedEntry = openItem.schedule = content.schedule.length - 1; addedPath = "schedule." + addedEntry; },
   "sch-del": i => { content.schedule.splice(i, 1); openItem.schedule = addedEntry = -1; },
-  "news-add": () => { content.news.push({ title: "New post", date: TODAY, author: "", image: "", body: "" }); openItem.news = content.news.length - 1; },
+  "news-add": () => { content.news.push({ title: "New post", date: TODAY, author: "", image: "", body: "" }); openItem.news = content.news.length - 1; addedPath = "news." + openItem.news; },
   "news-del": i => { content.news.splice(i, 1); openItem.news = -1; },
-  "ev-add": () => { content.events.push({ title: "New event", start: TODAY, end: TODAY, time: "", venue: content.site.venue.name, price: "", body: "" }); openItem.events = content.events.length - 1; },
+  "ev-add": () => { content.events.push({ title: "New event", start: TODAY, end: TODAY, time: "", venue: content.site.venue.name, price: "", body: "" }); openItem.events = content.events.length - 1; addedPath = "events." + openItem.events; },
   "ev-del": i => { content.events.splice(i, 1); openItem.events = -1; },
-  "rate-add": () => content.rates.push({ item: "New item", price: "", notes: "" }),
+  "rate-add": () => { content.rates.push({ item: "New item", price: "", notes: "" }); addedPath = "rates." + (content.rates.length - 1); },
   "rate-up": i => move(content.rates, i, -1), "rate-down": i => move(content.rates, i, 1),
   "rate-del": i => content.rates.splice(i, 1),
   "exp-show": () => { exportOpen = !exportOpen; },
@@ -1098,7 +1106,10 @@ drawer.addEventListener("click", e => {
   if (r === "keep") return;
   if (/^(sec|pg|sch|news|ev|rate|home|hsec|press|logo|theme)-/.test(b.dataset.act) && b.dataset.act !== "pg-go") markDirty();   // the site's content changed
   if (editing) renderAll();
+  // what an Add made: scrolled into view in the list (addedPath: its place in the content, set by the Add)
+  if (addedPath) { drawer.querySelector(`.drawer-body [data-bind^="${addedPath}."]`)?.closest(".card")?.scrollIntoView({ block: "nearest" }); addedPath = ""; }
 });
+let addedPath = "";
 
 /* ---- View: the site at a device's size, while editing ----
    The editor's View picks a size; the page then shows itself (?preview) in a frame of that size over the page, scaled
