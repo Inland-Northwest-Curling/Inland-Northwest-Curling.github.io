@@ -78,30 +78,43 @@
         "link": "#schedule"
       }
     ],
-    "nextIce": {
-      "show": true
-    },
-    "venue": {
-      "show": true,
-      "label": "Where we curl",
-      "note": "Spectators are welcome any week during the season."
-    },
-    "news": {
-      "show": true,
-      "label": "Latest news",
-      "count": 3
-    },
-    "press": {
-      "show": true,
-      "label": "In the news",
-      "count": 4
-    },
-    "support": {
-      "show": true,
-      "label": "Support the club",
-      "text": "Donations help the club grow curling in the Spokane and Coeur d'Alene area.",
-      "button": "Donate"
-    }
+    "sections": [
+      {
+        "type": "nextIce",
+        "show": true,
+        "width": "half"
+      },
+      {
+        "type": "venue",
+        "show": true,
+        "width": "half",
+        "label": "Where we curl",
+        "note": "Spectators are welcome any week during the season."
+      },
+      {
+        "type": "news",
+        "show": true,
+        "width": "half",
+        "label": "Latest news",
+        "count": 3
+      },
+      {
+        "type": "press",
+        "show": true,
+        "width": "half",
+        "label": "In the news",
+        "count": 4
+      },
+      {
+        "type": "action",
+        "show": true,
+        "width": "full",
+        "label": "Support the club",
+        "text": "Donations help the club grow curling in the Spokane and Coeur d'Alene area.",
+        "button": "Donate",
+        "link": ""
+      }
+    ]
   },
   "pages": [
     {
