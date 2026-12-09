@@ -198,6 +198,7 @@ body.editing { padding-right: var(--drawer-w); }
 .drawer-top select { width: auto; min-height: 0; padding: .35rem .4rem; font-size: .88rem; }
 /* View: the site as a device of that size shows it, in a frame over the page (left of the editor) */
 .preview { position: fixed; z-index: 35; top: 0; left: 0; bottom: 0; right: var(--drawer-w); background: var(--pebble); display: grid; place-items: center; overflow: hidden; }
+html.previewing { overflow: hidden; }   /* the page behind the device is covered: no scroll bar that moves nothing */
 .device { border: 10px solid #0b0f14; border-radius: 28px; overflow: hidden; background: #0b0f14; transform-origin: center; flex: none; }
 .device iframe { display: block; border: 0; background: var(--ice); }
 .drawer-top strong { font: 700 1.25rem/1 var(--display); flex: 1; }
@@ -1128,7 +1129,7 @@ const turnable = () => viewSize && viewSize !== "1366x900";
 const viewDims = () => { const [w, h] = viewSize.split("x").map(Number); return viewLandscape && turnable() ? [h, w] : [w, h]; };
 const frame = document.getElementById("previewFrame");
 function setView(size) {
-  viewSize = size; document.getElementById("preview").hidden = !size;
+  viewSize = size; document.getElementById("preview").hidden = !size; document.documentElement.classList.toggle("previewing", !!size);
   if (!size) { frame.removeAttribute("src"); return; }
   const [w, h] = viewDims(); frame.width = w; frame.height = h; fitPreview();
   if (!frame.getAttribute("src")) frame.src = location.pathname + "?preview" + location.hash;   // it asks for the content once loaded
