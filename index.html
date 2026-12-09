@@ -415,7 +415,7 @@ async function startSession(token) {
 /* Takes the repository's versions from /session: the site (and this browser's draft of it, if made on that same
    version) and, for admins, the editors list. */
 function adopt(s) {
-  content = s.site.content; baseSha = s.site.sha; dirty = false; conflict = ""; staleDraft = null;
+  addedEntry = -1; content = s.site.content; baseSha = s.site.sha; dirty = false; conflict = ""; staleDraft = null;
   editorsState = editorsFrom(s.editors);
   if (tab === "editors" && !editorsState) tab = "page";
   saveStatus = "Signed in as " + session.name + (session.admin ? " (admin)" : "") + ". Up to date.";
@@ -779,7 +779,7 @@ const EDITORS = {
   },
   schedule() {
     return `<p class="hint">Entries sort themselves by date and time. Leave the times empty for "Time TBA".</p>${act("sch-add", "Add entry", "", "primary")}
-      ${sortedSchedule().map(({ e, i }) => `<details class="card"${i === openItem.schedule ? " open" : ""}><summary>${esc(fmtDate(e.date, true))} · ${esc(e.start ? fmtTime(e.start) : "TBA")} · ${esc(e.title)}</summary>
+      ${pinFirst(sortedSchedule(), addedEntry).map(({ e, i }) => `<details class="card"${i === openItem.schedule ? " open" : ""}><summary>${esc(fmtDate(e.date, true))} · ${esc(e.start ? fmtTime(e.start) : "TBA")} · ${esc(e.title)}</summary>
         <div class="row">${f(`schedule.${i}.date`, "Date", "date")}${sel(`schedule.${i}.kind`, "Kind", KINDS)}</div>
         <div class="row">${f(`schedule.${i}.start`, "Starts", "time")}${f(`schedule.${i}.end`, "Ends", "time")}</div>
         ${f(`schedule.${i}.title`, "What")}${f(`schedule.${i}.sheet`, "Where / sheet")}${f(`schedule.${i}.notes`, "Notes")}${f(`schedule.${i}.placeholder`, "Mark as placeholder", "checkbox")}
@@ -862,6 +862,10 @@ function updateFoot() {
   for (const id of ["saveBtn", "discardBtn"]) { const b = document.getElementById(id); if (b) b.disabled = !dirty || busy || !!conflict; }
 }
 const openItem = { schedule: -1, news: -1, events: -1 };
+/* The schedule entry just added (Add entry, Copy to next week): listed first in the editor, above the date order, so
+   it's in view without scrolling; -1 none. Kept while editing it (a changed date doesn't move it), cleared by a delete. */
+let addedEntry = -1;
+const pinFirst = (rows, i) => i < 0 ? rows : [...rows.filter(x => x.i === i), ...rows.filter(x => x.i !== i)];
 function renderDrawer() {
   const d = document.getElementById("drawer");
   const scroll = d.querySelector(".drawer-body")?.scrollTop || 0;
@@ -953,9 +957,9 @@ const ACTIONS = {
     content.pages.push({ slug, type: document.getElementById("newPageType").value, title, nav: true, intro: "", sections: [] });
     tab = "page"; location.hash = slug;
   },
-  "sch-add": () => { content.schedule.push({ date: TODAY, start: "18:45", end: "20:45", title: "New entry", kind: "league", sheet: "", notes: "", placeholder: false }); openItem.schedule = content.schedule.length - 1; },
-  "sch-dup": i => { const e = clone(content.schedule[i]); const t = parseDate(e.date); if (t) { t.setDate(t.getDate() + 7); e.date = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0"); } content.schedule.push(e); openItem.schedule = content.schedule.length - 1; },
-  "sch-del": i => { content.schedule.splice(i, 1); openItem.schedule = -1; },
+  "sch-add": () => { content.schedule.push({ date: TODAY, start: "18:45", end: "20:45", title: "New entry", kind: "league", sheet: "", notes: "", placeholder: false }); addedEntry = openItem.schedule = content.schedule.length - 1; },
+  "sch-dup": i => { const e = clone(content.schedule[i]); const t = parseDate(e.date); if (t) { t.setDate(t.getDate() + 7); e.date = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0"); } content.schedule.push(e); addedEntry = openItem.schedule = content.schedule.length - 1; },
+  "sch-del": i => { content.schedule.splice(i, 1); openItem.schedule = addedEntry = -1; },
   "news-add": () => { content.news.push({ title: "New post", date: TODAY, author: "", image: "", body: "" }); openItem.news = content.news.length - 1; },
   "news-del": i => { content.news.splice(i, 1); openItem.news = -1; },
   "ev-add": () => { content.events.push({ title: "New event", start: TODAY, end: TODAY, time: "", venue: content.site.venue.name, price: "", body: "" }); openItem.events = content.events.length - 1; },
