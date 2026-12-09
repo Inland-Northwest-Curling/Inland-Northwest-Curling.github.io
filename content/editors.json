@@ -1,3 +1,9 @@
 {
-  "editors": []
+  "editors": [
+    {
+      "name": "Matt Almon",
+      "id": "e66a2f16b74411652a6e15032dbc0d1596e7f8b35620c6f52db09860b3f7845d",
+      "admin": true
+    }
+  ]
 }
