@@ -6,22 +6,23 @@ Editors click **Edit site**, sign in with Google and press **Save**. Each Save g
 
 - `content/site.json` - every page, post, event, schedule entry, rate, the club details and the menu order.
 - `content/images/` - images uploaded in the editor (shrunk in the browser to 1600 px on the long side first).
-- `content/editors.json` - who may edit, and who is an admin (admins also get the editor's **Editors** tab).
+- `content/editors.json` - who may edit, and who is an admin (admins also get the editor's **Editors** tab). It holds
+  no emails: each editor is a name, an admin flag and a code made from their email with a secret (HMAC-SHA-256 keyed
+  with `EDITOR_SALT`), which can't be turned back into the email or checked against a guessed one without the secret.
 
 Everything else (`index.html`, `sw.js`, ...) is code, changed only through git as usual.
 
-Setting it up takes four things, about 30 minutes in all: a Google sign-in client, a GitHub App, the Worker on
-Cloudflare, and two values pasted into `index.html`. Nothing here costs money (Google Cloud with no paid APIs,
+Setting it up takes three things, about 30 minutes in all: a Google sign-in client, a GitHub App, and the Worker in
+the Cloudflare dashboard. The Worker's address is already in `index.html`; the Google client ID goes there too. Nothing here costs money (Google Cloud with no paid APIs,
 Cloudflare Workers' free plan, a free GitHub App).
 
-**Note:** the repository is public, so `content/editors.json` and the commit messages ("Edit by <email>: ...") show
-editors' email addresses to anyone who looks.
+Editors' emails never go in the repository: commit messages name the editor ("Edit by Sam: page Leagues").
 
 ## 1. The first admin
 
-Before anything else, put your own Google account's email in `content/editors.json` in place of
-`replace-with-your-google-email@example.com` (keep `"admin": true`), commit and push. That's the only time the list is
-edited by hand: from then on you add and remove editors in the editor's **Editors** tab.
+You are the first admin through the Worker's secret `FIRST_ADMIN_EMAIL` (step 4): that address is always an admin,
+whether it's on the list or not, so `content/editors.json` starts empty and your email is never written anywhere public.
+Once signed in, add the other editors (name, email, admin or not) in the editor's **Editors** tab.
 
 ## 2. Google sign-in (the client ID)
 
@@ -55,37 +56,33 @@ edited by hand: from then on you add and remove editors in the editor's **Editor
 If `main` gets branch protection that requires pull requests, add the app to the bypass list, or its commits are
 refused.
 
-## 4. The Worker on Cloudflare
+## 4. The Worker in the Cloudflare dashboard
 
-1. Create a free account at <https://dash.cloudflare.com/>. Under **Workers & Pages**, pick your `workers.dev`
-   subdomain if asked. Note your **Account ID** (on the Workers & Pages overview, right side).
-2. **My Profile > API Tokens > Create Token >** template **Edit Cloudflare Workers** > your account > **Create**.
-   Copy the token.
-3. On the Mac, in this repository (Node 18 or later; `wrangler` is fetched by npx, nothing is installed in the repo):
+The Worker is one file, `worker/worker.js`, with no build step.
 
-   ```sh
-   cd worker
-   export CLOUDFLARE_API_TOKEN=<the token>
-   export CLOUDFLARE_ACCOUNT_ID=<the account ID>
-   npx wrangler@4 deploy
-   ```
+1. In <https://dash.cloudflare.com/> open **Workers & Pages** and the Worker `cool-glitter-7755` (the address
+   `https://cool-glitter-7755.inwcurling.workers.dev`, already set in `index.html`). Use **Edit code**, replace
+   everything in the editor with the contents of `worker/worker.js`, and **Deploy**. The compatibility date the
+   dashboard picked is fine.
+2. **Settings > Variables and Secrets > Add**, type **Secret**, one at a time:
 
-   It prints the Worker's address, e.g. `https://inwcc-site-editor.<subdomain>.workers.dev`.
-4. Set the four secrets (each command asks for the value; the key is read from the file):
+   | Name | Value |
+   |---|---|
+   | `GITHUB_APP_ID` | the App ID (step 3) |
+   | `GITHUB_INSTALLATION_ID` | the Installation ID (step 3) |
+   | `GITHUB_APP_PRIVATE_KEY` | the whole contents of the `.pem` file, `-----BEGIN RSA PRIVATE KEY-----` to `-----END RSA PRIVATE KEY-----` |
+   | `GOOGLE_CLIENT_ID` | the Client ID (step 2) |
+   | `FIRST_ADMIN_EMAIL` | your own Google account's email |
+   | `EDITOR_SALT` | a long random string, e.g. the output of `openssl rand -hex 32`; keep it unchanged |
 
-   ```sh
-   npx wrangler@4 secret put GITHUB_APP_ID            # the App ID
-   npx wrangler@4 secret put GITHUB_INSTALLATION_ID   # the Installation ID
-   npx wrangler@4 secret put GOOGLE_CLIENT_ID         # the Client ID
-   npx wrangler@4 secret put GITHUB_APP_PRIVATE_KEY < ~/Downloads/<app-name>.<date>.private-key.pem
-   ```
-
-   Then delete the `.pem` file. (Lost or leaked: generate a new key on the app's page, put it again, delete the old one.)
-5. Check: `curl -i -H "Origin: https://inland-northwest-curling.github.io" https://inwcc-site-editor.<subdomain>.workers.dev/session`
+   Then delete the `.pem` file. (Lost or leaked: generate a new key on the app's page, replace the secret, delete the
+   old key there.) If `EDITOR_SALT` is ever changed, every listed editor's code stops matching: the first admin
+   still gets in and adds them again.
+3. Check: `curl -i -H "Origin: https://inland-northwest-curling.github.io" https://cool-glitter-7755.inwcurling.workers.dev/session`
    answers `401` with `{"error":"signin",...}`. From another origin it answers `403`.
 
-The repository, branch and allowed site are in `worker/wrangler.toml` (`[vars]`); change them there and deploy again
-if the site moves (e.g. to a custom domain: set `ALLOWED_ORIGIN`, and add the origin in Google's client too).
+The repository, branch and allowed site are constants at the top of `worker/worker.js`; change them there and paste it
+again if the site moves (e.g. to a custom domain: `ALLOWED_ORIGIN`, and add the origin in Google's client too).
 
 ## 5. Switch the editor on
 
@@ -93,7 +90,6 @@ In `index.html`, near the top of the script, fill in:
 
 ```js
 const GOOGLE_CLIENT_ID = "<the Client ID>";
-const EDITOR_API = "https://inwcc-site-editor.<subdomain>.workers.dev";
 ```
 
 Commit and push. Open the site, **Edit site**, sign in: you're in as admin, and the **Editors** tab adds the others.
@@ -102,15 +98,16 @@ Commit and push. Open the site, **Edit site**, sign in: you're in as admin, and 
 
 - **Who:** every request carries the editor's Google ID token. The Worker checks its RS256 signature against Google's
   published keys, that it was issued by Google for this site's client ID, isn't expired, and has a verified email;
-  then that the email is in `content/editors.json`, read fresh from the repository each time (removing someone takes
-  effect at once).
+  then that the email's code is in `content/editors.json`, read fresh from the repository each time (removing someone
+  takes effect at once), or that it is `FIRST_ADMIN_EMAIL`.
 - **What:** the Worker writes only `content/site.json`, `content/editors.json` and new files in `content/images/`
   (one function makes every commit, and refuses any other path). Only admins can write the editors list, and at
-  least one admin must remain. Content that would break the site (no pages, a malformed list...) is refused.
+  least one admin must remain (the first admin counts). Content that would break the site (no pages, a malformed list...) is refused.
 - **No silent overwrites:** a Save carries the version the editor started from; if someone saved in between, the
   Worker refuses (and GitHub refuses too, if it happens in the instant between check and commit). The editor offers
   to download your changes and load the latest.
-- **Record:** one commit per Save, message `Edit by <email>: <what changed>`. Image uploads are their own commit.
+- **Record:** one commit per Save, message `Edit by <name>: <what changed>`, the name from the editors list (the first
+  admin, if not listed, by their Google first name). Image uploads are their own commit.
 - **Where from:** only the Pages site (and `http://127.0.0.1` on any port, for local testing) may call the Worker.
 - **Unsaved work** is kept in the editor's browser until saved, so a reload or an expired sign-in (Google's tokens last
   an hour) loses nothing.

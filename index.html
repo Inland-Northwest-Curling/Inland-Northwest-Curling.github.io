@@ -296,7 +296,7 @@ a, button, summary, label { touch-action: manipulation; }
    works for visitors as always and the editor says editing isn't set up yet.
 --------------------------------------------------------------------------- */
 const GOOGLE_CLIENT_ID = "PASTE-GOOGLE-CLIENT-ID.apps.googleusercontent.com";   // Google Cloud: OAuth client ID (Web)
-const EDITOR_API = "https://inwcc-site-editor.YOUR-SUBDOMAIN.workers.dev";      // the Worker's address (worker/)
+const EDITOR_API = "https://cool-glitter-7755.inwcurling.workers.dev";           // the Worker's address (worker/)
 const EDITING_SET_UP = !/PASTE-|YOUR-/.test(GOOGLE_CLIENT_ID + EDITOR_API);
 
 /* ---------------------------------------------------------------------------
@@ -317,14 +317,16 @@ let content = null;           // the site: content/site.json (for a signed-in ed
 let editing = false, tab = "page", scheduleFilter = "all", pendingDiscard = false, exportOpen = false;
 
 /* ---- saving: signed-in editors only ----
-   session: { token (Google ID token, about an hour), email, admin } once the Worker has accepted the sign-in.
+   session: { token (Google ID token, about an hour), name, id, admin } once the Worker has accepted the sign-in.
    baseSha: content/site.json's version (blob SHA) the edits started from; the Worker refuses a Save if the file has
    moved on since (someone else saved), and the editor then offers to load the latest - nothing is overwritten.
    Unsaved edits are kept in this browser as a draft (DRAFT_KEY) until saved, so a reload, an expired sign-in or a
    lost connection loses nothing; the draft comes back only on the same version it was made on. */
 const DRAFT_KEY = "inwcc-draft-v1", TOKEN_KEY = "inwcc-google-token";
 let session = null, baseSha = "", dirty = false, edits = 0, busy = false;
-let editorsState = null;      // admins: { sha, list: [{ email, admin }], dirty }
+let editorsState = null;      // admins: { sha, list, firstAdmin, dirty }. list: [{ name, id, admin }] as stored - no emails;
+                              // an editor added here is { name, email, admin } until saved (the Worker turns the email into its id).
+                              // firstAdmin: the Worker has a first admin (FIRST_ADMIN_EMAIL), so the list may have no admin.
 let conflict = "";            // "site" or "editors": that save was refused because the file changed meanwhile
 let staleDraft = null;        // a draft made on an older version: offered for download, then discarded
 let signInError = "";
@@ -351,7 +353,7 @@ function markDirty() {
 function writeDraft() {
   clearTimeout(draftTimer);
   if (!dirty || !session) return;
-  try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ email: session.email, baseSha, content })); }
+  try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ id: session.id, baseSha, content })); }
   catch (e) { saveStatus = "Unsaved changes (this browser can't keep a copy: save before closing)."; updateFoot(); }
 }
 function readDraft() { try { return JSON.parse(localStorage.getItem(DRAFT_KEY)); } catch (e) { return null; } }
@@ -398,7 +400,7 @@ async function startSession(token) {
   signInError = ""; busy = true; renderDrawer();
   try {
     const s = await api("GET", "/session", null, token);
-    session = { token, email: s.email, admin: s.admin };
+    session = { token, name: s.name, id: s.id, admin: s.admin };
     try { sessionStorage.setItem(TOKEN_KEY, token); } catch (e) {}
     adopt(s);
   } catch (e) { session = null; signInError = e.message; try { sessionStorage.removeItem(TOKEN_KEY); } catch (x) {} }
@@ -408,15 +410,18 @@ async function startSession(token) {
    version) and, for admins, the editors list. */
 function adopt(s) {
   content = s.site.content; baseSha = s.site.sha; dirty = false; conflict = ""; staleDraft = null;
-  editorsState = s.editors ? { sha: s.editors.sha, list: s.editors.list.map(x => ({ email: x.email, admin: x.admin === true })), dirty: false } : null;
+  editorsState = editorsFrom(s.editors);
   if (tab === "editors" && !editorsState) tab = "page";
-  saveStatus = "Signed in as " + session.email + (session.admin ? " (admin)" : "") + ". Up to date.";
+  saveStatus = "Signed in as " + session.name + (session.admin ? " (admin)" : "") + ". Up to date.";
   const d = readDraft();
-  if (d && d.email === session.email) {
+  if (d && d.id === session.id) {
     if (d.baseSha === baseSha) { content = d.content; dirty = true; saveStatus = "Restored the changes you hadn't saved yet. Save publishes them."; }
     else staleDraft = d;
   }
 }
+const editorsFrom = e => e ? { sha: e.sha, list: e.list, firstAdmin: !!e.firstAdmin, dirty: false } : null;
+/* Would removing, or un-ticking Admin on, entry i leave no admin? (The Worker's first admin counts as one.) */
+const lastAdmin = i => { const s = editorsState; return !s.firstAdmin && s.list[i].admin && s.list.filter(y => y.admin).length === 1; };
 function endSession() {
   session = null; editorsState = null; conflict = "";
   try { sessionStorage.removeItem(TOKEN_KEY); } catch (e) {}
@@ -426,7 +431,7 @@ async function reloadLatest() {
   busy = true; renderDrawer();
   try {
     const s = await api("GET", "/session");
-    if (conflict === "editors") { const e = s.editors; editorsState = e ? { sha: e.sha, list: e.list, dirty: false } : null; conflict = ""; saveStatus = "Loaded the latest editors list."; }
+    if (conflict === "editors") { editorsState = editorsFrom(s.editors); conflict = ""; saveStatus = "Loaded the latest editors list."; }
     else { clearDraft(); adopt(s); }
   } catch (e) { apiFailed(e, ""); }
   busy = false; renderAll();
@@ -446,7 +451,7 @@ async function saveEditors() {
   busy = true; saveStatus = "Saving the editors list..."; updateFoot();
   try {
     const r = await api("PUT", "/editors", { baseSha: editorsState.sha, editors: editorsState.list });
-    editorsState.sha = r.sha; editorsState.dirty = false; saveStatus = "Editors list saved at " + clock() + ".";
+    editorsState.sha = r.sha; editorsState.list = r.list; editorsState.dirty = false; saveStatus = "Editors list saved at " + clock() + ".";
   } catch (e) { apiFailed(e, "editors"); }
   busy = false; renderDrawer();
 }
@@ -788,11 +793,13 @@ const EDITORS = {
   /* Admins only: who may sign in and edit. Saved on its own (Save editors list), as one commit. */
   editors() {
     const s = editorsState;
-    return `<p class="hint">Each editor signs in with the Google account of their email. Admins can also change this list; at least one admin must remain.</p>
-      ${s.list.map((x, i) => `<div class="page-row"><div><div class="name">${esc(x.email)}</div><div class="kind">${x.admin ? "Admin" : "Editor"}${x.email === session.email ? " · you" : ""}</div></div>
-        <div class="row"><label class="row"><input type="checkbox" data-ed-admin="${i}" style="width:auto"${x.admin ? " checked" : ""}> Admin</label>${act("ed-del", "Remove", `data-i="${i}" aria-label="Remove ${esc(x.email)}"`, "danger")}</div></div>`).join("")}
+    return `<p class="hint">Each editor signs in with the Google account of the email they were added with. The list is public in the site's repository, so it keeps only names: emails are turned into a code that can't be read back. Admins can also change this list; at least one admin must remain${s.firstAdmin ? " (the first admin, set up with the save service, always is one)" : ""}.</p>
+      ${s.list.length ? "" : `<p class="hint">No editors added yet.</p>`}
+      ${s.list.map((x, i) => `<div class="page-row"><div><div class="name">${esc(x.name)}</div><div class="kind">${x.admin ? "Admin" : "Editor"}${x.id === session.id ? " · you" : ""}${x.email ? " · added, not saved yet" : ""}</div></div>
+        <div class="row"><label class="row"><input type="checkbox" data-ed-admin="${i}" style="width:auto"${x.admin ? " checked" : ""}> Admin</label>${act("ed-del", "Remove", `data-i="${i}" aria-label="Remove ${esc(x.name)}"`, "danger")}</div></div>`).join("")}
       <div class="card"><p class="label">Add an editor</p>
-        <div class="field"><label for="newEditorEmail">Google account email</label><input id="newEditorEmail" type="email" autocomplete="off" placeholder="name@gmail.com"></div>
+        <div class="field"><label for="newEditorName">Name (shown here and in the site's history)</label><input id="newEditorName" autocomplete="off" maxlength="60" placeholder="e.g. Sam"></div>
+        <div class="field"><label for="newEditorEmail">Google account email (not stored)</label><input id="newEditorEmail" type="email" autocomplete="off" placeholder="name@gmail.com"></div>
         <label class="row" for="newEditorAdmin"><input id="newEditorAdmin" type="checkbox" style="width:auto"> Admin (can change this list)</label>
         <div>${act("ed-add", "Add")}</div></div>
       ${editorsMsg ? `<p class="ph-note" role="alert">${esc(editorsMsg)}</p>` : ""}
@@ -815,7 +822,7 @@ function noticeHtml() {
 function signInHtml() {
   if (!EDITING_SET_UP) return `<p>Editing isn't switched on yet: the site's Google sign-in and its save service haven't been set up (SETUP.md in the site's repository says how).</p>`;
   if (busy) return `<p>Signing in...</p>`;
-  return `<p>Sign in with the Google account the club added as an editor. Each Save is published to the site (it shows in a minute or two) and recorded with your email.</p>
+  return `<p>Sign in with the Google account the club added as an editor. Each Save is published to the site (it shows in a minute or two) and recorded with your name.</p>
     <div id="gsiButton" style="min-height:44px"></div>
     ${signInError ? `<p class="ph-note" role="alert">${esc(signInError)}</p>` : ""}
     ${readDraft() ? `<p class="hint">This browser is keeping changes you haven't saved yet; sign in to save them.</p>` : ""}`;
@@ -859,8 +866,8 @@ const softRender = () => { clearTimeout(renderTimer); renderTimer = setTimeout((
 const drawer = document.getElementById("drawer");
 drawer.addEventListener("input", e => {
   if (e.target.dataset.edAdmin != null) {   // Editors tab: an Admin box
-    const list = editorsState.list, x = list[+e.target.dataset.edAdmin];
-    if (!e.target.checked && list.filter(y => y.admin).length === 1) editorsMsg = "At least one editor must stay an admin.";
+    const i = +e.target.dataset.edAdmin, x = editorsState.list[i];
+    if (!e.target.checked && lastAdmin(i)) editorsMsg = "At least one editor must stay an admin.";
     else { x.admin = e.target.checked; editorsState.dirty = true; editorsMsg = ""; }
     renderDrawer(); return;
   }
@@ -946,14 +953,15 @@ const ACTIONS = {
     input.click(); return "keep";
   },
   "ed-add": () => {
-    const email = document.getElementById("newEditorEmail").value.trim().toLowerCase();
+    const name = document.getElementById("newEditorName").value.trim(), email = document.getElementById("newEditorEmail").value.trim().toLowerCase();
+    if (!name) { editorsMsg = "Type the editor's name."; return; }
     if (!/^[^@\s"<>]+@[^@\s"<>]+\.[^@\s"<>]+$/.test(email)) { editorsMsg = "Type the editor's Google account email."; return; }
-    if (editorsState.list.some(x => x.email === email)) { editorsMsg = email + " is already an editor."; return; }
-    editorsState.list.push({ email, admin: document.getElementById("newEditorAdmin").checked }); editorsState.dirty = true; editorsMsg = "";
+    if (editorsState.list.some(x => x.email === email)) { editorsMsg = email + " is already added."; return; }   // saved ones: the Worker checks
+    editorsState.list.push({ name, email, admin: document.getElementById("newEditorAdmin").checked }); editorsState.dirty = true; editorsMsg = "";
   },
   "ed-del": i => {
     const list = editorsState.list;
-    if (list[i].admin && list.filter(y => y.admin).length === 1) { editorsMsg = "At least one editor must stay an admin."; return; }
+    if (lastAdmin(i)) { editorsMsg = "At least one editor must stay an admin."; return; }
     list.splice(i, 1); editorsState.dirty = true; editorsMsg = "";
   },
   "ed-save": () => { saveEditors(); return "keep"; }

@@ -1,30 +1,44 @@
 /* INWCC site editor: the Cloudflare Worker that saves the editors' changes to the repository.
+   One file, no build step: pasted into the Cloudflare dashboard's editor (SETUP.md).
 
    The site (GitHub Pages) reads its content from content/site.json. Editors sign in on the site with Google;
    the page sends their Google ID token with each request here. This Worker:
    1. accepts only requests from the Pages origin (and http://127.0.0.1 for local testing) - CORS and an Origin check;
    2. verifies the Google ID token itself: RS256 signature against Google's published keys (JWKS), aud = GOOGLE_CLIENT_ID,
       iss = accounts.google.com, not expired, email verified;
-   3. checks the email against content/editors.json, read fresh from the repository on every request (so a removed
-      editor loses access at once); admins alone may change that list, and at least one admin always remains;
+   3. looks the editor up in content/editors.json, read fresh from the repository on every request (so a removed
+      editor loses access at once). The repository is public, so the list holds no emails: each entry is
+      { name, id, admin }, id = HMAC-SHA-256 of the lower-cased, trimmed email keyed with the secret EDITOR_SALT (hex).
+      HMAC, not a plain SHA-256: with a plain hash anyone could test a guessed address (a club member's) against the
+      public list; without the salt they can't. The address in the secret FIRST_ADMIN_EMAIL is always an admin, listed
+      or not, so the list can start empty. Admins alone may change the list; at least one admin always remains (the
+      first admin counts);
    4. commits the change with a GitHub App installation token (the app's JWT signed here with WebCrypto, exchanged for
-      a one-hour token limited to this repository's contents), one commit per save, message "Edit by <email>: <what>";
+      a one-hour token limited to this repository's contents), one commit per save, message "Edit by <name>: <what>" -
+      the editor's name from the list, never an email;
    5. writes only inside content/ (commitFile refuses any other path), so editors can never change the site's code;
    6. refuses a save whose base version (the file's blob SHA when the editor loaded it) is no longer the current one:
       409, and the page offers to reload - nothing is silently overwritten. The SHA is also handed to GitHub, which
       refuses the write itself if the file changed between the check and the commit.
 
    Endpoints (JSON; every one needs "Authorization: Bearer <Google ID token>"):
-     GET  /session  -> { email, admin, site: { sha, content }, editors: { sha, list } | null (non-admins) }
-     PUT  /site     { baseSha, content }  -> { sha, commit }       any editor
-     PUT  /editors  { baseSha, editors }  -> { sha, commit }       admins only
-     POST /image    { name, type, data }  -> { path, commit }      any editor; data is base64, saved as content/images/...
+     GET  /session  -> { name, id, admin, site: { sha, content }, editors: { sha, list, firstAdmin } | null (non-admins) }
+     PUT  /site     { baseSha, content }  -> { sha, commit }               any editor
+     PUT  /editors  { baseSha, editors }  -> { sha, commit, list }         admins only; each entry { id, name, admin }
+                                                                            or, new, { email, name, admin } (hashed here)
+     POST /image    { name, type, data }  -> { path, commit }              any editor; data is base64, saved as content/images/...
    Errors: { error, message } with 400 bad request, 401 sign in again, 403 not allowed, 409 changed since loaded,
-   413 too large, 502 GitHub failed.
+   413 too large, 500 not set up, 502 GitHub failed.
 
-   Settings: wrangler.toml's [vars] (GITHUB_OWNER, GITHUB_REPO, GITHUB_BRANCH, ALLOWED_ORIGIN); secrets (wrangler secret
-   put): GITHUB_APP_ID, GITHUB_APP_PRIVATE_KEY, GITHUB_INSTALLATION_ID, GOOGLE_CLIENT_ID. Free tier: no KV, no paid
-   features; module-level caches (Google's keys, the installation token) live as long as the isolate does. */
+   Secrets (dashboard: Settings > Variables and Secrets): GITHUB_APP_ID, GITHUB_INSTALLATION_ID, GITHUB_APP_PRIVATE_KEY,
+   GOOGLE_CLIENT_ID, FIRST_ADMIN_EMAIL, EDITOR_SALT. Free tier: no KV, no paid features; module-level caches (Google's
+   keys, the installation token, the HMAC key) live as long as the isolate does. */
+
+/* Where the editor commits, and the one site allowed to call it. */
+const GITHUB_OWNER = "Inland-Northwest-Curling";
+const GITHUB_REPO = "Inland-Northwest-Curling.github.io";
+const GITHUB_BRANCH = "main";
+const ALLOWED_ORIGIN = "https://inland-northwest-curling.github.io";
 
 const GOOGLE_JWKS_URL = "https://www.googleapis.com/oauth2/v3/certs";
 const GOOGLE_ISSUERS = ["accounts.google.com", "https://accounts.google.com"];
@@ -43,7 +57,7 @@ const IMAGE_TYPES = { "image/jpeg": "jpg", "image/png": "png", "image/gif": "gif
 export default {
   async fetch(req, env) {
     const origin = req.headers.get("Origin") || "";
-    const allowed = origin === env.ALLOWED_ORIGIN || LOCAL_ORIGIN.test(origin);
+    const allowed = origin === ALLOWED_ORIGIN || LOCAL_ORIGIN.test(origin);
     const cors = allowed ? {
       "Access-Control-Allow-Origin": origin, "Vary": "Origin",
       "Access-Control-Allow-Methods": "GET, PUT, POST, OPTIONS",
@@ -79,8 +93,8 @@ const ROUTES = {
     const who = await signedIn(req, env);
     const site = await getFile(env, SITE_PATH);
     if (!site) throw new HttpError(502, "github", SITE_PATH + " is missing from the repository.");
-    return { email: who.email, admin: who.admin, site: { sha: site.sha, content: JSON.parse(site.text) },
-      editors: who.admin ? { sha: who.editorsSha, list: who.editors } : null };
+    return { name: who.name, id: who.id, admin: who.admin, site: { sha: site.sha, content: JSON.parse(site.text) },
+      editors: who.admin ? { sha: who.editorsSha, list: who.editors, firstAdmin: !!firstAdminEmail(env) } : null };
   },
 
   async "PUT /site"(req, env) {
@@ -94,19 +108,20 @@ const ROUTES = {
     if (!current || current.sha !== body.baseSha) throw conflict(current);
     const what = describeSite(JSON.parse(current.text), body.content);
     if (!what) return { sha: current.sha, commit: null };   // nothing changed: no empty commit
-    return commitFile(env, SITE_PATH, utf8(text), `Edit by ${who.email}: ${what}`, current.sha);
+    return commitFile(env, SITE_PATH, utf8(text), `Edit by ${who.name}: ${what}`, current.sha);
   },
 
   async "PUT /editors"(req, env) {
     const who = await signedIn(req, env);
     if (!who.admin) throw new HttpError(403, "not-admin", "Only admins can change the editors list.");
     const body = await readJson(req, 100_000);
-    const list = normaliseEditors(body.editors);
+    const list = await normaliseEditors(body.editors, env);
     if (who.editorsSha !== body.baseSha) throw conflict({ sha: who.editorsSha });
     const what = describeEditors(who.editors, list);
-    if (!what) return { sha: who.editorsSha, commit: null };
+    if (!what) return { sha: who.editorsSha, commit: null, list };
     const text = JSON.stringify({ editors: list }, null, 2) + "\n";
-    return commitFile(env, EDITORS_PATH, utf8(text), `Edit by ${who.email}: editors (${what})`, who.editorsSha);
+    const out = await commitFile(env, EDITORS_PATH, utf8(text), `Edit by ${who.name}: editors (${what})`, who.editorsSha);
+    return { ...out, list };
   },
 
   async "POST /image"(req, env) {
@@ -122,25 +137,43 @@ const ROUTES = {
     const stem = String(body.name || "image").toLowerCase().replace(/\.[a-z0-9]+$/, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "image";
     const tag = [...crypto.getRandomValues(new Uint8Array(3))].map(b => b.toString(16).padStart(2, "0")).join("");
     const path = `content/images/${new Date().toISOString().slice(0, 10)}-${stem}-${tag}.${ext}`;
-    const out = await commitFile(env, path, bytes, `Edit by ${who.email}: add image ${path.slice(15)}`, null);
+    const out = await commitFile(env, path, bytes, `Edit by ${who.name}: add image ${path.slice(15)}`, null);
     return { path, commit: out.commit };
   }
 };
 
-/* The signed-in editor: the token verified, then the email looked up in the editors list. */
+/* The signed-in editor: the token verified, then the email's id looked up in the editors list (the first admin is
+   an admin whether listed or not). Returns { name, id, admin, editors (the list as stored), editorsSha }. */
 async function signedIn(req, env) {
   const m = /^Bearer\s+(\S+)$/.exec(req.headers.get("Authorization") || "");
   if (!m) throw new HttpError(401, "signin", "Sign in with Google to edit.");
-  let email;
-  try { email = await verifyGoogleIdToken(m[1], env.GOOGLE_CLIENT_ID); }
+  let token;
+  try { token = await verifyGoogleIdToken(m[1], env.GOOGLE_CLIENT_ID); }
   catch (e) { throw new HttpError(401, "signin", "Your sign-in has expired or isn't valid. Sign in again."); }
+  const id = await editorId(token.email, env);
   const file = await getFile(env, EDITORS_PATH);
   let editors = [];
   try { editors = file ? JSON.parse(file.text).editors : []; } catch (e) { editors = []; }
   if (!Array.isArray(editors)) editors = [];
-  const me = editors.find(x => x && typeof x.email === "string" && x.email.toLowerCase() === email);
-  if (!me) throw new HttpError(403, "not-editor", email + " isn't on the editors list. Ask a club admin to add you.", { email });
-  return { email, admin: me.admin === true, editors, editorsSha: file ? file.sha : null };
+  editors = editors.filter(x => isObj(x) && typeof x.id === "string").map(x => ({ name: cleanName(x.name) || "Editor", id: x.id, admin: x.admin === true }));
+  const me = editors.find(x => x.id === id);
+  const first = token.email === firstAdminEmail(env);
+  if (!me && !first) throw new HttpError(403, "not-editor", token.email + " isn't on the editors list. Ask a club admin to add you.");
+  const name = me ? me.name : cleanName(token.givenName) || "First admin";
+  return { name, id, admin: first || me.admin, editors, editorsSha: file ? file.sha : null };
+}
+const firstAdminEmail = env => String(env.FIRST_ADMIN_EMAIL || "").trim().toLowerCase();
+/* A name as typed by an admin, made safe for a commit message: one line, at most 60 characters. */
+const cleanName = n => typeof n === "string" ? n.replace(/[\x00-\x1f\x7f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 60) : "";
+
+/* An editor's id: HMAC-SHA-256(EDITOR_SALT, lower-cased trimmed email), hex. The key is imported once per isolate. */
+let saltKey = { salt: null, key: null };
+async function editorId(email, env) {
+  if (!env.EDITOR_SALT) throw new HttpError(500, "setup", "The editor service isn't set up (EDITOR_SALT is missing).");
+  if (saltKey.salt !== env.EDITOR_SALT)
+    saltKey = { salt: env.EDITOR_SALT, key: await crypto.subtle.importKey("raw", utf8(env.EDITOR_SALT), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]) };
+  const mac = new Uint8Array(await crypto.subtle.sign("HMAC", saltKey.key, utf8(email.trim().toLowerCase())));
+  return [...mac].map(b => b.toString(16).padStart(2, "0")).join("");
 }
 
 function conflict(current) {
@@ -201,30 +234,45 @@ function describeSite(before, after) {
   return s.length > 200 ? s.slice(0, 197) + "..." : s;
 }
 
-/* The editors list made canonical (emails trimmed and lower-cased, admin a boolean), or 400 with why not. */
-function normaliseEditors(list) {
-  if (!Array.isArray(list) || !list.length) throw new HttpError(400, "invalid", "The editors list can't be empty.");
+/* The editors list made canonical, or 400 with why not. Kept entries come as { id, name, admin }; new ones as
+   { email, name, admin }, the email turned into its id here and dropped - no email is ever stored. */
+const EMAIL = /^[^@\s"<>]+@[^@\s"<>]+\.[^@\s"<>]+$/;
+async function normaliseEditors(list, env) {
+  if (!Array.isArray(list)) throw new HttpError(400, "invalid", "The editors list is malformed.");
   if (list.length > MAX_EDITORS) throw new HttpError(400, "invalid", "At most " + MAX_EDITORS + " editors.");
   const out = [], seen = new Set();
   for (const x of list) {
-    const email = isObj(x) && typeof x.email === "string" ? x.email.trim().toLowerCase() : "";
-    if (!/^[^@\s"<>]+@[^@\s"<>]+\.[^@\s"<>]+$/.test(email) || email.length > 254) throw new HttpError(400, "invalid", `"${isObj(x) ? x.email : x}" isn't an email address.`);
-    if (seen.has(email)) throw new HttpError(400, "invalid", email + " is listed twice.");
-    seen.add(email); out.push({ email, admin: x.admin === true });
+    if (!isObj(x)) throw new HttpError(400, "invalid", "The editors list is malformed.");
+    const name = cleanName(x.name);
+    if (!name) throw new HttpError(400, "invalid", "Every editor needs a name.");
+    let id;
+    if (typeof x.email === "string") {
+      const email = x.email.trim().toLowerCase();
+      if (!EMAIL.test(email) || email.length > 254) throw new HttpError(400, "invalid", `The email for ${name} isn't an email address.`);
+      id = await editorId(email, env);
+    } else if (typeof x.id === "string" && /^[0-9a-f]{64}$/.test(x.id)) id = x.id;
+    else throw new HttpError(400, "invalid", "The editors list is malformed.");
+    if (seen.has(id)) throw new HttpError(400, "invalid", name + " is already on the list (the same email twice).");
+    seen.add(id); out.push({ name, id, admin: x.admin === true });
   }
-  if (!out.some(x => x.admin)) throw new HttpError(400, "last-admin", "At least one editor must stay an admin.");
+  if (!out.some(x => x.admin) && !firstAdminEmail(env)) throw new HttpError(400, "last-admin", "At least one editor must stay an admin.");
   return out;
 }
 
+/* "<what>" of an editors commit, by name: "added Sam as admin; Jo made admin; removed Pat". */
 function describeEditors(before, after) {
-  const old = new Map(before.filter(isObj).map(x => [String(x.email).toLowerCase(), x.admin === true]));
-  const now = new Map(after.map(x => [x.email, x.admin]));
+  const old = new Map(before.map(x => [x.id, x]));
+  const now = new Map(after.map(x => [x.id, x]));
   const parts = [];
-  for (const [e, a] of now) {
-    if (!old.has(e)) parts.push("added " + e + (a ? " as admin" : ""));
-    else if (old.get(e) !== a) parts.push(e + (a ? " made admin" : " no longer admin"));
+  for (const [id, x] of now) {
+    const o = old.get(id);
+    if (!o) parts.push("added " + x.name + (x.admin ? " as admin" : ""));
+    else {
+      if (o.name !== x.name) parts.push(o.name + " renamed " + x.name);
+      if (o.admin !== x.admin) parts.push(x.name + (x.admin ? " made admin" : " no longer admin"));
+    }
   }
-  for (const e of old.keys()) if (!now.has(e)) parts.push("removed " + e);
+  for (const [id, o] of old) if (!now.has(id)) parts.push("removed " + o.name);
   return parts.join("; ").slice(0, 300);
 }
 
@@ -258,7 +306,7 @@ async function googleKey(kid) {
   return googleKeys.byKid.get(kid);
 }
 
-/* Returns the token's email (lower-cased) if it is a valid Google ID token for this site's client ID; throws otherwise. */
+/* Returns { email (lower-cased), givenName } if it is a valid Google ID token for this site's client ID; throws otherwise. */
 async function verifyGoogleIdToken(token, clientId) {
   if (!clientId) throw new Error("GOOGLE_CLIENT_ID isn't set");
   const parts = token.split(".");
@@ -276,7 +324,7 @@ async function verifyGoogleIdToken(token, clientId) {
   if (typeof p.exp !== "number" || p.exp + CLOCK_SKEW_S < now) throw new Error("expired");
   if (typeof p.iat === "number" && p.iat - CLOCK_SKEW_S > now) throw new Error("issued in the future");
   if (typeof p.email !== "string" || !(p.email_verified === true || p.email_verified === "true")) throw new Error("no verified email");
-  return p.email.toLowerCase();
+  return { email: p.email.trim().toLowerCase(), givenName: p.given_name || p.name || "" };
 }
 
 //==== GITHUB ====
@@ -289,7 +337,7 @@ async function installationToken(env) {
     method: "POST",
     headers: { ...GH_HEADERS, Authorization: "Bearer " + await appJwt(env) },
     // Narrowed to this one repository's contents, whatever else the app may later be granted.
-    body: JSON.stringify({ repositories: [env.GITHUB_REPO], permissions: { contents: "write" } })
+    body: JSON.stringify({ repositories: [GITHUB_REPO], permissions: { contents: "write" } })
   });
   if (!res.ok) throw new HttpError(502, "github", "GitHub refused the app's sign-in (" + res.status + "). See SETUP.md.");
   const out = await res.json();
@@ -330,11 +378,11 @@ async function gh(env, method, path, body) {
     body: body ? JSON.stringify(body) : undefined
   });
 }
-const contentsUrl = (env, path) => `/repos/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/contents/${path}`;
+const contentsUrl = (env, path) => `/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${path}`;
 
 /* A file on the branch: its blob SHA and its text, or null if it isn't there. */
 async function getFile(env, path) {
-  const res = await gh(env, "GET", contentsUrl(env, path) + "?ref=" + encodeURIComponent(env.GITHUB_BRANCH));
+  const res = await gh(env, "GET", contentsUrl(env, path) + "?ref=" + encodeURIComponent(GITHUB_BRANCH));
   if (res.status === 404) return null;
   if (!res.ok) throw new HttpError(502, "github", "Couldn't read " + path + " from GitHub (" + res.status + ").");
   const f = await res.json();
@@ -345,7 +393,7 @@ async function getFile(env, path) {
    no longer at it), null for a new file. Every write in this Worker goes through here, so the path check is the rule. */
 async function commitFile(env, path, bytes, message, sha) {
   if (!WRITABLE.test(path) || path.includes("..")) throw new HttpError(403, "path", "The editor may only write inside content/.");
-  const body = { message, content: toBase64(bytes), branch: env.GITHUB_BRANCH };
+  const body = { message, content: toBase64(bytes), branch: GITHUB_BRANCH };
   if (sha) body.sha = sha;
   const res = await gh(env, "PUT", contentsUrl(env, path), body);
   if (res.status === 409 || (res.status === 422 && !sha)) throw conflict(null);
