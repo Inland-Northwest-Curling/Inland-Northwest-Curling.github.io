@@ -294,6 +294,9 @@ html.previewing { overflow: hidden; }   /* the page behind the device is covered
 .item-fields { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
 .item-fields > .field { flex: 1 1 8rem; }
 .live-row { margin-top: .8rem; }
+.drawer-body .card, .drawer-body .item { scroll-margin: .75rem; }
+.just-added { animation: justadded 1.6s ease-out; }
+@keyframes justadded { 0%, 40% { outline: 3px solid var(--blue); outline-offset: 2px; background: color-mix(in oklab, var(--blue) 14%, transparent); } 100% { outline: 3px solid transparent; outline-offset: 2px; } }
 .btn.live-add { border-style: dashed; color: var(--blue); }
 .drag.dragging { opacity: .7; outline: 2px solid var(--blue); outline-offset: 1px; }
 details.card > summary { display: flex; align-items: center; gap: .3rem; }
@@ -796,7 +799,7 @@ const MARKUP_HINT = `<p class="hint">Blank line starts a new paragraph. Start a 
 /* The kinds of section a page is built from (page.sections): each one's name in
    the editor, a new one's fields and width (make), how it's drawn (html: x the section, path its place in the content,
    for editing in place), its fields in the editor (fields(path)), bare if it draws its own card, and add: its list's
-   Add (action, label, the list's place under the section) - in its box in the editor, and on the page while editing. The lists (schedule, posts, events, rates, minutes) and the club's
+   Add (action, label, the list's place under the section) - in the editor's bar, and on the page while editing. The lists (schedule, posts, events, rates, minutes) and the club's
    details are the club's, one each: every section showing one shows and edits the same. */
 const linkAttrs = u => { const url = safeUrl(u); return `href="${esc(url)}"` + (url[0] === "#" ? "" : ' target="_blank" rel="noopener"'); };
 const listHint = what => `<p class="label">${what}</p>`;
@@ -932,7 +935,7 @@ const sectionsEditor = base => getPath(base).map((x, i) => { const t = SECTION_T
   const title = x.heading || x.label || "";
   return `<details class="card drag sec" ${dragItem("s", i, base)}${openSections.has(x) ? " open" : ""}><summary>${GRIP}<span><strong>${t.name}</strong>${title ? ` <span class="hint">· ${esc(title)}</span>` : ""}${x.show ? "" : ' <span class="hint">· hidden</span>'}</span></summary>
     <div class="row">${f(path + ".show", "Show on the page", "checkbox")}${sel(path + ".width", "Width", { half: "Half (two side by side)", full: "Full" })}</div>
-    ${t.fields(path)}${t.add ? `<div>${addButton(t, path)}</div>` : ""}
+    ${t.fields(path)}
     <div class="row">${act("s-del", "Delete section", at, "danger")}</div></details>`; }).join("");
 
 /* A page's own settings: whether its title and intro show at the top, the intro, its icon in the tab bar. */
@@ -960,9 +963,12 @@ function applyMenuStyle() {
 for (const q of Object.values(screenQueries)) q.addEventListener("change", applyMenuStyle);
 
 /* Each tab's Add bar (the drawer's row under the list): what's added and its button; "" for a tab with none. This
-   page's: a section (a section's own items are added in its box, or on the page). */
+   page's: a section, and the Add of each list its sections show (also on the page while editing). */
 const ADD = {
-  page() { const p = curPage(); return p ? sectionAdder(`pages.${content.pages.indexOf(p)}.sections`, "newSecType") : ""; },
+  page() { const p = curPage(); if (!p) return ""; const pi = content.pages.indexOf(p), seen = new Set();
+    // each list's Add once (its first section on the page: opened when it's clicked)
+    const adds = p.sections.map((x, si) => { const t = SECTION_TYPES[x.type]; if (!t?.add || seen.has(t.add.act)) return ""; seen.add(t.add.act); return addButton(t, `pages.${pi}.sections.${si}`); }).join("");
+    return sectionAdder(`pages.${pi}.sections`, "newSecType") + adds; },
   pages: () => `<div class="field"><label for="newPageTitle">New page's title</label><input id="newPageTitle" placeholder="e.g. Sponsors"></div>
     <div class="field"><label for="newPageType">Start from</label><select id="newPageType"><option value="">A blank page (one text section)</option>
       <optgroup label="Copy the layout of a page">${content.pages.map(p => `<option value="page-${esc(p.slug)}">${esc(p.title)}</option>`).join("")}</optgroup></select></div>${act("pg-add", "Add page", "", "primary")}`,
@@ -1118,7 +1124,7 @@ document.getElementById("main").addEventListener("click", e => {
   const fb = e.target.closest("[data-filter]"); if (fb) { scheduleFilter = fb.dataset.filter; renderMain(); return; }
   if (canEdit() && e.target.closest("[data-edit]") && e.target.closest("a")) e.preventDefault();
   const b = e.target.closest("[data-act][data-sec]");
-  if (b && canEdit()) { const sec = getPath(b.dataset.sec); if (sec) openSections.add(sec); tab = "page"; runAct(b); }
+  if (b && canEdit()) runAct(b);
 });
 document.addEventListener("submit", e => {
   if (e.target.id !== "contactForm") return; e.preventDefault();
@@ -1209,9 +1215,11 @@ drawer.addEventListener("click", e => {
   const tb = e.target.closest("[data-tab]"); if (tb) { tab = tb.dataset.tab; pendingDiscard = false; renderDrawer(); return; }
   const b = e.target.closest("[data-act]"); if (b && !b.disabled) runAct(b);
 });
-/* A button's action (ACTIONS), from the editor or, while editing, the page's own Adds (data-sec: the section they're
-   in, opened in the editor on This page so the new item shows there). */
+/* A button's action (ACTIONS), from the editor or, while editing, the page's own Adds. A section's Add (data-sec: the
+   section) opens that section on This page; what any Add made is brought into view in the editor (to its middle, or a tall one from its top), opened, and
+   flashes so it's clear which it is. */
 function runAct(b) {
+  if (b.dataset.sec) { const sec = getPath(b.dataset.sec); if (sec) openSections.add(sec); tab = "page"; }
   const changes = /^(pg|sch|news|ev|rate|s|btn|min|press|logo|theme)-/.test(b.dataset.act) && b.dataset.act !== "pg-go";   // it changes the site's content
   if (changes) remember("");
   const r = ACTIONS[b.dataset.act](b.dataset.i != null ? +b.dataset.i : undefined, b);
@@ -1219,7 +1227,11 @@ function runAct(b) {
   if (changes) markDirty();
   if (editing) renderAll();
   // what an Add made: scrolled into view in the list (addedPath: its place in the content, set by the Add)
-  if (addedPath) { drawer.querySelector(`.drawer-body [data-bind^="${addedPath}."]`)?.closest(".item, .card")?.scrollIntoView({ block: "nearest" }); addedPath = ""; }
+  if (addedPath) {
+    const el = drawer.querySelector(`.drawer-body [data-bind^="${addedPath}."]`)?.closest(".item, .card");
+    if (el) { if (el.tagName === "DETAILS") el.open = true; el.scrollIntoView({ block: el.offsetHeight > el.closest(".drawer-body").clientHeight * .7 ? "start" : "center" }); /* a tall one from its top */ el.classList.add("just-added"); setTimeout(() => el.classList.remove("just-added"), 1600); }
+    addedPath = "";
+  }
 }
 let addedPath = "";
 /* ---- DRAG: an item moved by its grip ----
