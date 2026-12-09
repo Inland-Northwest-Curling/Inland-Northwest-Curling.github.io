@@ -287,8 +287,15 @@ html.previewing { overflow: hidden; }   /* the page behind the device is covered
 .drawer-foot .status { font-size: .8rem; line-height: 1.25; color: var(--muted); flex: 1 1 6rem; min-width: 0; order: 1; }
 .drawer-foot .status:empty { display: none; }
 .drawer-top .who { display: block; font: 400 .78rem/1.3 var(--body); color: var(--muted); margin-top: .2rem; }
+.grip { display: inline-flex; align-items: center; justify-content: center; width: 28px; min-height: 32px; flex: none; color: var(--muted); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.grip:hover { color: var(--ink); }
+.drag.dragging { opacity: .7; outline: 2px solid var(--blue); outline-offset: 1px; }
+details.card > summary { display: flex; align-items: center; gap: .3rem; }
+details.card > summary::-webkit-details-marker { display: none; }
+details.card > summary::after { content: "▸"; margin-left: auto; color: var(--muted); }
+details.card[open] > summary::after { content: "▾"; }
 .card { border: 1px solid var(--line); border-radius: var(--radius); padding: .8rem; display: grid; gap: .6rem; }
-details.card > summary { cursor: pointer; font-weight: 600; list-style-position: inside; }
+details.card > summary { cursor: pointer; font-weight: 600; list-style: none; }
 details.card[open] > summary { margin-bottom: .3rem; }
 details.card:not([open]) { gap: 0; } /* a closed card is only its summary: no empty grid row under it */
 .row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
@@ -766,11 +773,11 @@ const f = (path, label, type = "text", extra = "") => {
 const sel = (path, label, options) => { const v = getPath(path); const id = "f-" + path.replace(/\./g, "-");
   return `<div class="field"><label for="${id}">${label}</label><select id="${id}" data-bind="${path}">${Object.entries(options).map(([k, l]) => `<option value="${k}"${k === v ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></div>`; };
 const act = (a, label, args = "", cls = "") => `<button type="button" class="btn small ${cls}" data-act="${a}" ${args}>${label}</button>`;
-/* Moving an item in its list: to the top, up one, down one, to the bottom - four icon buttons (their names in the
-   tooltip and for screen readers), the actions <prefix>-top / -up / -down / -bottom (MOVES). */
-const MOVE_ICONS = { top: '<path d="M5 4h14M12 20V9M6 14l6-6 6 6"/>', up: '<path d="M12 19V5M6 11l6-6 6 6"/>', down: '<path d="M12 5v14M6 13l6 6 6-6"/>', bottom: '<path d="M5 20h14M12 4v11M6 10l6 6 6-6"/>' };
-const MOVE_NAMES = { top: "Move to the top", up: "Move up", down: "Move down", bottom: "Move to the bottom" };
-const moveActs = (prefix, args) => Object.keys(MOVE_ICONS).map(k => act(`${prefix}-${k}`, arrowSvg(MOVE_ICONS[k]), `${args} title="${MOVE_NAMES[k]}" aria-label="${MOVE_NAMES[k]}"`)).join("");
+/* Reordering: an item of a list the club orders (sections, buttons, press links, rates, minutes, pages) carries
+   dragItem's attributes - its list (data-move, a MOVES key; data-path where the list has one) and place (data-i) -
+   and a grip, the 6-dot handle dragged to move it among its list's items (DRAG). Lists kept in date order have none. */
+const GRIP = `<span class="grip" data-grip title="Drag to move" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>`;
+const dragItem = (k, i, path = "") => `data-move="${k}"${path ? ` data-path="${path}"` : ""} data-i="${i}"`;
 /* An image field: an address typed in, or Upload (shrunk in the browser, committed to content/images/ by the Worker). */
 const imageField = path => f(path, "Image address (optional)", "url") +
   `<div class="row">${act("img-up", "Upload an image", `data-path="${path}"` + (busy ? " disabled" : ""))}<span class="hint">or paste an image's web address above.</span></div>`;
@@ -790,8 +797,8 @@ const SECTION_TYPES = {
         ${x.buttons.length ? `<div class="hero-actions">${x.buttons.map((b, i) => `<a class="btn${i ? "" : " primary"}" ${linkAttrs(b.link)}>${esc(b.label)}</a>`).join("")}</div>` : ""}</div>`; },
     fields: path => `<p class="hint">The club's name, tagline and about text (Look), then these buttons; the first is highlighted. A link is a page (#schedule) or a web address.</p>
       ${getPath(path + ".buttons").map((b, i) => { const at = `data-path="${path}.buttons" data-i="${i}"`;
-        return `<div class="row">${f(`${path}.buttons.${i}.label`, "Button text")}${f(`${path}.buttons.${i}.link`, "Link")}</div>
-          <div class="row">${moveActs("btn", at)}${act("btn-del", "Delete button", at, "danger")}</div>`; }).join("")}
+        return `<div class="card drag" ${dragItem("btn", i, path + ".buttons")}><div class="row">${GRIP}${f(`${path}.buttons.${i}.label`, "Button text")}${f(`${path}.buttons.${i}.link`, "Link")}</div>
+          <div class="row">${act("btn-del", "Delete button", at, "danger")}</div></div>`; }).join("")}
       <div>${act("btn-add", "Add button", `data-path="${path}.buttons"`)}</div>` },
   text: { name: "Text", make: { width: "full", label: "", heading: "New section", body: "", image: "" },
     html: (x, path) => `${x.label ? `<p class="label">${esc(x.label)}</p>` : ""}${x.heading || canEdit() ? ed(path + ".heading", "h2", "", x.heading) : ""}<div class="prose">${md(x.body)}</div>${x.image ? `<img src="${esc(imgSrc(x.image))}" alt="" loading="lazy" onerror="this.remove()">` : ""}`,
@@ -821,8 +828,8 @@ const SECTION_TYPES = {
   press: { name: "In the news", make: { width: "half", label: "In the news", count: 4 },
     html: x => `<p class="label">${esc(x.label)}</p><ul class="list-plain">${content.press.slice(0, +x.count || 0).map(p => `<li><a href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener">${esc(p.title)}</a><span class="meta">${esc(p.source)}</span></li>`).join("")}</ul>`,
     fields: path => f(path + ".label", "Heading") + f(path + ".count", "How many links", "number", 'min="1" max="20"') + listHint("The links") +
-      content.press.map((x, j) => `<details class="card"><summary>${esc(x.title || "Untitled")}</summary>${f(`press.${j}.title`, "Title")}${f(`press.${j}.source`, "Source")}${f(`press.${j}.url`, "Link", "url")}
-        <div class="row">${moveActs("press", `data-i="${j}"`)}${act("press-del", "Delete link", `data-i="${j}"`, "danger")}</div></details>`).join(""),
+      content.press.map((x, j) => `<details class="card drag" ${dragItem("press", j)}><summary>${GRIP}${esc(x.title || "Untitled")}</summary>${f(`press.${j}.title`, "Title")}${f(`press.${j}.source`, "Source")}${f(`press.${j}.url`, "Link", "url")}
+        <div class="row">${act("press-del", "Delete link", `data-i="${j}"`, "danger")}</div></details>`).join(""),
     add: () => act("press-add", "Add link", "", "primary") },
   scheduleList: { name: "Schedule", bare: true, make: { width: "full", filters: true, colTime: "Time", colWhat: "What", colWhere: "Where / sheet", colNotes: "Notes" },
     html: x => {
@@ -877,13 +884,13 @@ const SECTION_TYPES = {
       ${x.note ? `<p class="note" style="margin-top:.8rem">${esc(x.note)} ${esc(content.site.email)}</p>` : ""}`,
     fields: path => `<div class="row">${f(path + ".colWhat", "What heading")}${f(path + ".colPrice", "Price heading")}${f(path + ".colNotes", "Notes heading")}</div>` +
       f(path + ".note", "Note under the table (the club's email follows it; empty: no note)") + listHint("Rates") + `<p class="hint">Each row is one line of the table.</p>` +
-      content.rates.map((r, i) => `<div class="card">${f(`rates.${i}.item`, "What")}<div class="row">${f(`rates.${i}.price`, "Price")}${f(`rates.${i}.notes`, "Notes")}</div>
-        <div class="row">${moveActs("rate", `data-i="${i}"`)}${act("rate-del", "Delete row", `data-i="${i}"`, "danger")}</div></div>`).join(""),
+      content.rates.map((r, i) => `<div class="card drag" ${dragItem("rate", i)}><div class="row">${GRIP}${f(`rates.${i}.item`, "What")}</div><div class="row">${f(`rates.${i}.price`, "Price")}${f(`rates.${i}.notes`, "Notes")}</div>
+        <div class="row">${act("rate-del", "Delete rate", `data-i="${i}"`, "danger")}</div></div>`).join(""),
     add: () => act("rate-add", "Add rate", "", "primary") },
   minutesList: { name: "Meeting minutes", make: { width: "full" },
     html: () => `<ul class="list-plain">${content.minutes.map(m => `<li><a href="${esc(safeUrl(m.url))}" target="_blank" rel="noopener">${esc(m.label)}</a>${m.date ? `<span class="meta">${esc(fmtDate(m.date))}</span>` : ""}</li>`).join("")}</ul>`,
-    fields: () => listHint("Minutes and agendas") + content.minutes.map((m, i) => `<div class="card">${f(`minutes.${i}.label`, "Name")}<div class="row">${f(`minutes.${i}.date`, "Date (optional)", "date")}${f(`minutes.${i}.url`, "Link", "url")}</div>
-        <div class="row">${moveActs("min", `data-i="${i}"`)}${act("min-del", "Delete", `data-i="${i}"`, "danger")}</div></div>`).join(""),
+    fields: () => listHint("Minutes and agendas") + content.minutes.map((m, i) => `<div class="card drag" ${dragItem("min", i)}><div class="row">${GRIP}${f(`minutes.${i}.label`, "Name")}</div><div class="row">${f(`minutes.${i}.date`, "Date (optional)", "date")}${f(`minutes.${i}.url`, "Link", "url")}</div>
+        <div class="row">${act("min-del", "Delete", `data-i="${i}"`, "danger")}</div></div>`).join(""),
     add: () => act("min-add", "Add minutes", "", "primary") },
   contactForm: { name: "Contact form", bare: true, make: { width: "half", nameLabel: "Your name (required)", emailLabel: "Your email (required)", subjectLabel: "Subject", messageLabel: "Your message", button: "Send message" },
     html: x => `<form class="sheet contact" id="contactForm" novalidate>
@@ -910,11 +917,15 @@ const newSection = type => ({ type, show: true, ...clone(SECTION_TYPES[type].mak
 /* The type picker and Add for a list of sections (base: its place in the content); new ones go at the top. */
 const sectionAdder = (base, id) => `<div class="field"><label for="${id}">Add a section</label><select id="${id}">${Object.entries(SECTION_TYPES).map(([k, t]) => `<option value="${k}">${t.name}</option>`).join("")}</select></div>${act("s-add", "Add section", `data-path="${base}" data-from="${id}"`, "primary")}`;
 /* A list of sections in the editor: each shown or hidden, its width, its fields, moved or deleted. */
+/* A list of sections in the editor: each a row - its grip, its type and heading - opened to show its fields (shown or
+   hidden, width, its own), deleted at the bottom. Which are open is kept per section (openSections) across redraws. */
+const openSections = new WeakSet();
 const sectionsEditor = base => getPath(base).map((x, i) => { const t = SECTION_TYPES[x.type]; if (!t) return ""; const path = `${base}.${i}`, at = `data-path="${base}" data-i="${i}"`;
-  return `<div class="card"><p class="label">${t.name}</p>
+  const title = x.heading || x.label || "";
+  return `<details class="card drag sec" ${dragItem("s", i, base)}${openSections.has(x) ? " open" : ""}><summary>${GRIP}<span><strong>${t.name}</strong>${title ? ` <span class="hint">· ${esc(title)}</span>` : ""}${x.show ? "" : ' <span class="hint">· hidden</span>'}</span></summary>
     <div class="row">${f(path + ".show", "Show on the page", "checkbox")}${sel(path + ".width", "Width", { half: "Half (two side by side)", full: "Full" })}</div>
     ${t.fields(path)}
-    <div class="row">${moveActs("s", at)}${act("s-del", "Delete section", at, "danger")}</div></div>`; }).join("");
+    <div class="row">${act("s-del", "Delete section", at, "danger")}</div></details>`; }).join("");
 
 /* A page's own settings: whether its title and intro show at the top, the intro, its icon in the tab bar. */
 const ICON_NAMES = { home: "House", text: "Page", schedule: "Calendar", news: "Newspaper", events: "Flag", rates: "Price tag", minutes: "List", contact: "Envelope" };
@@ -976,8 +987,8 @@ const EDITORS = {
   },
   pages() {
     return `<p class="hint">The menu shows pages in this order. Hidden pages stay reachable by link.</p>
-      ${content.pages.map((p, i) => `<div class="page-row"><div><div class="name">${esc(p.title)}</div><div class="kind">#${esc(p.slug)}${p.nav ? "" : " · hidden from menu"}</div></div>
-        <div class="row">${moveActs("pg", `data-i="${i}"`)}${act("pg-nav", p.nav ? "Hide" : "Show", `data-i="${i}"`)}${act("pg-go", "Edit", `data-i="${i}"`)}${act("pg-del", "Remove", `data-i="${i}"`, "danger")}</div></div>`).join("")}`;
+      ${content.pages.map((p, i) => `<div class="page-row drag" ${dragItem("pg", i)}><div class="row" style="flex-wrap:nowrap">${GRIP}<div><div class="name">${esc(p.title)}</div><div class="kind">#${esc(p.slug)}${p.nav ? "" : " · hidden from menu"}</div></div></div>
+        <div class="row">${act("pg-nav", p.nav ? "Hide" : "Show", `data-i="${i}"`)}${act("pg-go", "Edit", `data-i="${i}"`)}${act("pg-del", "Remove", `data-i="${i}"`, "danger")}</div></div>`).join("")}`;
   },
   look() {
     const t = content.site.theme, T = "site.theme.";
@@ -1088,7 +1099,7 @@ drawer.addEventListener("input", e => {
   markDirty(); softRender();
 });
 drawer.addEventListener("change", e => { if (e.target.id === "viewSize" || e.target.id === "viewTurn") { if (e.target.id === "viewTurn") viewLandscape = !!e.target.value; setView(e.target.id === "viewSize" ? e.target.value : viewSize); renderDrawer(); return; }  if (e.target.dataset.bind && /\.(date|start|end|kind|darkMode|showTitle|background)$/.test(e.target.dataset.bind)) renderDrawer(); });
-drawer.addEventListener("toggle", e => { const s = e.target.querySelector("[data-bind]"); if (e.target.open && s) { const [k, i] = s.dataset.bind.split("."); if (k in openItem) openItem[k] = +i; } }, true);
+drawer.addEventListener("toggle", e => { if (e.target.matches?.("details.sec")) { const x = getPath(e.target.dataset.path)[+e.target.dataset.i]; if (x) e.target.open ? openSections.add(x) : openSections.delete(x); return; } const s = e.target.querySelector("[data-bind]"); if (e.target.open && s) { const [k, i] = s.dataset.bind.split("."); if (k in openItem) openItem[k] = +i; } }, true);
 document.getElementById("main").addEventListener("input", e => {
   const el = e.target.closest("[data-edit]"); if (!el) return;
   const path = el.dataset.edit; remember(path); setPath(path, el.innerText.replace(/\n+$/, "")); markDirty();
@@ -1117,14 +1128,14 @@ document.getElementById("menuBack").addEventListener("click", () => setMenu(fals
 window.addEventListener("hashchange", () => { setMenu(false); if (!content) return; if (viewSize) sendPreview(true); moreOpen = false; renderChrome(); renderMain(); if (editing && tab === "page") renderDrawer(); window.scrollTo(0, 0); });
 
 const move = (arr, i, d) => { const j = i + d; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; };
-/* The lists the four move buttons work on (moveActs): prefix -> the list (b: the button, its data-path where it has one). */
+/* The lists items are dragged in (dragItem): key -> the list (b: the item, its data-path where the list has one). */
 const MOVES = { s: (b) => getPath(b.dataset.path), btn: (b) => getPath(b.dataset.path), press: () => content.press, pg: () => content.pages, rate: () => content.rates, min: () => content.minutes };
 const curPage = () => content.pages.find(p => p.slug === currentSlug());
 const slugify = s => (s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "page");
 const ACTIONS = {
   close: () => setEditing(false),
   undo: () => { stepHistory(undoStack, redoStack); return "keep"; }, redo: () => { stepHistory(redoStack, undoStack); return "keep"; },
-  "s-add": (i, b) => { const base = b.dataset.path; getPath(base).unshift(newSection(document.getElementById(b.dataset.from).value)); addedPath = base + ".0"; },   // new sections go at the top
+  "s-add": (i, b) => { const base = b.dataset.path; const x = newSection(document.getElementById(b.dataset.from).value); openSections.add(x); getPath(base).unshift(x); addedPath = base + ".0"; },   // new sections go at the top
   "s-del": (i, b) => getPath(b.dataset.path).splice(i, 1),
   "btn-add": (i, b) => getPath(b.dataset.path).push({ label: "New button", link: "#home" }),
   "btn-del": (i, b) => getPath(b.dataset.path).splice(i, 1),
@@ -1185,10 +1196,7 @@ const ACTIONS = {
   },
   "ed-save": () => { saveEditors(); return "keep"; }
 };
-for (const [k, list] of Object.entries(MOVES)) Object.assign(ACTIONS, {
-  [k + "-top"]: (i, b) => { const a = list(b); a.unshift(a.splice(i, 1)[0]); },
-  [k + "-up"]: (i, b) => move(list(b), i, -1), [k + "-down"]: (i, b) => move(list(b), i, 1),
-  [k + "-bottom"]: (i, b) => { const a = list(b); a.push(a.splice(i, 1)[0]); } });
+
 drawer.addEventListener("click", e => {
   const tb = e.target.closest("[data-tab]"); if (tb) { tab = tb.dataset.tab; pendingDiscard = false; renderDrawer(); return; }
   const b = e.target.closest("[data-act]"); if (!b || b.disabled) return;
@@ -1202,6 +1210,35 @@ drawer.addEventListener("click", e => {
   if (addedPath) { drawer.querySelector(`.drawer-body [data-bind^="${addedPath}."]`)?.closest(".card")?.scrollIntoView({ block: "nearest" }); addedPath = ""; }
 });
 let addedPath = "";
+/* ---- DRAG: an item moved by its grip ----
+   Pressing a grip picks up its item; while the pointer moves, the item moves among its list's items in the editor
+   (the page itself keeps the old order till it's dropped), the editor scrolling near its top and bottom edges; let go,
+   the list in the content takes the new order - one undo step - and everything is drawn again. Mouse, finger and pen
+   alike (pointer events; the grip doesn't scroll the page). A tap on a grip in a row's summary doesn't open the row. */
+drawer.addEventListener("click", e => { if (e.target.closest("[data-grip]")) e.preventDefault(); }, true);
+drawer.addEventListener("pointerdown", e => {
+  const grip = e.target.closest("[data-grip]"), item = grip?.closest("[data-move]"); if (!item || e.button > 0) return;
+  e.preventDefault();
+  const parent = item.parentElement, from = +item.dataset.i, body = drawer.querySelector(".drawer-body");
+  const sibs = () => [...parent.children].filter(c => c.dataset.move === item.dataset.move && c.dataset.path === item.dataset.path);
+  item.classList.add("dragging");
+  let lastY = e.clientY, scrollTimer = 0;
+  const place = () => {
+    for (const c of sibs()) { if (c === item) continue; const r = c.getBoundingClientRect();
+      if (lastY > r.top && lastY < r.bottom) { parent.insertBefore(item, lastY < r.top + r.height / 2 ? c : c.nextSibling); break; } }
+  };
+  const edge = () => { const r = body.getBoundingClientRect(), d = lastY < r.top + 40 ? -12 : lastY > r.bottom - 40 ? 12 : 0; if (d) { body.scrollTop += d; place(); } };
+  const move = ev => { lastY = ev.clientY; place(); };
+  const up = () => {
+    removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); clearInterval(scrollTimer);
+    item.classList.remove("dragging");
+    const to = sibs().indexOf(item);
+    if (to !== from) { remember(""); const a = MOVES[item.dataset.move](item); a.splice(to, 0, a.splice(from, 1)[0]); markDirty(); }
+    renderAll();
+  };
+  scrollTimer = setInterval(edge, 30);
+  addEventListener("pointermove", move); addEventListener("pointerup", up); addEventListener("pointercancel", up);
+});
 
 /* ---- View: the site at a device's size, while editing ----
    The editor's View picks a size; the page then shows itself (?preview) in a frame of that size over the page, scaled
