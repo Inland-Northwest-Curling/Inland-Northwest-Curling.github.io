@@ -289,6 +289,10 @@ html.previewing { overflow: hidden; }   /* the page behind the device is covered
 .drawer-top .who { display: block; font: 400 .78rem/1.3 var(--body); color: var(--muted); margin-top: .2rem; }
 .grip { display: inline-flex; align-items: center; justify-content: center; width: 28px; min-height: 32px; flex: none; color: var(--muted); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 .grip:hover { color: var(--ink); }
+.item { display: flex; align-items: flex-end; gap: .4rem; padding: .5rem 0; border-top: 1px solid var(--line); }
+.item .grip { align-self: center; }
+.item-fields { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+.item-fields > .field { flex: 1 1 8rem; }
 .drag.dragging { opacity: .7; outline: 2px solid var(--blue); outline-offset: 1px; }
 details.card > summary { display: flex; align-items: center; gap: .3rem; }
 details.card > summary::-webkit-details-marker { display: none; }
@@ -777,6 +781,9 @@ const act = (a, label, args = "", cls = "") => `<button type="button" class="btn
    dragItem's attributes - its list (data-move, a MOVES key; data-path where the list has one) and place (data-i) -
    and a grip, the 6-dot handle dragged to move it among its list's items (DRAG). Lists kept in date order have none. */
 const GRIP = `<span class="grip" data-grip title="Drag to move" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>`;
+/* One item of such a list in the editor: its grip, its fields side by side (wrapping when narrow), a delete icon. */
+const TRASH = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>`;
+const itemRow = (k, i, path, fields, del, delName) => `<div class="item drag" ${dragItem(k, i, path)}>${GRIP}<div class="item-fields">${fields}</div>${act(del, TRASH, `${path ? `data-path="${path}" ` : ""}data-i="${i}" title="${delName}" aria-label="${delName}"`, "danger")}</div>`;
 const dragItem = (k, i, path = "") => `data-move="${k}"${path ? ` data-path="${path}"` : ""} data-i="${i}"`;
 /* An image field: an address typed in, or Upload (shrunk in the browser, committed to content/images/ by the Worker). */
 const imageField = path => f(path, "Image address (optional)", "url") +
@@ -797,8 +804,7 @@ const SECTION_TYPES = {
         ${x.buttons.length ? `<div class="hero-actions">${x.buttons.map((b, i) => `<a class="btn${i ? "" : " primary"}" ${linkAttrs(b.link)}>${esc(b.label)}</a>`).join("")}</div>` : ""}</div>`; },
     fields: path => `<p class="hint">The club's name, tagline and about text (Look), then these buttons; the first is highlighted. A link is a page (#schedule) or a web address.</p>
       ${getPath(path + ".buttons").map((b, i) => { const at = `data-path="${path}.buttons" data-i="${i}"`;
-        return `<div class="card drag" ${dragItem("btn", i, path + ".buttons")}><div class="row">${GRIP}${f(`${path}.buttons.${i}.label`, "Button text")}${f(`${path}.buttons.${i}.link`, "Link")}</div>
-          <div class="row">${act("btn-del", "Delete button", at, "danger")}</div></div>`; }).join("")}
+        return itemRow("btn", i, path + ".buttons", f(`${path}.buttons.${i}.label`, "Button text") + f(`${path}.buttons.${i}.link`, "Link"), "btn-del", "Delete button"); }).join("")}
       <div>${act("btn-add", "Add button", `data-path="${path}.buttons"`)}</div>` },
   text: { name: "Text", make: { width: "full", label: "", heading: "New section", body: "", image: "" },
     html: (x, path) => `${x.label ? `<p class="label">${esc(x.label)}</p>` : ""}${x.heading || canEdit() ? ed(path + ".heading", "h2", "", x.heading) : ""}<div class="prose">${md(x.body)}</div>${x.image ? `<img src="${esc(imgSrc(x.image))}" alt="" loading="lazy" onerror="this.remove()">` : ""}`,
@@ -828,8 +834,7 @@ const SECTION_TYPES = {
   press: { name: "In the news", make: { width: "half", label: "In the news", count: 4 },
     html: x => `<p class="label">${esc(x.label)}</p><ul class="list-plain">${content.press.slice(0, +x.count || 0).map(p => `<li><a href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener">${esc(p.title)}</a><span class="meta">${esc(p.source)}</span></li>`).join("")}</ul>`,
     fields: path => f(path + ".label", "Heading") + f(path + ".count", "How many links", "number", 'min="1" max="20"') + listHint("The links") +
-      content.press.map((x, j) => `<details class="card drag" ${dragItem("press", j)}><summary>${GRIP}${esc(x.title || "Untitled")}</summary>${f(`press.${j}.title`, "Title")}${f(`press.${j}.source`, "Source")}${f(`press.${j}.url`, "Link", "url")}
-        <div class="row">${act("press-del", "Delete link", `data-i="${j}"`, "danger")}</div></details>`).join(""),
+      content.press.map((x, j) => itemRow("press", j, "", f(`press.${j}.title`, "Title") + f(`press.${j}.source`, "Source") + f(`press.${j}.url`, "Link", "url"), "press-del", "Delete link")).join(""),
     add: () => act("press-add", "Add link", "", "primary") },
   scheduleList: { name: "Schedule", bare: true, make: { width: "full", filters: true, colTime: "Time", colWhat: "What", colWhere: "Where / sheet", colNotes: "Notes" },
     html: x => {
@@ -884,13 +889,11 @@ const SECTION_TYPES = {
       ${x.note ? `<p class="note" style="margin-top:.8rem">${esc(x.note)} ${esc(content.site.email)}</p>` : ""}`,
     fields: path => `<div class="row">${f(path + ".colWhat", "What heading")}${f(path + ".colPrice", "Price heading")}${f(path + ".colNotes", "Notes heading")}</div>` +
       f(path + ".note", "Note under the table (the club's email follows it; empty: no note)") + listHint("Rates") + `<p class="hint">Each row is one line of the table.</p>` +
-      content.rates.map((r, i) => `<div class="card drag" ${dragItem("rate", i)}><div class="row">${GRIP}${f(`rates.${i}.item`, "What")}</div><div class="row">${f(`rates.${i}.price`, "Price")}${f(`rates.${i}.notes`, "Notes")}</div>
-        <div class="row">${act("rate-del", "Delete rate", `data-i="${i}"`, "danger")}</div></div>`).join(""),
+      content.rates.map((r, i) => itemRow("rate", i, "", f(`rates.${i}.item`, "What") + f(`rates.${i}.price`, "Price") + f(`rates.${i}.notes`, "Notes"), "rate-del", "Delete rate")).join(""),
     add: () => act("rate-add", "Add rate", "", "primary") },
   minutesList: { name: "Meeting minutes", make: { width: "full" },
     html: () => `<ul class="list-plain">${content.minutes.map(m => `<li><a href="${esc(safeUrl(m.url))}" target="_blank" rel="noopener">${esc(m.label)}</a>${m.date ? `<span class="meta">${esc(fmtDate(m.date))}</span>` : ""}</li>`).join("")}</ul>`,
-    fields: () => listHint("Minutes and agendas") + content.minutes.map((m, i) => `<div class="card drag" ${dragItem("min", i)}><div class="row">${GRIP}${f(`minutes.${i}.label`, "Name")}</div><div class="row">${f(`minutes.${i}.date`, "Date (optional)", "date")}${f(`minutes.${i}.url`, "Link", "url")}</div>
-        <div class="row">${act("min-del", "Delete", `data-i="${i}"`, "danger")}</div></div>`).join(""),
+    fields: () => listHint("Minutes and agendas") + content.minutes.map((m, i) => itemRow("min", i, "", f(`minutes.${i}.label`, "Name") + f(`minutes.${i}.date`, "Date (optional)", "date") + f(`minutes.${i}.url`, "Link", "url"), "min-del", "Delete")).join(""),
     add: () => act("min-add", "Add minutes", "", "primary") },
   contactForm: { name: "Contact form", bare: true, make: { width: "half", nameLabel: "Your name (required)", emailLabel: "Your email (required)", subjectLabel: "Subject", messageLabel: "Your message", button: "Send message" },
     html: x => `<form class="sheet contact" id="contactForm" novalidate>
