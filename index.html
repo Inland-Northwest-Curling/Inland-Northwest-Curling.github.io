@@ -279,7 +279,7 @@ a, button, summary, label { touch-action: manipulation; }
       <span class="house" aria-hidden="true"></span>
       <span class="brand-text"><span class="brand-name" id="brandName"></span><span class="brand-sub" id="brandSub"></span></span>
     </a>
-    <button class="btn small" id="editToggle" type="button">Edit site</button>
+    <button class="btn small" id="editToggle" type="button" hidden>Edit site</button>
   </div>
   <nav class="pages" aria-label="Pages"><div class="wrap"><ul id="nav"></ul></div></nav>
 </header>
@@ -402,6 +402,8 @@ async function startSession(token) {
     const s = await api("GET", "/session", null, token);
     session = { token, name: s.name, id: s.id, admin: s.admin };
     try { sessionStorage.setItem(TOKEN_KEY, token); } catch (e) {}
+    try { localStorage.setItem(EDITOR_DEVICE_KEY, "1"); } catch (e) {}
+    showEditButton(true);
     adopt(s);
   } catch (e) { session = null; signInError = e.message; try { sessionStorage.removeItem(TOKEN_KEY); } catch (x) {} }
   busy = false; renderAll();
@@ -425,6 +427,8 @@ const lastAdmin = i => { const s = editorsState; return !s.firstAdmin && s.list[
 function endSession() {
   session = null; editorsState = null; conflict = "";
   try { sessionStorage.removeItem(TOKEN_KEY); } catch (e) {}
+  try { localStorage.removeItem(EDITOR_DEVICE_KEY); } catch (e) {}
+  showEditButton(ADMIN_PAGE);
 }
 /* Loads the latest saved version: the site (dropping unsaved edits) or, after an editors-list conflict, only that list. */
 async function reloadLatest() {
@@ -975,12 +979,22 @@ drawer.addEventListener("click", e => {
   if (editing) renderAll();
 });
 
+/* Who sees "Edit site": nobody on the public pages, except on a device where an editor has signed in (until they
+   sign out). Editors reach the editor at /admin (admin/index.html sends them to /?admin), which shows the button and
+   opens the editor. */
+const EDITOR_DEVICE_KEY = "inwcc-editor-device";
+const ADMIN_PAGE = new URLSearchParams(location.search).has("admin");
+function showEditButton(on) { document.getElementById("editToggle").hidden = !on; }
+let editorDevice = false; try { editorDevice = localStorage.getItem(EDITOR_DEVICE_KEY) === "1"; } catch (e) {}
+showEditButton(ADMIN_PAGE || editorDevice);
+
 /* Start: the published content, then the page. */
 (async () => {
   try { localStorage.removeItem("inwcc-cms-v1"); } catch (e) {}   // where the mockup kept browser-only edits: retired
   try { content = await loadPublished(); }
   catch (e) { document.getElementById("main").innerHTML = `<p class="sheet">The club's pages couldn't be loaded. Check your connection and reload.</p>`; return; }
   renderAll();
+  if (ADMIN_PAGE) setEditing(true);
 })();
 /* Offline: sw.js keeps the page, its icons and fonts, so the home-screen app opens without a connection (only over http(s)). */
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(() => {});
