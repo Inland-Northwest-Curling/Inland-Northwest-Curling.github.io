@@ -879,7 +879,7 @@ const SECTION_TYPES = {
       f(path + ".note", "Note under the table (the club's email follows it; empty: no note)") + listHint("Rates") + `<p class="hint">Each row is one line of the table.</p>` +
       content.rates.map((r, i) => `<div class="card">${f(`rates.${i}.item`, "What")}<div class="row">${f(`rates.${i}.price`, "Price")}${f(`rates.${i}.notes`, "Notes")}</div>
         <div class="row">${moveActs("rate", `data-i="${i}"`)}${act("rate-del", "Delete row", `data-i="${i}"`, "danger")}</div></div>`).join(""),
-    add: () => act("rate-add", "Add row", "", "primary") },
+    add: () => act("rate-add", "Add rate", "", "primary") },
   minutesList: { name: "Meeting minutes", make: { width: "full" },
     html: () => `<ul class="list-plain">${content.minutes.map(m => `<li><a href="${esc(safeUrl(m.url))}" target="_blank" rel="noopener">${esc(m.label)}</a>${m.date ? `<span class="meta">${esc(fmtDate(m.date))}</span>` : ""}</li>`).join("")}</ul>`,
     fields: () => listHint("Minutes and agendas") + content.minutes.map((m, i) => `<div class="card">${f(`minutes.${i}.label`, "Name")}<div class="row">${f(`minutes.${i}.date`, "Date (optional)", "date")}${f(`minutes.${i}.url`, "Link", "url")}</div>
