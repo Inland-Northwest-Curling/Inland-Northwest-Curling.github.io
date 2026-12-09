@@ -209,7 +209,10 @@ body.editing { padding-right: var(--drawer-w); }
 .drawer-add { border-top: 1px solid var(--line); padding: .6rem 1rem; display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; }
 .drawer-add .field { flex: 1 1 9rem; }
 .drawer-foot { border-top: 1px solid var(--line); padding: .6rem 1rem; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
-.drawer-foot .status { font-size: .82rem; color: var(--muted); flex: 1 1 100%; }
+/* the save status sits after the buttons on their row, wrapping in what's left of it rather than taking a line */
+.drawer-foot .status { font-size: .8rem; line-height: 1.25; color: var(--muted); flex: 1 1 6rem; min-width: 0; order: 1; }
+.drawer-foot .status:empty { display: none; }
+.drawer-top .who { display: block; font: 400 .78rem/1.3 var(--body); color: var(--muted); margin-top: .2rem; }
 .card { border: 1px solid var(--line); border-radius: var(--radius); padding: .8rem; display: grid; gap: .6rem; }
 details.card > summary { cursor: pointer; font-weight: 600; list-style-position: inside; }
 details.card[open] > summary { margin-bottom: .3rem; }
@@ -362,14 +365,14 @@ let draftTimer = 0;
 function markDirty() {
   dirty = true; edits++;
   clearTimeout(draftTimer); draftTimer = setTimeout(writeDraft, 300);
-  saveStatus = "Unsaved changes. Save publishes them to the site.";
+  saveStatus = "Unsaved changes.";
   updateFoot();
 }
 function writeDraft() {
   clearTimeout(draftTimer);
   if (!dirty || !session) return;
   try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ id: session.id, baseSha, content })); }
-  catch (e) { saveStatus = "Unsaved changes (this browser can't keep a copy: save before closing)."; updateFoot(); }
+  catch (e) { saveStatus = "Unsaved, and not kept in this browser: save before closing."; updateFoot(); }
 }
 function readDraft() { try { return JSON.parse(localStorage.getItem(DRAFT_KEY)); } catch (e) { return null; } }
 function clearDraft() { clearTimeout(draftTimer); try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
@@ -429,10 +432,10 @@ function adopt(s) {
   addedEntry = -1; content = s.site.content; baseSha = s.site.sha; dirty = false; conflict = ""; staleDraft = null;
   editorsState = editorsFrom(s.editors);
   if (tab === "editors" && !editorsState) tab = "page";
-  saveStatus = "Signed in as " + session.name + (session.admin ? " (admin)" : "") + ". Up to date.";
+  saveStatus = "";   // nothing to say (who's signed in shows under Edit site)
   const d = readDraft();
   if (d && d.id === session.id) {
-    if (d.baseSha === baseSha) { content = d.content; dirty = true; saveStatus = "Restored the changes you hadn't saved yet. Save publishes them."; }
+    if (d.baseSha === baseSha) { content = d.content; dirty = true; saveStatus = "Restored your unsaved changes."; }
     else staleDraft = d;
   }
 }
@@ -501,7 +504,7 @@ async function uploadImage(file, path) {
     const out = await api("POST", "/image", { name: file.name, type, data });
     localImages[out.path] = URL.createObjectURL(blob);
     setPath(path, out.path); markDirty();
-    saveStatus = "Image uploaded. Save to put it on the page.";
+    saveStatus = "Image uploaded. Save to publish it.";
   } catch (e) { if (e.status !== undefined) apiFailed(e, ""); else saveStatus = e.message || "The image couldn't be read."; }
   busy = false; renderAll();
 }
@@ -956,7 +959,7 @@ const pinFirst = (rows, i) => i < 0 ? rows : [...rows.filter(x => x.i === i), ..
 function renderDrawer() {
   const d = document.getElementById("drawer");
   const scroll = d.querySelector(".drawer-body")?.scrollTop || 0;
-  const top = `<div class="drawer-top"><strong>Edit site</strong><select id="viewSize" aria-label="View the site as">${Object.entries(VIEW_SIZES).map(([k, l]) => `<option value="${k}"${k === viewSize ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>${turnable() ? `<select id="viewTurn" aria-label="Turn the device"><option value="">Portrait</option><option value="1"${viewLandscape ? " selected" : ""}>Landscape</option></select>` : ""}${act("close", "Close", `aria-label="Close the editor"`)}</div>`;
+  const top = `<div class="drawer-top"><strong>Edit site${session ? `<span class="who">${esc(session.name)}${session.admin ? " · admin" : ""}</span>` : ""}</strong><select id="viewSize" aria-label="View the site as">${Object.entries(VIEW_SIZES).map(([k, l]) => `<option value="${k}"${k === viewSize ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>${turnable() ? `<select id="viewTurn" aria-label="Turn the device"><option value="">Portrait</option><option value="1"${viewLandscape ? " selected" : ""}>Landscape</option></select>` : ""}${act("close", "Close", `aria-label="Close the editor"`)}</div>`;
   if (!session) {
     d.innerHTML = top + `<div class="drawer-body" style="grid-row:3">${signInHtml()}</div>`;
     if (EDITING_SET_UP && !busy) showSignInButton();
