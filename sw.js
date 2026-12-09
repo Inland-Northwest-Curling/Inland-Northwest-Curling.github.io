@@ -4,7 +4,7 @@
    Fonts are served from the cache once fetched. Other sites' images aren't kept: they simply don't show offline.
    The editor's calls (to the Worker, another origin) and Google sign-in pass straight through.
    Raise VERSION when the files listed in SHELL change names. */
-const VERSION = "inwcc-v2";
+const VERSION = "inwcc-v3";
 const SHELL = ["./", "content/site.json", "manifest.json", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 const FONTS = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
 
@@ -13,7 +13,9 @@ self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 /* Network first, the kept copy when offline. key: what it's kept under (the page is kept as "./" whatever its address). */
-const networkFirst = (req, key) => fetch(req).then(res => {
+/* Always asks the server whether there's something newer (cache: "no-cache" revalidates past GitHub Pages' 10-minute
+   browser caching), so an update or a just-saved edit shows on the next load. */
+const networkFirst = (req, key) => fetch(req.url, { cache: "no-cache", credentials: "same-origin" }).then(res => {
   if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(key, copy)); }
   return res;
 }).catch(() => caches.match(key).then(hit => hit || Response.error()));
