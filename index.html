@@ -194,6 +194,7 @@ body.editing { padding-right: var(--drawer-w); }
   display: grid; grid-template-rows: auto auto 1fr auto auto;
   padding-top: env(safe-area-inset-top, 0px); padding-right: env(safe-area-inset-right, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
 .drawer-top { display: flex; align-items: center; gap: .5rem; padding: .75rem 1rem; border-bottom: 1px solid var(--line); }
+.drawer-top { flex-wrap: wrap; }
 .drawer-top select { width: auto; min-height: 0; padding: .35rem .4rem; font-size: .88rem; }
 /* View: the site as a device of that size shows it, in a frame over the page (left of the editor) */
 .preview { position: fixed; z-index: 35; top: 0; left: 0; bottom: 0; right: var(--drawer-w); background: var(--pebble); display: grid; place-items: center; overflow: hidden; }
@@ -263,7 +264,7 @@ a, button, summary, label { touch-action: manipulation; }
   body.editing { overflow: hidden; padding-right: 0; }
   .drawer-top { min-height: 60px; }
   .drawer-top strong { font-size: 1.5rem; }
-  #viewSize, .preview { display: none !important; }   /* the phone is the device: no room for another */
+  #viewSize, #viewTurn, .preview { display: none !important; }   /* the phone is the device: no room for another */
   .drawer-body { overscroll-behavior: contain; }
   .page-row { grid-template-columns: 1fr; }
   .swatch { width: 60px; height: 48px; }
@@ -955,7 +956,7 @@ const pinFirst = (rows, i) => i < 0 ? rows : [...rows.filter(x => x.i === i), ..
 function renderDrawer() {
   const d = document.getElementById("drawer");
   const scroll = d.querySelector(".drawer-body")?.scrollTop || 0;
-  const top = `<div class="drawer-top"><strong>Edit site</strong><select id="viewSize" aria-label="View the site as">${Object.entries(VIEW_SIZES).map(([k, l]) => `<option value="${k}"${k === viewSize ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>${act("close", "Close", `aria-label="Close the editor"`)}</div>`;
+  const top = `<div class="drawer-top"><strong>Edit site</strong><select id="viewSize" aria-label="View the site as">${Object.entries(VIEW_SIZES).map(([k, l]) => `<option value="${k}"${k === viewSize ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>${turnable() ? `<select id="viewTurn" aria-label="Turn the device"><option value="">Portrait</option><option value="1"${viewLandscape ? " selected" : ""}>Landscape</option></select>` : ""}${act("close", "Close", `aria-label="Close the editor"`)}</div>`;
   if (!session) {
     d.innerHTML = top + `<div class="drawer-body" style="grid-row:3">${signInHtml()}</div>`;
     if (EDITING_SET_UP && !busy) showSignInButton();
@@ -996,7 +997,7 @@ drawer.addEventListener("input", e => {
   setPath(path, e.target.type === "checkbox" ? e.target.checked : e.target.value);
   markDirty(); softRender();
 });
-drawer.addEventListener("change", e => { if (e.target.id === "viewSize") { setView(e.target.value); return; }  if (e.target.dataset.bind && /\.(date|start|end|kind|darkMode)$/.test(e.target.dataset.bind)) renderDrawer(); });
+drawer.addEventListener("change", e => { if (e.target.id === "viewSize" || e.target.id === "viewTurn") { if (e.target.id === "viewTurn") viewLandscape = !!e.target.value; setView(e.target.id === "viewSize" ? e.target.value : viewSize); renderDrawer(); return; }  if (e.target.dataset.bind && /\.(date|start|end|kind|darkMode)$/.test(e.target.dataset.bind)) renderDrawer(); });
 drawer.addEventListener("toggle", e => { const s = e.target.querySelector("[data-bind]"); if (e.target.open && s) { const [k, i] = s.dataset.bind.split("."); if (k in openItem) openItem[k] = +i; } }, true);
 document.getElementById("main").addEventListener("input", e => {
   const el = e.target.closest("[data-edit]"); if (!el) return;
@@ -1118,18 +1119,20 @@ let addedPath = "";
    can be browsed on its own. Not on a phone (the editor fills the screen). */
 const PREVIEW = new URLSearchParams(location.search).has("preview");
 const VIEW_SIZES = { "": "View: editing", "375x667": "iPhone SE", "393x852": "iPhone 16", "430x932": "iPhone 16 Pro Max", "360x780": "Android phone",
-  "744x1133": "iPad mini", "820x1180": "iPad", "1180x820": "iPad, sideways", "1366x900": "Laptop" };
-let viewSize = "";
+  "744x1133": "iPad mini", "820x1180": "iPad", "1366x900": "Laptop" };
+let viewSize = "", viewLandscape = false;   // sizes are portrait (the laptop's as it is); landscape turns a phone or tablet
+const turnable = () => viewSize && viewSize !== "1366x900";
+const viewDims = () => { const [w, h] = viewSize.split("x").map(Number); return viewLandscape && turnable() ? [h, w] : [w, h]; };
 const frame = document.getElementById("previewFrame");
 function setView(size) {
   viewSize = size; document.getElementById("preview").hidden = !size;
   if (!size) { frame.removeAttribute("src"); return; }
-  const [w, h] = size.split("x").map(Number); frame.width = w; frame.height = h; fitPreview();
+  const [w, h] = viewDims(); frame.width = w; frame.height = h; fitPreview();
   if (!frame.getAttribute("src")) frame.src = location.pathname + "?preview" + location.hash;   // it asks for the content once loaded
 }
 function fitPreview() {
   if (!viewSize) return;
-  const [w, h] = viewSize.split("x").map(Number), pane = document.getElementById("preview");
+  const [w, h] = viewDims(), pane = document.getElementById("preview");
   const k = Math.min(1, (pane.clientWidth - 32) / (w + 20), (pane.clientHeight - 32) / (h + 20));
   document.getElementById("device").style.transform = `scale(${k})`;
 }
