@@ -1,0 +1,816 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inland Northwest Curling Club</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<!-- Installable web app: the manifest (Android / desktop Chrome), the apple-* metas and touch icon (iOS home screen). The status bar takes the header's color. -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#13202f" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="INWCC">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=Saira+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+/* Layout: one column of sheets of ice; a sticky header, a scrolling nav strip, the page; the editor is a drawer from the right. */
+:root {
+  --brand-red: #c8202f;   /* the button of the house; editable in Look */
+  --brand-blue: #1f5fa8;  /* the twelve-foot ring; editable in Look */
+  --ice: #f2f6f9;
+  --surface: #ffffff;
+  --ink: #13233a;
+  --muted: #56677c;
+  --line: #d5e0e9;
+  --pebble: #e6eef4;
+  --red: var(--brand-red);
+  --blue: var(--brand-blue);
+  --on-accent: #ffffff;
+  --warn-bg: #fff4d6;
+  --warn-ink: #6b4b00;
+  --display: "Saira Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --body: "Source Sans 3", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --radius: 6px;
+  --gutter-l: max(16px, env(safe-area-inset-left, 0px));
+  --gutter-r: max(16px, env(safe-area-inset-right, 0px));
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ice: #0c1520; --surface: #13202f; --ink: #e5edf5; --muted: #98a9bd; --line: #243548; --pebble: #182839;
+    --red: color-mix(in oklab, var(--brand-red) 72%, white); --blue: color-mix(in oklab, var(--brand-blue) 65%, white);
+    --on-accent: #0c1520; --warn-bg: #3a2e0e; --warn-ink: #f5dc9a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --ice: #0c1520; --surface: #13202f; --ink: #e5edf5; --muted: #98a9bd; --line: #243548; --pebble: #182839;
+  --red: color-mix(in oklab, var(--brand-red) 72%, white); --blue: color-mix(in oklab, var(--brand-blue) 65%, white);
+  --on-accent: #0c1520; --warn-bg: #3a2e0e; --warn-ink: #f5dc9a; color-scheme: dark;
+}
+[hidden] { display: none !important; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--ice); color: var(--ink); font: 400 17px/1.55 var(--body); overflow-x: hidden; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--surface); }
+a { color: var(--blue); text-underline-offset: 2px; }
+img { max-width: 100%; height: auto; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 700; line-height: 1.05; text-wrap: balance; letter-spacing: .01em; margin: 0; }
+h1 { font-size: clamp(2.2rem, 7vw, 3.6rem); }
+h2 { font-size: clamp(1.6rem, 4.5vw, 2.1rem); }
+h3 { font-size: 1.3rem; }
+p { margin: 0; }
+.wrap { max-width: 1040px; margin: 0 auto; padding-left: var(--gutter-l); padding-right: var(--gutter-r); }
+.label { font: 600 .78rem/1.2 var(--body); text-transform: uppercase; letter-spacing: .09em; color: var(--muted); }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.btn { font: 600 .95rem/1 var(--body); border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: .6rem .9rem; border-radius: var(--radius); cursor: pointer; min-height: 40px; display: inline-flex; align-items: center; gap: .4rem; text-decoration: none; }
+.btn:hover { border-color: var(--blue); }
+.btn.primary { background: var(--red); border-color: var(--red); color: var(--on-accent); }
+.btn.small { min-height: 32px; padding: .35rem .6rem; font-size: .85rem; }
+.btn.danger { color: var(--red); }
+
+/* mockup banner */
+.banner { background: var(--warn-bg); color: var(--warn-ink); font-size: .88rem; }
+.banner .wrap { padding-block: .5rem; }
+
+/* header */
+header.site { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); }
+.bar { display: flex; align-items: center; gap: .75rem; padding-block: .6rem; }
+.brand { display: flex; align-items: center; gap: .65rem; text-decoration: none; color: var(--ink); min-width: 0; flex: 1; }
+.house { width: 40px; height: 40px; border-radius: 50%; flex: none; position: relative;
+  background: radial-gradient(circle, var(--surface) 0 12%, var(--red) 12.5% 33%, var(--surface) 33.5% 54%, var(--blue) 54.5% 100%); }
+.brand-text { min-width: 0; }
+.brand-name { font: 700 1.25rem/1 var(--display); letter-spacing: .02em; display: block; }
+.brand-sub { font-size: .8rem; color: var(--muted); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+nav.pages { overflow-x: auto; scrollbar-width: none; border-top: 1px solid var(--line); }
+nav.pages::-webkit-scrollbar { display: none; }
+nav.pages ul { list-style: none; display: flex; gap: .25rem; margin: 0; padding: .4rem 0; width: max-content; }
+nav.pages a { display: block; padding: .45rem .7rem; border-radius: var(--radius); text-decoration: none; color: var(--ink); font-weight: 600; font-size: .95rem; white-space: nowrap; }
+nav.pages a[aria-current="page"] { background: var(--pebble); color: var(--red); }
+@media (min-width: 900px) { nav.pages ul { flex-wrap: wrap; width: auto; } }
+
+main { padding-block: 1.75rem 3rem; }
+.page-head { display: grid; gap: .6rem; margin-bottom: 1.5rem; }
+.page-head .intro { color: var(--muted); max-width: 62ch; font-size: 1.08rem; }
+.stack { display: grid; gap: 1.25rem; }
+.sheet { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.25rem; min-width: 0; }
+.prose { display: grid; gap: .8rem; max-width: 66ch; }
+.prose ul { margin: 0; padding-left: 1.2rem; display: grid; gap: .3rem; }
+.prose h3 { margin-top: .4rem; }
+
+/* home */
+.hero { display: grid; gap: 1.25rem; padding-block: .5rem 1.5rem; }
+.hero .tag { font: 600 1rem/1.3 var(--body); color: var(--red); text-transform: uppercase; letter-spacing: .08em; }
+.hero p.lede { font-size: 1.15rem; max-width: 60ch; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+.grid2 { display: grid; gap: 1.25rem; grid-template-columns: 1fr; }
+@media (min-width: 760px) { .grid2 { grid-template-columns: 1fr 1fr; } }
+.next { display: grid; gap: .35rem; }
+.next .when { font: 700 2rem/1 var(--display); color: var(--blue); }
+.list-plain { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+.list-plain li { display: grid; gap: .1rem; }
+.list-plain .meta { font-size: .85rem; color: var(--muted); }
+.press a { font-weight: 600; }
+
+/* news */
+.post { display: grid; gap: .7rem; }
+.post-meta { font-size: .88rem; color: var(--muted); }
+.post img { border-radius: var(--radius); max-height: 360px; width: auto; object-fit: cover; }
+
+/* events */
+.event { display: grid; grid-template-columns: 64px 1fr; gap: 1rem; align-items: start; }
+.datecard { border: 1px solid var(--line); border-radius: var(--radius); text-align: center; overflow: hidden; }
+.datecard .m { background: var(--red); color: var(--on-accent); font: 700 .8rem/1.6 var(--display); letter-spacing: .1em; text-transform: uppercase; }
+.datecard .d { font: 700 1.8rem/1.2 var(--display); }
+.datecard .y { font-size: .72rem; color: var(--muted); padding-bottom: .2rem; }
+.event .facts { display: flex; flex-wrap: wrap; gap: .3rem .9rem; font-size: .9rem; color: var(--muted); }
+.pill { display: inline-block; font: 600 .72rem/1 var(--body); text-transform: uppercase; letter-spacing: .07em; padding: .3rem .45rem; border-radius: 3px; background: var(--pebble); color: var(--ink); vertical-align: middle; }
+.pill.league { background: color-mix(in oklab, var(--blue) 18%, transparent); }
+.pill.bonspiel { background: color-mix(in oklab, var(--red) 18%, transparent); }
+.pill.ph { background: var(--warn-bg); color: var(--warn-ink); }
+
+/* schedule: one markup; a list of days on a phone, a table from 760px */
+.filters { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1rem; }
+.filters button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.sched { display: grid; gap: 1rem; }
+.sched-head { display: none; }
+.day { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.day-title { display: flex; align-items: baseline; gap: .6rem; padding: .6rem 1rem; background: var(--pebble); font: 700 1.15rem/1.1 var(--display); letter-spacing: .04em; text-transform: uppercase; }
+.day-title .rel { font: 600 .72rem/1 var(--body); color: var(--muted); letter-spacing: .08em; }
+.slot { display: grid; grid-template-columns: 7.2rem 1fr; gap: .2rem .9rem; padding: .7rem 1rem; border-top: 1px solid var(--line); }
+.slot:first-of-type { border-top: 0; }
+.slot .time { font-family: var(--mono); font-size: .88rem; color: var(--blue); padding-top: .1rem; }
+.slot .what { font-weight: 600; }
+.slot .where, .slot .notes { grid-column: 2; font-size: .9rem; color: var(--muted); }
+.day.past { opacity: .85; }
+@media (min-width: 760px) {
+  .sched { gap: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+  .sched-head, .slot { display: grid; grid-template-columns: 8.5rem 1fr 9rem 1fr; gap: 1rem; }
+  .sched-head { padding: .6rem 1rem .6rem calc(1rem + 10rem); background: var(--pebble); }
+  .day { display: grid; grid-template-columns: 10rem 1fr; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
+  .day-title { background: none; flex-direction: column; gap: .3rem; align-items: flex-start; padding: .7rem 1rem; }
+  .slot { padding: .7rem 1rem .7rem 0; border-top: 1px dashed var(--line); }
+  .slot .where, .slot .notes { grid-column: auto; }
+}
+
+/* rates */
+.table-scroll { overflow-x: auto; }
+table.rates { border-collapse: collapse; width: 100%; min-width: 420px; }
+table.rates th, table.rates td { text-align: left; padding: .65rem .75rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.rates th { font: 600 .78rem/1.2 var(--body); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+table.rates td.price { font-family: var(--mono); white-space: nowrap; color: var(--red); }
+
+/* contact */
+form.contact { display: grid; gap: .8rem; max-width: 34rem; }
+.field { display: grid; gap: .3rem; }
+.field label { font-weight: 600; font-size: .92rem; }
+input, textarea, select { font: inherit; font-size: 16px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .5rem .6rem; width: 100%; min-width: 0; }
+textarea { min-height: 7rem; resize: vertical; }
+.note { font-size: .9rem; color: var(--muted); }
+.ph-note { background: var(--warn-bg); color: var(--warn-ink); border-radius: var(--radius); padding: .6rem .8rem; font-size: .92rem; }
+
+footer.site { border-top: 1px solid var(--line); background: var(--surface); }
+footer.site .wrap { padding-block: 1.5rem calc(1.5rem + env(safe-area-inset-bottom, 0px)); display: grid; gap: .6rem; font-size: .92rem; color: var(--muted); }
+.social { display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
+
+/* ===== editor ===== */
+body.editing main [data-edit] { outline: 1px dashed color-mix(in oklab, var(--blue) 60%, transparent); outline-offset: 3px; border-radius: 2px; cursor: text; }
+body.editing main [data-edit]:focus { outline: 2px solid var(--blue); }
+.drawer { position: fixed; z-index: 40; top: 0; right: 0; bottom: 0; width: min(460px, 100%); background: var(--surface); border-left: 1px solid var(--line);
+  display: grid; grid-template-rows: auto auto 1fr auto; box-shadow: -12px 0 32px rgba(10, 20, 35, .18);
+  padding-top: env(safe-area-inset-top, 0px); padding-right: env(safe-area-inset-right, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.drawer-top { display: flex; align-items: center; gap: .5rem; padding: .75rem 1rem; border-bottom: 1px solid var(--line); }
+.drawer-top strong { font: 700 1.25rem/1 var(--display); flex: 1; }
+.tabs { display: flex; gap: .25rem; overflow-x: auto; padding: .5rem 1rem; border-bottom: 1px solid var(--line); scrollbar-width: thin; }
+.tabs button { font: 600 .88rem/1 var(--body); background: none; border: 0; padding: .5rem .6rem; border-radius: var(--radius); color: var(--muted); cursor: pointer; white-space: nowrap; }
+.tabs button[aria-selected="true"] { background: var(--pebble); color: var(--ink); }
+.drawer-body { overflow-y: auto; padding: 1rem; display: grid; gap: .9rem; align-content: start; -webkit-overflow-scrolling: touch; }
+.drawer-foot { border-top: 1px solid var(--line); padding: .6rem 1rem; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.drawer-foot .status { font-size: .82rem; color: var(--muted); flex: 1 1 100%; }
+.card { border: 1px solid var(--line); border-radius: var(--radius); padding: .8rem; display: grid; gap: .6rem; }
+details.card > summary { cursor: pointer; font-weight: 600; list-style-position: inside; }
+details.card[open] > summary { margin-bottom: .3rem; }
+details.card:not([open]) { gap: 0; } /* a closed card is only its summary: no empty grid row under it */
+.row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.row > .field { flex: 1 1 8rem; }
+.page-row { display: grid; grid-template-columns: 1fr auto; gap: .5rem; align-items: center; border: 1px solid var(--line); border-radius: var(--radius); padding: .5rem .6rem; }
+.page-row .name { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.page-row .kind { font-size: .78rem; color: var(--muted); }
+.hint { font-size: .86rem; color: var(--muted); }
+.confirm { background: var(--warn-bg); color: var(--warn-ink); border-radius: var(--radius); padding: .7rem; display: grid; gap: .5rem; }
+table.edit-rates { width: 100%; border-collapse: collapse; }
+table.edit-rates td { padding: .2rem; vertical-align: top; }
+.swatch { width: 44px; height: 40px; padding: 2px; }
+@media (prefers-reduced-motion: no-preference) { .drawer { animation: slidein .18s ease-out; } @keyframes slidein { from { transform: translateX(24px); opacity: .6; } } }
+
+/* ===== phone: an app's layout =====
+   Under 760px the menu strip becomes a tab bar at the bottom, in thumb reach: the first four menu pages in the
+   editor's order, then More (a sheet with the rest), or all of them when there are five or fewer. The editor is a
+   full-screen sheet, the rates table a stacked list. Tap targets are 44px on phones and on any touch screen. */
+a, button, summary, label { touch-action: manipulation; }
+.tabbar, .more { display: none; }
+.tabbar svg, .more svg { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 759px) {
+  nav.pages { display: none; }
+  .tabbar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; position: fixed; z-index: 25; left: 0; right: 0; bottom: 0;
+    background: var(--surface); border-top: 1px solid var(--line);
+    padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+  .tabbar a, .tabbar button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 56px; min-width: 0;
+    padding: 6px 2px; background: none; border: 0; color: var(--muted); font: 600 12px/1.15 var(--body); text-align: center; text-decoration: none; overflow-wrap: anywhere; cursor: pointer; }
+  .tabbar [aria-current="page"], .tabbar [aria-expanded="true"] { color: var(--red); }
+  /* the More sheet: rises from the tab bar, over a dimmed page */
+  .more:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 24; }
+  .more-back { position: absolute; inset: 0; background: rgba(10, 20, 35, .4); }
+  .more ul { position: absolute; left: 0; right: 0; bottom: calc(57px + env(safe-area-inset-bottom, 0px)); margin: 0; list-style: none;
+    background: var(--surface); border-top: 1px solid var(--line); border-radius: 12px 12px 0 0;
+    padding: .5rem max(.5rem, env(safe-area-inset-right, 0px)) .5rem max(.5rem, env(safe-area-inset-left, 0px)); max-height: 70vh; overflow-y: auto; }
+  .more a { display: flex; align-items: center; gap: .9rem; min-height: 52px; padding: 0 .9rem; border-radius: var(--radius); color: var(--ink); font-weight: 600; text-decoration: none; }
+  .more a[aria-current="page"] { background: var(--pebble); color: var(--red); }
+  main { padding-block: 1.25rem 2rem; }
+  footer.site .wrap { padding-bottom: calc(1.5rem + 57px + env(safe-area-inset-bottom, 0px)); }
+  .hero-actions .btn { flex: 1 1 auto; justify-content: center; }
+  /* rates: each row a block - what, then the price, then the notes */
+  table.rates { min-width: 0; }
+  table.rates thead { display: none; }
+  table.rates tr, table.rates td { display: block; }
+  table.rates tr { padding: .7rem 0; border-bottom: 1px solid var(--line); }
+  table.rates tr:last-child { border-bottom: 0; }
+  table.rates td { padding: .1rem 0; border: 0; }
+  table.rates td:first-child { font-weight: 600; }
+  table.rates td:last-child { color: var(--muted); font-size: .92rem; }
+  /* the editor: a full-screen sheet */
+  .drawer { width: 100%; border-left: 0; box-shadow: none; overscroll-behavior: contain; padding-left: env(safe-area-inset-left, 0px); }
+  body.editing { overflow: hidden; }
+  .drawer-top { min-height: 60px; }
+  .drawer-top strong { font-size: 1.5rem; }
+  .drawer-body { overscroll-behavior: contain; }
+  .page-row { grid-template-columns: 1fr; }
+  .swatch { width: 60px; height: 48px; }
+}
+@media (max-width: 759px) and (prefers-reduced-motion: no-preference) {
+  .drawer { animation: sheetup .22s ease-out; } @keyframes sheetup { from { transform: translateY(40px); opacity: .6; } }
+}
+@media (max-width: 759px), (pointer: coarse) {
+  .btn, .btn.small { min-height: 44px; padding-inline: .85rem; }
+  input:not([type="checkbox"]), select { min-height: 44px; }
+  input[type="checkbox"] { width: 24px !important; height: 24px; }
+  label.row { min-height: 44px; }
+  .tabs button { min-height: 44px; padding: .5rem .8rem; font-size: .95rem; }
+  details.card > summary { padding-block: .55rem; }
+  nav.pages a { padding-block: .7rem; }
+  .list-plain { gap: .2rem; }
+  .list-plain li > a { display: block; padding-block: .55rem; }
+  .social a, .sheet > p > a:only-child { display: inline-block; padding-block: .55rem; }
+}
+</style>
+</head>
+<body>
+<div class="banner" role="note"><div class="wrap"><strong>Mockup.</strong> A redesign sketch of inwcurling.com. Edits are kept in this browser only; a real site would store them in a hosted CMS.</div></div>
+<header class="site">
+  <div class="wrap bar">
+    <a class="brand" href="#home" aria-label="Home">
+      <span class="house" aria-hidden="true"></span>
+      <span class="brand-text"><span class="brand-name" id="brandName"></span><span class="brand-sub" id="brandSub"></span></span>
+    </a>
+    <button class="btn small" id="editToggle" type="button">Edit site</button>
+  </div>
+  <nav class="pages" aria-label="Pages"><div class="wrap"><ul id="nav"></ul></div></nav>
+</header>
+<main id="main" class="wrap" tabindex="-1"></main>
+<footer class="site"><div class="wrap" id="footer"></div></footer>
+<nav class="tabbar" id="tabbar" aria-label="Pages"></nav>
+<div class="more" id="more" hidden><div class="more-back" data-more-close></div><ul id="moreList" aria-label="More pages"></ul></div>
+<aside class="drawer" id="drawer" hidden aria-label="Site editor"></aside>
+
+<script>
+"use strict";
+/* ---------------------------------------------------------------------------
+   CONTENT: the whole site as one JSON object, as a headless CMS would serve it.
+   Text is taken from inwcurling.com (fetched 2026-12-06). Anything not on the
+   real site is marked "placeholder" in the text itself.
+   Body text uses a tiny markup: blank line = new paragraph, "- " = list item,
+   "## " = subheading, [text](url) = link, **bold**.
+--------------------------------------------------------------------------- */
+const ORIGINAL = {
+  site: {
+    name: "Inland Northwest Curling Club",
+    logoText: "INWCC",
+    tagline: "Advancing Curling in the Spokane and Coeur d'Alene Area",
+    colors: { red: "#c8202f", blue: "#1f5fa8" },
+    email: "info@inwcurling.com",
+    phone: "815-530-5669",
+    phoneNote: "Matt Almon (listed on the 2026 Spring League post)",
+    venue: { name: "Frontier Ice Arena", address: "3525 W Seltice Way, Coeur d'Alene" },
+    donateUrl: "https://checkout.square.site/pay/b990abdae873455b8ef45ecd18bff464",
+    social: [
+      { label: "Facebook", url: "https://www.facebook.com/INWCurling/" },
+      { label: "Instagram", url: "https://www.instagram.com/inlandnorthwestcurling/" },
+      { label: "Twitter", url: "https://twitter.com/inland_club" }
+    ],
+    about: "Inland Northwest Curling Club is an organization committed to teaching, promoting encouraging the good sportsmanship of curling to people of all ages and physical abilities. We are working to create programs for youth and adults to experience the great sport of curling. We host Learn to Curls, open and beginner leagues, as well as private events."
+  },
+  pages: [
+    { slug: "home", type: "home", title: "Home", nav: true, intro: "", sections: [] },
+    { slug: "leagues", type: "text", title: "Leagues", nav: true, intro: "Thursday nights at Frontier Ice Arena in Coeur d'Alene.", sections: [
+      { heading: "Registration", body: "**Spring 2026 is currently full.**\n\nYou can still register as an individual or team and be placed on a wait list. Just fill out the [Google Form](https://forms.gle/FTG3aCKZniVU8qpV6). If we can get more ice time we will open back up.\n\nDon't have a team or just want to sub? There's a spot for that on the form." },
+      { heading: "Schedule", body: "Starts March 12th, 2026 6:45-10:45 and will run for 8 weeks ending April 30th.\n\n- With 8 teams or fewer: all games from 6:45-8:45 PM\n- With more than 8 teams: some games from 8:45-10:45 PM, with occasional doubleheaders and possible bye weeks\n- Goal: every team plays 8 total matches\n\nTeam schedule will be linked here once registration closes." },
+      { heading: "Cost", body: "$500 per team, plus $50 annual membership per individual.\n\n- Team of 4: $125 each + $50 membership\n- Team of 3: $167 each + $50 membership\n\nAll fees will be collected on March 12 before play begins." },
+      { heading: "Standings", body: "Link will be posted here once the season starts." }
+    ] },
+    { slug: "schedule", type: "schedule", title: "Schedule", nav: true, intro: "League draws, bonspiels and other ice times. Spectators are welcome to come out any week during the season.", sections: [] },
+    { slug: "bonspiels", type: "text", title: "Bonspiels", nav: true, intro: "", sections: [
+      { heading: "12th Annual Panhandle Bonspiel", body: "**April 24 & 25th, 2026 @ Frontier Ice Arena**\n\n- Three game guarantee\n- Dinner Provided Friday & Saturday Night", image: "https://inwcurling.com/wp-content/uploads/2026/01/Flyer-Bonspiel-2026-683x1024.png" },
+      { heading: "What is a bonspiel?", body: "A bonspiel is a curling tournament and is sometimes shortened to spiel. The Panhandle, like many other bonspiels, is held over a weekend with games on Friday, Saturday (and maybe Sunday, depending on registration).\n\nBonspiels typically guarantee a minimum number of games that you'll get to play over the weekend (although it may be more depending on which games you win and lose). This is typically achieved by having multiple brackets (teams with no losses stay in the A bracket, with B and C (and sometimes D) brackets for teams with losses). The Panhandle has a three game guarantee.\n\nThe Panhandle is an open bonspiel, meaning that teams with any composition can play in it. If you're looking for a team for the Panhandle or any other bonspiel, the Inland NW Curlers group on Facebook would be a great way to find one!" }
+    ] },
+    { slug: "learn", type: "text", title: "Learning to Curl", nav: true, intro: "", sections: [
+      { heading: "Learn to Curls", body: "During our curling season, we try to get a few learn to curl events together to share the sport of curling with the public.\n\nCurrently we do not have any ice time scheduled other than our season and Bonspiel. I promise we are trying our best to provide opportunities." },
+      { heading: "Group Events", body: "We can host your group from 16-32 people for a two hour session where you will learn to curl and get some time playing a short game. Rates are $750 for a group of 16 for two hours and $350 for each additional hour. If your group is bigger than 16, we charge an additional $200 per sheet of ice, each sheet can support eight more people. So if you had a group of 32 people for a two hour session, the price would be $1150.\n\nAvailability of group sessions are limited by ice time at Frontier Ice Arena, so as much advance notice as possible for us to coordinate times that can work with your group is recommended. For more information contact info@inwcurling.com." }
+    ] },
+    { slug: "rates", type: "rates", title: "Membership & Rates", nav: true, intro: "Fees as posted on the club's league and group-event pages.", sections: [] },
+    { slug: "events", type: "events", title: "Curling Events", nav: true, intro: "This is a list of Bonspiels, Learn to Curls, Training and other curling centric events in Inland Northwest area (including Pacific Northwest Curling Association, Montana, Idaho and British Columbia, CA).", sections: [] },
+    { slug: "news", type: "news", title: "News", nav: true, intro: "", sections: [] },
+    { slug: "minutes", type: "minutes", title: "Meeting Schedule and Minutes", nav: true, intro: "", sections: [] },
+    { slug: "contact", type: "contact", title: "Contact Us", nav: true, intro: "", sections: [] }
+  ],
+  news: [
+    { title: "Spring League is FULL", date: "2026-02-12", author: "Matt Almon", image: "", body: "Our spring league is currently FULL, you can still register as an individual or team and be placed on a wait list. Just fill out the Google Form found in the previous post. If we can get more ice time we will open back up." },
+    { title: "2026 Spring League", date: "2026-01-30", author: "Matt Almon", image: "", body: "## Spring League: March 12 to April 30\n\nSeason runs: Thursday, March 12 through April 30\n\n- With 8 teams or fewer: all games from 6:45-8:45 PM\n- With more than 8 teams: some games from 8:45-10:45 PM, with occasional doubleheaders and possible bye weeks\n- Goal: every team plays 8 total matches\n\nWe currently have six teams that expressed interest in the December survey, an awesome start! I'm looking forward to getting even more curlers out on the ice and involved with the club.\n\n## Registration & Cost\n\nPlease register using the [Google Form](https://forms.gle/FTG3aCKZniVU8qpV6) so everyone can acknowledge the participation and release of liability form. (Even if you filled out the earlier interest survey, please complete this form to secure your spot.)\n\nCost: $500 per team, plus $50 annual membership per individual\n\n- Team of 4: $125 each + $50 membership\n- Team of 3: $167 each + $50 membership\n\nPayment: All fees will be collected on March 12 before play begins." },
+    { title: "Letter from the President", date: "2022-10-30", author: "INWcurling", image: "", body: "For many of us, the curling community is so much more than a collection of teammates and opponents. It's a rambunctious extended family. I started curling in April 2014 with Windy City Curling during their first on ice season. I learned that everyone needed to help to make sure that the club was successful. This extended family reaches far beyond our individual clubs, with curlers making connections and cheering each other on at bonspiels across the country.\n\nMatthew D. Moore, President, Inland Northwest Curling Club\n\n(Excerpt. [Read the full letter](https://inwcurling.com/letter-from-the-president%ef%bf%bc) on the current site.)" },
+    { title: "Want to Learn to Curl?", date: "2022-02-01", author: "INWcurling", image: "", body: "We host learn to curls as often as we can get ice time for them. See the [Learning to Curl](#learn) page for the current ones scheduled." },
+    { title: "2021 Fall League Champions", date: "2021-12-05", author: "INWcurling", image: "https://inwcurling.com/wp-content/uploads/2021/12/IMG_3393-300x251.jpeg", body: "Congratulations to \"As the Stone Turns\" on their winners in the finals of our 2021 Fall League. The team of Kathy Garrett, Brian Larsen, Lauren Garrett and Matt Moore defeating \"Sheet Heads\" in a classic. We look forward to see everyone back on the ice in March when our Spring league starts." },
+    { title: "Fall League 2019 Champions", date: "2019-10-24", author: "Nicole Moore", image: "https://inwcurling.com/wp-content/uploads/2019/10/Curling-Champs.jpeg", body: "Congratulations to Two of us are Brian, Fall League 2019 Champions! Steve, Mandy, Brian, Bruce & Brian.\n\nTwo of us are Brian won all eight of their games during Fall League play, beating out Pitter Patter for the championship in the final week. Great curling!" },
+    { title: "7th Annual Panhandle Bonspiel in the Books", date: "2019-05-02", author: "Nicole Moore", image: "https://inwcurling.com/wp-content/uploads/2019/05/20190428_122216.jpg", body: "Many thanks to everyone who contributed to making the 7th Annual Panhandle Bonspiel a success! We were so glad to see both familiar and new faces on the ice, to watch and play in some great games, and for the generous donations to our auction (including one from Capone's).\n\n- A Bracket: Alison Hutchinson, Stan Reese, Janice Murphy, and Gord Wiess (Nelson, BC)\n- B Bracket: Matt Moore, Niki Moore, Kathy Garrett & Andrea Peet\n- C Bracket: the Cranbrook Seniors, Doug Nakano, Denis Kielly, Floyd Pocha, & David Farrel\n- D Bracket: Ryan Montang, Alie Montang, John Neary, & Meghann Kolb" },
+    { title: "Fun learn-to-curls in Spring 2019", date: "2019-04-02", author: "Nicole Moore", image: "https://inwcurling.com/wp-content/uploads/2019/04/fullsizeoutput_b26.jpeg", body: "Our club has hosted three learn-to-curls at (or very nearly at) capacity this spring! We had around 120 people join us on the ice!\n\nWe're grateful to our learners, everyone who shared our events with their friends/neighbors/colleagues/etc., and our volunteer teachers/ice makers for making these events so fun! We're especially grateful for the generous donation that allowed us to make the learn-to-curls free for high school students interested in the high school league." },
+    { title: "House Rules", date: "2019-03-20", author: "Nicole Moore", image: "", body: "In order to make sure that we all have a good time and things go smoothly, please remember to keep the following house rules in mind during league play! (This advice transports to bonspiels as well.)\n\nMatches should begin by introducing yourself to all the members of the opposing team with a handshake and a wish of \"Good Curling!\"\n\n## Play safely\n\n- Don't chase stones moving too fast for you.\n- Don't sweep while moving backward.\n- If the stone is moving towards someone whose back is to it, warn them.\n- Tuck your chin to your chest to protect your head if you start to fall\n\n## Time management\n\nEach eight-end game must be finished in under two hours. No ends shall be started after 15 minutes before the end of the session (even if that means you don't get to play all eight ends).\n\nVice skips should email the score of their match to info@inwcurling.com after the match has concluded.\n\n(Excerpt. [Full house rules](https://inwcurling.com/house-rules) on the current site.)" }
+  ],
+  events: [
+    { title: "12th Annual Panhandle Bonspiel", start: "2026-04-24", end: "2026-04-25", time: "", venue: "Frontier Ice Arena", price: "", body: "Three game guarantee. Dinner Provided Friday & Saturday Night." },
+    { title: "2026 Spring League", start: "2026-03-12", end: "2026-04-30", time: "Thursdays 6:45-10:45 PM", venue: "Frontier Ice Arena", price: "$500 per team", body: "Spring 2026 is currently full; register for the wait list on the Leagues page." },
+    { title: "11th Annual Panhandle Bonspiel", start: "2025-04-25", end: "2025-04-26", time: "Apr 25 3:00 pm - Apr 26 5:00 pm", venue: "Frontier Ice Arena", price: "$340", body: "" },
+    { title: "2025 Spring Curling League", start: "2025-03-13", end: "2025-05-01", time: "", venue: "Frontier Ice Arena", price: "$500", body: "" },
+    { title: "9th Annual Panhandle Bonspiel & Camp Out", start: "2023-04-28", end: "2023-04-30", time: "Apr 28 5:00 pm - Apr 30 12:00 pm", venue: "Frontier Ice Arena", price: "$300", body: "Four games guaranteed. Dinner Provided Friday & Saturday Night." }
+  ],
+  /* Schedule: the 2026 spring season as posted (Thursdays Mar 12 - Apr 30, two draws) and the bonspiel. */
+  schedule: [],
+  rates: [
+    { item: "League fee, per team", price: "$500", notes: "2026 Spring League, 8 matches" },
+    { item: "Annual membership, per individual", price: "$50", notes: "Added to the league fee" },
+    { item: "Team of 4, each", price: "$125 + $50", notes: "League share plus membership" },
+    { item: "Team of 3, each", price: "$167 + $50", notes: "League share plus membership" },
+    { item: "Group event, 16 people, 2 hours", price: "$750", notes: "Learn to curl and a short game" },
+    { item: "Group event, each additional hour", price: "$350", notes: "" },
+    { item: "Group event, each additional sheet", price: "$200", notes: "Each sheet supports eight more people (32 people for 2 hours: $1150)" },
+    { item: "11th Annual Panhandle Bonspiel (2025)", price: "$340", notes: "As listed on the events calendar; the 2026 fee isn't posted" }
+  ],
+  minutes: [
+    { label: "July 2025 - June 2026 meeting agendas", date: "", url: "https://docs.google.com/document/d/15xmLBzUmCLNLhZz2H90SV1SD996NJuqa46olBnlrWoQ/edit?usp=sharing" },
+    { label: "Minutes", date: "2019-03-13", url: "http://inwcurling.com/wp-content/uploads/2019/03/INWCC-Meeting-Minutes-3-13-19.pdf" },
+    { label: "Minutes", date: "2019-02-20", url: "http://inwcurling.com/wp-content/uploads/2019/03/INWCC-FebruaryMeetingMinutes.pdf" }
+  ],
+  press: [
+    { title: "From obscurity to fame: National curling championships this week in Cheney features stars", source: "The Spokesman-Review", url: "https://www.spokesman.com/stories/2020/feb/08/from-obscurity-to-fame-national-curling-championsh/" },
+    { title: "WATCH: USA Curling Nationals to bring big money to Spokane this week", source: "KHQ", url: "https://www.khq.com/news/watch-usa-curling-nationals-to-bring-big-money-to-spokane/video_561a7220-4a1c-11ea-bd14-ef6f4a6aaab9.html" },
+    { title: "Everything you need to know about the National Curling Championships at EWU", source: "KREM", url: "https://www.krem.com/article/sports/national-curling-championships-ewu-guide/293-1b117f20-7ef8-4b0f-813a-3bdae71cca2b" },
+    { title: "What is curling? KREM's Joshua Robinson gives a crash course in the sport", source: "KREM", url: "https://www.krem.com/article/sports/up-with-krem-curling-101/293-ea9a0b5f-b478-4762-b7eb-8b838b854eb8" },
+    { title: "Cheney set to host USA Curling National Championships for first time ever", source: "KXLY", url: "https://www.kxly.com/cheney-to-host-usa-curling-national-championships-for-first-time-ever/" },
+    { title: "A League of Your Own: Stone Cold Sliders", source: "Inlander", url: "https://www.inlander.com/spokane/stone-cold-sliders/Content?oid=18201450" }
+  ]
+};
+// The eight Thursdays of the 2026 spring season, each with its two posted draws.
+["03-12","03-19","03-26","04-02","04-09","04-16","04-23","04-30"].forEach((d, i) => {
+  ORIGINAL.schedule.push({ date: "2026-" + d, start: "18:45", end: "20:45", title: "Spring League, draw 1", kind: "league", sheet: "Frontier Ice Arena", notes: i === 0 ? "Opening night; all fees collected before play" : "", placeholder: false });
+  ORIGINAL.schedule.push({ date: "2026-" + d, start: "20:45", end: "22:45", title: "Spring League, draw 2", kind: "league", sheet: "Frontier Ice Arena", notes: "Only if more than 8 teams", placeholder: false });
+});
+ORIGINAL.schedule.push({ date: "2026-04-24", start: "", end: "", title: "12th Annual Panhandle Bonspiel, day 1", kind: "bonspiel", sheet: "Frontier Ice Arena", notes: "Draw times not posted yet. Dinner provided.", placeholder: false });
+ORIGINAL.schedule.push({ date: "2026-04-25", start: "", end: "", title: "12th Annual Panhandle Bonspiel, day 2", kind: "bonspiel", sheet: "Frontier Ice Arena", notes: "Draw times not posted yet. Dinner provided.", placeholder: false });
+
+const KINDS = { league: "League", bonspiel: "Bonspiel", learn: "Learn to curl", event: "Event", practice: "Practice ice", meeting: "Meeting" };
+const PAGE_TYPES = { text: "Text page", home: "Home", schedule: "Schedule", news: "News", events: "Events", rates: "Rates", minutes: "Minutes", contact: "Contact" };
+const STORE_KEY = "inwcc-cms-v1";
+const TODAY = new Date().toISOString().slice(0, 10);
+
+/* ---- state ---- */
+const clone = o => JSON.parse(JSON.stringify(o));
+let content = load();
+let editing = false, tab = "page", scheduleFilter = "all", pendingReset = false, exportOpen = false;
+
+function load() {
+  try { const s = localStorage.getItem(STORE_KEY); if (s) return JSON.parse(s); } catch (e) {}
+  return clone(ORIGINAL);
+}
+let saveTimer = 0, saveStatus = "Changes save in this browser as you type.";
+function save() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(content)); saveStatus = "Saved in this browser at " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + "."; }
+    catch (e) { saveStatus = "Not saved: this browser blocks storage. Use Export to keep your changes."; }
+    const st = document.getElementById("saveStatus"); if (st) st.textContent = saveStatus;
+  }, 300);
+}
+function getPath(path) { return path.split(".").reduce((o, k) => o == null ? o : o[k], content); }
+function setPath(path, value) {
+  const keys = path.split("."); const last = keys.pop();
+  const obj = keys.reduce((o, k) => o[k], content); obj[last] = value;
+}
+
+/* ---- helpers ---- */
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const safeUrl = u => /^(https?:|mailto:|#)/i.test(u) ? u : "#";
+function inline(s) {
+  return esc(s)
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, t, u) => { const url = safeUrl(u.replace(/&amp;/g, "&")); const ext = url[0] !== "#"; return `<a href="${esc(url)}"${ext ? ' target="_blank" rel="noopener"' : ""}>${t}</a>`; });
+}
+/* Renders the body markup: paragraphs, "- " lists, "## " subheadings. */
+function md(text) {
+  const out = []; let list = null;
+  for (const block of String(text || "").split(/\n\s*\n/)) {
+    const lines = block.split("\n").filter(l => l.trim());
+    if (!lines.length) continue;
+    if (lines.every(l => /^\s*- /.test(l))) { out.push("<ul>" + lines.map(l => "<li>" + inline(l.replace(/^\s*- /, "")) + "</li>").join("") + "</ul>"); continue; }
+    if (/^## /.test(lines[0]) && lines.length === 1) { out.push("<h3>" + inline(lines[0].slice(3)) + "</h3>"); continue; }
+    out.push("<p>" + lines.map(inline).join("<br>") + "</p>");
+  }
+  return out.join("");
+}
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+function parseDate(d) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ""); return m ? new Date(+m[1], m[2] - 1, +m[3]) : null; }
+function fmtDate(d, withDay) { const t = parseDate(d); if (!t) return d || ""; return (withDay ? DAYS[t.getDay()] + ", " : "") + MONTHS[t.getMonth()] + " " + t.getDate() + ", " + t.getFullYear(); }
+function fmtTime(t) { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ""); if (!m) return ""; let h = +m[1]; const ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; return h + ":" + m[2] + " " + ap; }
+/* "6:45-8:45 PM": the first AM/PM is dropped when both times share it. */
+function slotTime(e) {
+  if (!e.start) return "Time TBA";
+  const a = fmtTime(e.start), b = fmtTime(e.end);
+  if (!b) return a;
+  return (a.slice(-2) === b.slice(-2) ? a.slice(0, -3) : a) + "-" + b;
+}
+const ed = (path, tag, cls, text) => `<${tag}${cls ? ` class="${cls}"` : ""} data-edit="${path}">${esc(text)}</${tag}>`;
+function sortedSchedule() {
+  return content.schedule.map((e, i) => ({ e, i })).sort((a, b) => (a.e.date + (a.e.start || "99")).localeCompare(b.e.date + (b.e.start || "99")));
+}
+function sortedBy(list, key) { return list.map((e, i) => ({ e, i })).sort((a, b) => String(b.e[key]).localeCompare(String(a.e[key]))); }
+
+/* ---- the site ---- */
+function currentSlug() {
+  const h = location.hash.slice(1);
+  return content.pages.some(p => p.slug === h) ? h : (content.pages[0] || {}).slug;
+}
+function renderChrome() {
+  const s = content.site;
+  document.documentElement.style.setProperty("--brand-red", s.colors.red);
+  document.documentElement.style.setProperty("--brand-blue", s.colors.blue);
+  document.getElementById("brandName").textContent = s.logoText;
+  document.getElementById("brandSub").textContent = s.name;
+  document.title = s.name;
+  const slug = currentSlug();
+  document.getElementById("nav").innerHTML = content.pages.filter(p => p.nav).map(p =>
+    `<li><a href="#${esc(p.slug)}"${p.slug === slug ? ' aria-current="page"' : ""}>${esc(p.title)}</a></li>`).join("");
+  renderTabbar(slug);
+  document.getElementById("footer").innerHTML =
+    `<div><strong>${esc(s.name)}</strong> · ${esc(s.venue.name)}, ${esc(s.venue.address)}</div>
+     <div class="social">${s.social.map(x => `<a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(x.label)}</a>`).join("")}<a href="${esc(safeUrl(s.donateUrl))}" target="_blank" rel="noopener">Donate</a></div>
+     <div>Copyright © ${new Date().getFullYear()} Inland Northwest Curling. All rights reserved.</div>`;
+}
+/* The phone's tab bar (shown under 760px by the CSS): the menu pages in the editor's order, five at most - with
+   more than five, the first four and More, whose sheet lists the rest. More is lit when the page shown is among them.
+   Each page's icon is its kind's (ICONS). */
+const ICONS = {
+  home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+  text: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+  schedule: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  news: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/>',
+  events: '<path d="M5 21V4h12l-2 4 2 4H5"/>',
+  rates: '<path d="M3 12V3h9l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+  minutes: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
+  contact: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+  more: '<path d="M5 12h.01M12 12h.01M19 12h.01"/>'
+};
+const icon = kind => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[kind] || ICONS.text}</svg>`;
+let moreOpen = false;
+function renderTabbar(slug) {
+  const navPages = content.pages.filter(p => p.nav);
+  const inBar = navPages.length > 5 ? navPages.slice(0, 4) : navPages, rest = navPages.slice(inBar.length);
+  const link = p => `<a href="#${esc(p.slug)}"${p.slug === slug ? ' aria-current="page"' : ""}>${icon(p.type)}<span>${esc(p.title)}</span></a>`;
+  document.getElementById("tabbar").innerHTML = inBar.map(link).join("") + (rest.length ?
+    `<button type="button" id="moreBtn" aria-expanded="${moreOpen}" aria-controls="more"${rest.some(p => p.slug === slug) ? ' aria-current="page"' : ""}>${icon("more")}<span>More</span></button>` : "");
+  if (!rest.length) moreOpen = false;
+  document.getElementById("moreList").innerHTML = rest.map(p => `<li>${link(p)}</li>`).join("");
+  document.getElementById("more").hidden = !moreOpen;
+}
+/* Opens or closes the More sheet without rebuilding the bar, so a tapped link is still in the page when it navigates. */
+function setMore(open) {
+  moreOpen = open; document.getElementById("more").hidden = !open;
+  document.getElementById("moreBtn")?.setAttribute("aria-expanded", open);
+}
+function pageHead(p, pi) {
+  return `<div class="page-head">${ed(`pages.${pi}.title`, "h1", "", p.title)}${p.intro || editing ? ed(`pages.${pi}.intro`, "p", "intro", p.intro) : ""}</div>`;
+}
+function sectionsHtml(p, pi) {
+  return p.sections.map((s, si) => `<section class="sheet prose">${ed(`pages.${pi}.sections.${si}.heading`, "h2", "", s.heading)}${md(s.body)}${s.image ? `<img src="${esc(s.image)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</section>`).join("");
+}
+const R = {
+  home(p, pi) {
+    const s = content.site;
+    const sched = sortedSchedule().map(x => x.e);
+    const upcoming = sched.find(e => e.date >= TODAY);
+    const next = upcoming || sched[sched.length - 1];
+    const news = sortedBy(content.news, "date").slice(0, 3);
+    return `<section class="hero">
+        ${ed("site.tagline", "p", "tag", s.tagline)}
+        ${ed("site.name", "h1", "", s.name)}
+        ${ed("site.about", "p", "lede", s.about)}
+        <div class="hero-actions"><a class="btn primary" href="#leagues">Join a league</a><a class="btn" href="#learn">Learn to curl</a><a class="btn" href="#schedule">See the schedule</a></div>
+      </section>
+      <div class="grid2">
+        <section class="sheet next">
+          <p class="label">${upcoming ? "Next on the ice" : "Most recent ice time"}</p>
+          ${next ? `<p class="when">${esc(fmtDate(next.date, true))}</p><p><strong>${esc(next.title)}</strong></p><p class="mono">${esc(slotTime(next))}</p><p class="note">${esc(next.sheet)}${next.notes ? " · " + esc(next.notes) : ""}</p>` : `<p>No ice times posted yet.</p>`}
+          <p><a href="#schedule">Full schedule</a></p>
+        </section>
+        <section class="sheet">
+          <p class="label">Where we curl</p>
+          <h2>${esc(s.venue.name)}</h2>
+          <p>${esc(s.venue.address)}</p>
+          <p><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.venue.name + ", " + s.venue.address)}" target="_blank" rel="noopener">Open in maps</a></p>
+          <p class="note">Spectators are welcome any week during the season.</p>
+        </section>
+        <section class="sheet">
+          <p class="label">Latest news</p>
+          <ul class="list-plain">${news.map(({ e }) => `<li><a href="#news">${esc(e.title)}</a><span class="meta">${esc(fmtDate(e.date))}</span></li>`).join("")}</ul>
+        </section>
+        <section class="sheet press">
+          <p class="label">In the news</p>
+          <ul class="list-plain">${content.press.slice(0, 4).map(x => `<li><a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(x.title)}</a><span class="meta">${esc(x.source)}</span></li>`).join("")}</ul>
+        </section>
+      </div>
+      <section class="sheet" style="margin-top:1.25rem"><p class="label">Support the club</p><p style="margin:.4rem 0 .8rem">Donations help the club grow curling in the Spokane and Coeur d'Alene area.</p><a class="btn primary" href="${esc(safeUrl(s.donateUrl))}" target="_blank" rel="noopener">Donate</a></section>`;
+  },
+  text(p, pi) { return pageHead(p, pi) + `<div class="stack">${sectionsHtml(p, pi)}</div>`; },
+  schedule(p, pi) {
+    const rows = sortedSchedule().filter(x => scheduleFilter === "all" || x.e.kind === scheduleFilter);
+    const kindsUsed = [...new Set(content.schedule.map(e => e.kind))];
+    const days = []; for (const x of rows) { const last = days[days.length - 1]; if (last && last.date === x.e.date) last.items.push(x); else days.push({ date: x.e.date, items: [x] }); }
+    const btn = (k, label) => `<button class="btn small" type="button" data-filter="${k}" aria-pressed="${scheduleFilter === k}">${esc(label)}</button>`;
+    return pageHead(p, pi) + sectionsHtml(p, pi) +
+      `<div class="filters" role="group" aria-label="Show">${btn("all", "All")}${kindsUsed.map(k => btn(k, KINDS[k] || k)).join("")}</div>
+       <div class="sched">
+        <div class="sched-head label"><span>Time</span><span>What</span><span>Where / sheet</span><span>Notes</span></div>
+        ${days.map(d => { const t = parseDate(d.date); const past = d.date < TODAY;
+          return `<section class="day${past ? " past" : ""}">
+            <h3 class="day-title">${t ? DAYS[t.getDay()] + " · " + MONTHS[t.getMonth()] + " " + t.getDate() : esc(d.date)}<span class="rel">${t ? t.getFullYear() : ""}${past ? " · past" : d.date === TODAY ? " · today" : ""}</span></h3>
+            <div>${d.items.map(({ e }) => `<div class="slot">
+              <span class="time">${esc(slotTime(e))}</span>
+              <span class="what">${esc(e.title)} <span class="pill ${esc(e.kind)}">${esc(KINDS[e.kind] || e.kind)}</span>${e.placeholder ? ' <span class="pill ph">Placeholder</span>' : ""}</span>
+              <span class="where">${esc(e.sheet)}</span>
+              <span class="notes">${esc(e.notes)}</span></div>`).join("")}</div></section>`; }).join("") || `<p class="sheet">Nothing on the schedule yet.</p>`}
+       </div>`;
+  },
+  news(p, pi) {
+    return pageHead(p, pi) + `<div class="stack">${sortedBy(content.news, "date").map(({ e, i }) => `<article class="sheet post prose">
+      ${ed(`news.${i}.title`, "h2", "", e.title)}<p class="post-meta">${esc(fmtDate(e.date))} · ${esc(e.author)}</p>
+      ${e.image ? `<img src="${esc(e.image)}" alt="" loading="lazy" onerror="this.remove()">` : ""}${md(e.body)}</article>`).join("")}</div>`;
+  },
+  events(p, pi) {
+    return pageHead(p, pi) + `<div class="stack">${sortedBy(content.events, "start").map(({ e, i }) => { const t = parseDate(e.start);
+      return `<article class="sheet event">
+        <div class="datecard" aria-hidden="true"><div class="m">${t ? MONTHS[t.getMonth()] : ""}</div><div class="d">${t ? t.getDate() : "?"}</div><div class="y">${t ? t.getFullYear() : ""}</div></div>
+        <div class="prose" style="gap:.4rem">${ed(`events.${i}.title`, "h2", "", e.title)}
+          <div class="facts"><span>${esc(fmtDate(e.start))}${e.end && e.end !== e.start ? " - " + esc(fmtDate(e.end)) : ""}</span>${e.time ? `<span>${esc(e.time)}</span>` : ""}<span>${esc(e.venue)}</span>${e.price ? `<span class="mono">${esc(e.price)}</span>` : ""}${e.start < TODAY ? "<span>Past event</span>" : ""}</div>
+          ${md(e.body)}</div></article>`; }).join("")}</div>`;
+  },
+  rates(p, pi) {
+    return pageHead(p, pi) + sectionsHtml(p, pi) + `<div class="sheet table-scroll"><table class="rates"><thead><tr><th scope="col">What</th><th scope="col">Price</th><th scope="col">Notes</th></tr></thead><tbody>
+      ${content.rates.map((r, i) => `<tr>${ed(`rates.${i}.item`, "td", "", r.item)}${ed(`rates.${i}.price`, "td", "price", r.price)}${ed(`rates.${i}.notes`, "td", "", r.notes)}</tr>`).join("")}</tbody></table></div>
+      <p class="note" style="margin-top:.8rem">Questions about fees or financial assistance: ${esc(content.site.email)}</p>`;
+  },
+  minutes(p, pi) {
+    return pageHead(p, pi) + sectionsHtml(p, pi) + `<div class="sheet"><ul class="list-plain">${content.minutes.map(m => `<li><a href="${esc(safeUrl(m.url))}" target="_blank" rel="noopener">${esc(m.label)}</a>${m.date ? `<span class="meta">${esc(fmtDate(m.date))}</span>` : ""}</li>`).join("")}</ul></div>`;
+  },
+  contact(p, pi) {
+    const s = content.site;
+    return pageHead(p, pi) + `<div class="grid2">
+      <form class="sheet contact" id="contactForm" novalidate>
+        <div class="field"><label for="cName">Your name (required)</label><input id="cName" required autocomplete="name"></div>
+        <div class="field"><label for="cEmail">Your email (required)</label><input id="cEmail" type="email" required autocomplete="email"></div>
+        <div class="field"><label for="cSubject">Subject</label><input id="cSubject"></div>
+        <div class="field"><label for="cMsg">Your message</label><textarea id="cMsg"></textarea></div>
+        <button class="btn primary" type="submit">Send message</button>
+        <p class="note" id="contactResult" aria-live="polite"></p>
+      </form>
+      <div class="stack">
+        <section class="sheet prose"><p class="label">Email</p><p class="mono" style="user-select:all">${esc(s.email)}</p>
+          <p class="label">Phone</p><p class="mono" style="user-select:all">${esc(s.phone)}</p><p class="note">${esc(s.phoneNote)}</p></section>
+        <section class="sheet prose"><p class="label">Where we curl</p><p><strong>${esc(s.venue.name)}</strong><br>${esc(s.venue.address)}</p></section>
+        ${sectionsHtml(p, pi)}
+      </div></div>`;
+  }
+};
+function renderMain() {
+  const slug = currentSlug();
+  const pi = content.pages.findIndex(p => p.slug === slug);
+  const main = document.getElementById("main");
+  if (pi < 0) { main.innerHTML = "<p>No pages. Open the editor and add one.</p>"; return; }
+  const p = content.pages[pi];
+  main.innerHTML = (R[p.type] || R.text)(p, pi);
+  if (editing) main.querySelectorAll("[data-edit]").forEach(el => { try { el.contentEditable = "plaintext-only"; } catch (e) {} if (el.contentEditable !== "plaintext-only") el.contentEditable = "true"; el.spellcheck = true; });
+}
+function renderAll() { renderChrome(); renderMain(); if (editing) renderDrawer(); }
+
+/* ---- the editor ---- */
+const f = (path, label, type = "text", extra = "") => {
+  const v = getPath(path) ?? ""; const id = "f-" + path.replace(/\./g, "-");
+  if (type === "textarea") return `<div class="field"><label for="${id}">${label}</label><textarea id="${id}" data-bind="${path}" ${extra}>${esc(v)}</textarea></div>`;
+  if (type === "checkbox") return `<label class="row" for="${id}"><input id="${id}" type="checkbox" data-bind="${path}" style="width:auto" ${v ? "checked" : ""}> ${label}</label>`;
+  return `<div class="field"><label for="${id}">${label}</label><input id="${id}" type="${type}" data-bind="${path}" value="${esc(v)}" ${extra}></div>`;
+};
+const sel = (path, label, options) => { const v = getPath(path); const id = "f-" + path.replace(/\./g, "-");
+  return `<div class="field"><label for="${id}">${label}</label><select id="${id}" data-bind="${path}">${Object.entries(options).map(([k, l]) => `<option value="${k}"${k === v ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></div>`; };
+const act = (a, label, args = "", cls = "") => `<button type="button" class="btn small ${cls}" data-act="${a}" ${args}>${label}</button>`;
+const MARKUP_HINT = `<p class="hint">Blank line starts a new paragraph. Start a line with "- " for a list, "## " for a subheading. Links: [text](https://...). Bold: **text**.</p>`;
+
+const TABS = { page: "This page", pages: "Pages", schedule: "Schedule", news: "News", events: "Events", rates: "Rates", look: "Look & contact", data: "Save & export" };
+const EDITORS = {
+  page() {
+    const pi = content.pages.findIndex(p => p.slug === currentSlug()); const p = content.pages[pi];
+    if (!p) return "<p>No page selected.</p>";
+    const coll = { schedule: "schedule", news: "news", events: "events", rates: "rates" }[p.type];
+    return `<p class="hint">Tip: with the editor open you can also click any outlined text on the page and type.</p>
+      ${f(`pages.${pi}.title`, "Page title")}${p.type !== "home" ? f(`pages.${pi}.intro`, "Intro line", "textarea", 'style="min-height:4rem"') : `<p class="hint">The home page shows the club name, tagline and about text (Look & contact), the next ice time, the latest news and the press links.</p>`}
+      ${coll ? `<p class="hint">This page lists entries from the <button type="button" class="btn small" data-tab="${coll}">${TABS[coll]}</button> tab.</p>` : ""}
+      ${p.type !== "home" ? `<p class="label">Sections</p>${p.sections.map((s, si) => `<div class="card">
+        ${f(`pages.${pi}.sections.${si}.heading`, "Heading")}${f(`pages.${pi}.sections.${si}.body`, "Text", "textarea", 'style="min-height:9rem"')}
+        ${f(`pages.${pi}.sections.${si}.image`, "Image address (optional)", "url")}
+        <div class="row">${act("sec-up", "Move up", `data-i="${si}"`)}${act("sec-down", "Move down", `data-i="${si}"`)}${act("sec-del", "Delete section", `data-i="${si}"`, "danger")}</div></div>`).join("")}
+        ${act("sec-add", "Add section")}${MARKUP_HINT}` : ""}`;
+  },
+  pages() {
+    return `<p class="hint">The menu shows pages in this order. Hidden pages stay reachable by link.</p>
+      ${content.pages.map((p, i) => `<div class="page-row"><div><div class="name">${esc(p.title)}</div><div class="kind">${PAGE_TYPES[p.type] || p.type} · #${esc(p.slug)}${p.nav ? "" : " · hidden from menu"}</div></div>
+        <div class="row">${act("pg-up", "Up", `data-i="${i}" aria-label="Move ${esc(p.title)} up"`)}${act("pg-down", "Down", `data-i="${i}" aria-label="Move ${esc(p.title)} down"`)}${act("pg-nav", p.nav ? "Hide" : "Show", `data-i="${i}"`)}${act("pg-go", "Edit", `data-i="${i}"`)}${act("pg-del", "Remove", `data-i="${i}"`, "danger")}</div></div>`).join("")}
+      <div class="card"><p class="label">Add a page</p>
+        <div class="field"><label for="newPageTitle">Title</label><input id="newPageTitle" placeholder="e.g. Sponsors"></div>
+        <div class="field"><label for="newPageType">Kind</label><select id="newPageType">${Object.entries(PAGE_TYPES).filter(([k]) => k !== "home").map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select></div>
+        ${act("pg-add", "Add page", "", "primary")}</div>`;
+  },
+  schedule() {
+    return `<p class="hint">Entries sort themselves by date and time. Leave the times empty for "Time TBA".</p>${act("sch-add", "Add entry", "", "primary")}
+      ${sortedSchedule().map(({ e, i }) => `<details class="card"${i === openItem.schedule ? " open" : ""}><summary>${esc(fmtDate(e.date, true))} · ${esc(e.start ? fmtTime(e.start) : "TBA")} · ${esc(e.title)}</summary>
+        <div class="row">${f(`schedule.${i}.date`, "Date", "date")}${sel(`schedule.${i}.kind`, "Kind", KINDS)}</div>
+        <div class="row">${f(`schedule.${i}.start`, "Starts", "time")}${f(`schedule.${i}.end`, "Ends", "time")}</div>
+        ${f(`schedule.${i}.title`, "What")}${f(`schedule.${i}.sheet`, "Where / sheet")}${f(`schedule.${i}.notes`, "Notes")}${f(`schedule.${i}.placeholder`, "Mark as placeholder", "checkbox")}
+        <div class="row">${act("sch-dup", "Copy to next week", `data-i="${i}"`)}${act("sch-del", "Delete", `data-i="${i}"`, "danger")}</div></details>`).join("")}`;
+  },
+  news() {
+    return act("news-add", "Add post", "", "primary") + sortedBy(content.news, "date").map(({ e, i }) => `<details class="card"${i === openItem.news ? " open" : ""}><summary>${esc(e.title || "Untitled")} · ${esc(fmtDate(e.date))}</summary>
+      ${f(`news.${i}.title`, "Title")}<div class="row">${f(`news.${i}.date`, "Date", "date")}${f(`news.${i}.author`, "Author")}</div>
+      ${f(`news.${i}.image`, "Image address (optional)", "url")}${f(`news.${i}.body`, "Text", "textarea", 'style="min-height:10rem"')}${MARKUP_HINT}
+      ${act("news-del", "Delete post", `data-i="${i}"`, "danger")}</details>`).join("");
+  },
+  events() {
+    return act("ev-add", "Add event", "", "primary") + sortedBy(content.events, "start").map(({ e, i }) => `<details class="card"${i === openItem.events ? " open" : ""}><summary>${esc(e.title || "Untitled")} · ${esc(fmtDate(e.start))}</summary>
+      ${f(`events.${i}.title`, "Title")}<div class="row">${f(`events.${i}.start`, "Starts", "date")}${f(`events.${i}.end`, "Ends", "date")}</div>
+      ${f(`events.${i}.time`, "Times (as text)")}<div class="row">${f(`events.${i}.venue`, "Venue")}${f(`events.${i}.price`, "Price")}</div>
+      ${f(`events.${i}.body`, "Details", "textarea")}${act("ev-del", "Delete event", `data-i="${i}"`, "danger")}</details>`).join("");
+  },
+  rates() {
+    return `<p class="hint">Each row is one line of the rates table.</p><div style="overflow-x:auto"><table class="edit-rates"><tbody>
+      ${content.rates.map((r, i) => `<tr><td style="width:100%"><div class="card">${f(`rates.${i}.item`, "What")}<div class="row">${f(`rates.${i}.price`, "Price")}${f(`rates.${i}.notes`, "Notes")}</div>
+        <div class="row">${act("rate-up", "Up", `data-i="${i}"`)}${act("rate-down", "Down", `data-i="${i}"`)}${act("rate-del", "Delete row", `data-i="${i}"`, "danger")}</div></div></td></tr>`).join("")}
+      </tbody></table></div>${act("rate-add", "Add row", "", "primary")}`;
+  },
+  look() {
+    return `<div class="card"><p class="label">Club</p>${f("site.logoText", "Logo text")}${f("site.name", "Club name")}${f("site.tagline", "Tagline")}${f("site.about", "About the club", "textarea")}</div>
+      <div class="card"><p class="label">Colors</p><div class="row">
+        <div class="field"><label for="f-site-colors-red">Accent (the button)</label><input id="f-site-colors-red" class="swatch" type="color" data-bind="site.colors.red" value="${esc(content.site.colors.red)}"></div>
+        <div class="field"><label for="f-site-colors-blue">Second color (the rings)</label><input id="f-site-colors-blue" class="swatch" type="color" data-bind="site.colors.blue" value="${esc(content.site.colors.blue)}"></div></div>
+        <p class="hint">Dark mode lightens both automatically so they stay readable.</p></div>
+      <div class="card"><p class="label">Contact</p>${f("site.email", "Email", "email")}${f("site.phone", "Phone")}${f("site.phoneNote", "Phone note")}${f("site.venue.name", "Venue")}${f("site.venue.address", "Address")}${f("site.donateUrl", "Donate link", "url")}</div>
+      <div class="card"><p class="label">Social links</p>${content.site.social.map((s, i) => `<div class="row">${f(`site.social.${i}.label`, "Name")}${f(`site.social.${i}.url`, "Link", "url")}</div>`).join("")}</div>`;
+  },
+  data() {
+    const json = JSON.stringify(content, null, 2);
+    return `<div class="card"><p class="label">Export</p><p class="hint">The whole site is one JSON document. A hosted CMS would hold this; here you can copy or download it.</p>
+        <div class="row">${act("exp-copy", "Copy JSON")}${act("exp-dl", "Download JSON")}${act("exp-show", exportOpen ? "Hide JSON" : "Show JSON")}</div>
+        ${exportOpen ? `<textarea id="exportText" readonly style="min-height:16rem;font-family:var(--mono);font-size:12px">${esc(json)}</textarea>` : ""}
+        <p class="hint" id="expMsg" aria-live="polite"></p></div>
+      <div class="card"><p class="label">Start over</p><p class="hint">Puts every page, post, event, schedule entry and rate back to the original content, and clears what this browser saved.</p>
+        ${pendingReset ? `<div class="confirm"><strong>Reset everything to the original?</strong><span>Your changes will be lost unless you exported them.</span><div class="row">${act("reset-yes", "Yes, reset", "", "primary")}${act("reset-no", "Keep my changes")}</div></div>` : act("reset", "Reset to original", "", "danger")}</div>`;
+  }
+};
+const openItem = { schedule: -1, news: -1, events: -1 };
+function renderDrawer() {
+  const d = document.getElementById("drawer");
+  const scroll = d.querySelector(".drawer-body")?.scrollTop || 0;
+  d.innerHTML = `<div class="drawer-top"><strong>Edit site</strong>${act("close", "View site", "", "primary")}</div>
+    <div class="tabs" role="tablist">${Object.entries(TABS).map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${tab === k}">${l}</button>`).join("")}</div>
+    <div class="drawer-body" role="tabpanel">${EDITORS[tab]()}</div>
+    <div class="drawer-foot"><span class="status" id="saveStatus">${esc(saveStatus)}</span>${act("tab-data", "Export")}${act("tab-reset", "Reset to original", "", "danger")}</div>`;
+  d.querySelector(".drawer-body").scrollTop = scroll;
+}
+function setEditing(on) {
+  editing = on; document.body.classList.toggle("editing", on);
+  document.getElementById("drawer").hidden = !on;
+  document.getElementById("editToggle").textContent = on ? "Close editor" : "Edit site";
+  renderAll();
+}
+
+/* ---- events ---- */
+let renderTimer = 0;
+const softRender = () => { clearTimeout(renderTimer); renderTimer = setTimeout(() => { renderChrome(); renderMain(); }, 150); };
+const drawer = document.getElementById("drawer");
+drawer.addEventListener("input", e => {
+  const path = e.target.dataset.bind; if (!path) return;
+  setPath(path, e.target.type === "checkbox" ? e.target.checked : e.target.value);
+  save(); softRender();
+});
+drawer.addEventListener("change", e => { if (e.target.dataset.bind && /\.(date|start|end|kind)$/.test(e.target.dataset.bind)) renderDrawer(); });
+drawer.addEventListener("toggle", e => { const s = e.target.querySelector("[data-bind]"); if (e.target.open && s) { const [k, i] = s.dataset.bind.split("."); if (k in openItem) openItem[k] = +i; } }, true);
+document.getElementById("main").addEventListener("input", e => {
+  const el = e.target.closest("[data-edit]"); if (!el) return;
+  const path = el.dataset.edit; setPath(path, el.innerText.replace(/\n+$/, "")); save();
+  const field = drawer.querySelector(`[data-bind="${path}"]`); if (field) field.value = getPath(path);
+  if (path.startsWith("site.") || /^pages\.\d+\.title$/.test(path)) renderChrome();
+});
+document.getElementById("main").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.closest("[data-edit]") && !/\.(about|intro|body)$/.test(e.target.closest("[data-edit]").dataset.edit)) { e.preventDefault(); e.target.blur(); } });
+document.getElementById("main").addEventListener("focusout", e => { if (e.target.closest && e.target.closest("[data-edit]")) setTimeout(() => { if (!document.activeElement.closest?.("#main [data-edit]")) renderMain(); }, 0); });
+document.getElementById("main").addEventListener("click", e => {
+  const fb = e.target.closest("[data-filter]"); if (fb) { scheduleFilter = fb.dataset.filter; renderMain(); return; }
+  if (editing && e.target.closest("[data-edit]") && e.target.closest("a")) e.preventDefault();
+});
+document.addEventListener("submit", e => {
+  if (e.target.id !== "contactForm") return; e.preventDefault();
+  const ok = document.getElementById("cName").value.trim() && /\S+@\S+\.\S+/.test(document.getElementById("cEmail").value);
+  document.getElementById("contactResult").textContent = ok ? "This mockup doesn't send messages. On the real site this would reach " + content.site.email + "." : "Add your name and a valid email address.";
+});
+document.getElementById("editToggle").addEventListener("click", () => setEditing(!editing));
+document.getElementById("tabbar").addEventListener("click", e => { if (e.target.closest("#moreBtn")) setMore(!moreOpen); else if (moreOpen) setMore(false); });
+document.getElementById("more").addEventListener("click", e => { if (e.target.closest("[data-more-close], a")) setMore(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && moreOpen) setMore(false); });
+window.addEventListener("hashchange", () => { moreOpen = false; renderChrome(); renderMain(); if (editing && tab === "page") renderDrawer(); window.scrollTo(0, 0); });
+
+const move = (arr, i, d) => { const j = i + d; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; };
+const curPage = () => content.pages.find(p => p.slug === currentSlug());
+const slugify = s => (s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "page");
+const ACTIONS = {
+  close: () => setEditing(false),
+  "tab-data": () => { tab = "data"; }, "tab-reset": () => { tab = "data"; pendingReset = true; },
+  "sec-add": () => curPage().sections.push({ heading: "New section", body: "" }),
+  "sec-up": i => move(curPage().sections, i, -1), "sec-down": i => move(curPage().sections, i, 1),
+  "sec-del": i => curPage().sections.splice(i, 1),
+  "pg-up": i => move(content.pages, i, -1), "pg-down": i => move(content.pages, i, 1),
+  "pg-nav": i => { content.pages[i].nav = !content.pages[i].nav; },
+  "pg-go": i => { tab = "page"; location.hash = content.pages[i].slug; },
+  "pg-del": i => { if (content.pages.length > 1) content.pages.splice(i, 1); },
+  "pg-add": () => {
+    const title = document.getElementById("newPageTitle").value.trim() || "New page";
+    let slug = slugify(title), n = 2; while (content.pages.some(p => p.slug === slug)) slug = slugify(title) + "-" + n++;
+    content.pages.push({ slug, type: document.getElementById("newPageType").value, title, nav: true, intro: "", sections: [] });
+    tab = "page"; location.hash = slug;
+  },
+  "sch-add": () => { content.schedule.push({ date: TODAY, start: "18:45", end: "20:45", title: "New entry", kind: "league", sheet: "", notes: "", placeholder: false }); openItem.schedule = content.schedule.length - 1; },
+  "sch-dup": i => { const e = clone(content.schedule[i]); const t = parseDate(e.date); if (t) { t.setDate(t.getDate() + 7); e.date = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0"); } content.schedule.push(e); openItem.schedule = content.schedule.length - 1; },
+  "sch-del": i => { content.schedule.splice(i, 1); openItem.schedule = -1; },
+  "news-add": () => { content.news.push({ title: "New post", date: TODAY, author: "", image: "", body: "" }); openItem.news = content.news.length - 1; },
+  "news-del": i => { content.news.splice(i, 1); openItem.news = -1; },
+  "ev-add": () => { content.events.push({ title: "New event", start: TODAY, end: TODAY, time: "", venue: content.site.venue.name, price: "", body: "" }); openItem.events = content.events.length - 1; },
+  "ev-del": i => { content.events.splice(i, 1); openItem.events = -1; },
+  "rate-add": () => content.rates.push({ item: "New item", price: "", notes: "" }),
+  "rate-up": i => move(content.rates, i, -1), "rate-down": i => move(content.rates, i, 1),
+  "rate-del": i => content.rates.splice(i, 1),
+  "exp-show": () => { exportOpen = !exportOpen; },
+  "exp-copy": () => {
+    const json = JSON.stringify(content, null, 2); const msg = () => document.getElementById("expMsg");
+    navigator.clipboard.writeText(json).then(() => { msg().textContent = "Copied."; }, () => { exportOpen = true; renderDrawer(); const t = document.getElementById("exportText"); t.focus(); t.select(); msg().textContent = "Copying was blocked. The JSON is selected below; copy it from there."; });
+    return "keep";
+  },
+  "exp-dl": () => {
+    const url = URL.createObjectURL(new Blob([JSON.stringify(content, null, 2)], { type: "application/json" }));
+    const a = document.createElement("a"); a.href = url; a.download = "inwcc-site-content.json"; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    document.getElementById("expMsg").textContent = "Download started. If nothing downloads here, use Copy JSON."; return "keep";
+  },
+  reset: () => { pendingReset = true; }, "reset-no": () => { pendingReset = false; },
+  "reset-yes": () => { content = clone(ORIGINAL); pendingReset = false; try { localStorage.removeItem(STORE_KEY); saveStatus = "Reset to the original content."; } catch (e) { saveStatus = "Reset. (This browser blocks storage.)"; } }
+};
+drawer.addEventListener("click", e => {
+  const tb = e.target.closest("[data-tab]"); if (tb) { tab = tb.dataset.tab; pendingReset = false; renderDrawer(); return; }
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const r = ACTIONS[b.dataset.act](b.dataset.i != null ? +b.dataset.i : undefined);
+  if (r === "keep") return;
+  if (!/^(close|reset|reset-no|reset-yes|exp-show|tab-data|tab-reset)$/.test(b.dataset.act)) save();
+  if (editing) renderAll();
+});
+
+renderAll();
+/* Offline: sw.js keeps the page, its icons and fonts, so the home-screen app opens without a connection (only over http(s)). */
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
