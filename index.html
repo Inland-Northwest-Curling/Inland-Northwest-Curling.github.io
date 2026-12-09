@@ -96,14 +96,28 @@ nav.pages ul { list-style: none; display: flex; gap: .25rem; margin: 0; padding:
 nav.pages a { display: block; padding: .45rem .7rem; border-radius: var(--radius); text-decoration: none; color: var(--ink); font-weight: 600; font-size: .95rem; white-space: nowrap; }
 nav.pages a[aria-current="page"] { background: var(--pebble); color: var(--red); }
 @media (min-width: 900px) { nav.pages ul { flex-wrap: wrap; width: auto; } }
+/* ===== the title bar (Layout): stays at the top (sticky, as above) or scrolls away; compact / normal / tall; plain,
+   the accent color, or an image under a shade. On accent or image its own text (the club's name, the strip menu)
+   takes the contrasting color; the column and ☰ menus keep their plain panel. */
+body.head-scroll header.site { position: relative; }
+body.head-compact .bar { padding-block: .25rem; }
+body.head-tall .bar { padding-block: 1.6rem; }
+body.head-accent header.site { background: var(--red); border-bottom-color: transparent; }
+body.head-image header.site { background: linear-gradient(rgba(0, 0, 0, var(--head-shade)), rgba(0, 0, 0, var(--head-shade))), var(--head-img) center / cover no-repeat, var(--surface); border-bottom-color: transparent; }
+body.head-accent :is(.brand, .brand-sub, .menu-btn), body.head-accent.menu-strip nav.pages a { color: var(--on-accent); }
+body.head-image :is(.brand, .brand-sub, .menu-btn), body.head-image.menu-strip nav.pages a { color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .5); }
+body:is(.head-accent, .head-image).menu-strip nav.pages { border-top-color: rgba(255, 255, 255, .25); }
+body:is(.head-accent, .head-image).menu-strip nav.pages a[aria-current="page"] { background: rgba(255, 255, 255, .2); color: inherit; }
+body.head-accent.menu-strip nav.pages a[aria-current="page"] { color: var(--on-accent); }
+
 /* ===== the menu: four styles, one per screen kind as Layout sets them (site.layout.menu; applyMenuStyle puts its
    class on body): menu-strip (the strip under the header, the rules above), menu-column, menu-burger, menu-tabbar. */
 /* column: down the left from under the header (full width) to the bottom, scrolling on its own when longer than the
-   screen; the page beside it. --head-h: the header's height, kept by a ResizeObserver (logo, text size, name). */
+   screen; the page beside it. --head-vis: how much of the title bar is on screen (applyHeader). */
 body.menu-column { --side-w: 220px; padding-left: var(--side-w); }
 body.menu-column header.site { margin-left: calc(-1 * var(--side-w)); }
 body.menu-column header.site .wrap { max-width: none; }
-body.menu-column nav.pages { position: fixed; z-index: 15; left: 0; bottom: 0; top: calc(env(safe-area-inset-top, 0px) + var(--head-h, 61px)); width: var(--side-w);
+body.menu-column nav.pages { position: fixed; z-index: 15; left: 0; bottom: 0; top: calc(env(safe-area-inset-top, 0px) + var(--head-vis, 61px)); width: var(--side-w);
   border-top: 0; border-right: 1px solid var(--line); background: var(--surface); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
   padding: .75rem .6rem calc(.75rem + env(safe-area-inset-bottom, 0px)) max(.6rem, env(safe-area-inset-left, 0px)); }
 /* burger: ☰ at the left of the header slides the menu in from the left over a dimmed page; a page picked, a tap
@@ -358,7 +372,6 @@ const EDITING_SET_UP = !/PASTE-|YOUR-/.test(GOOGLE_CLIENT_ID + EDITOR_API);
    "## " = subheading, [text](url) = link, **bold**.
 --------------------------------------------------------------------------- */
 const KINDS = { league: "League", bonspiel: "Bonspiel", learn: "Learn to curl", event: "Event", practice: "Practice ice", meeting: "Meeting" };
-const PAGE_TYPES = { text: "Text page", home: "Home", schedule: "Schedule", news: "News", events: "Events", rates: "Rates", minutes: "Minutes", contact: "Contact" };
 const TODAY = new Date().toISOString().slice(0, 10);
 
 /* ---- state ---- */
@@ -640,7 +653,7 @@ function applyTheme(t) {
 
 function renderChrome() {
   const s = content.site;
-  applyTheme(s.theme); applyMenuStyle();
+  applyTheme(s.theme); applyMenuStyle(); applyHeader();
   document.getElementById("brandName").textContent = s.logoText;
   document.getElementById("brandSub").textContent = s.name;
   document.title = s.name;
@@ -655,7 +668,7 @@ function renderChrome() {
 }
 /* The phone's tab bar (shown under 760px by the CSS): the menu pages in the editor's order, five at most - with
    more than five, the first four and More, whose sheet lists the rest. More is lit when the page shown is among them.
-   Each page's icon is its kind's (ICONS). */
+   Each page's icon is its own choice (page.icon, one of ICONS). */
 const ICONS = {
   home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
   text: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
@@ -672,7 +685,7 @@ let moreOpen = false;
 function renderTabbar(slug) {
   const navPages = content.pages.filter(p => p.nav);
   const inBar = navPages.length > 5 ? navPages.slice(0, 4) : navPages, rest = navPages.slice(inBar.length);
-  const link = p => `<a href="#${esc(p.slug)}"${p.slug === slug ? ' aria-current="page"' : ""}>${icon(p.type)}<span>${esc(p.title)}</span></a>`;
+  const link = p => `<a href="#${esc(p.slug)}"${p.slug === slug ? ' aria-current="page"' : ""}>${icon(p.icon)}<span>${esc(p.title)}</span></a>`;
   document.getElementById("tabbar").innerHTML = inBar.map(link).join("") + (rest.length ?
     `<button type="button" id="moreBtn" aria-expanded="${moreOpen}" aria-controls="more"${rest.some(p => p.slug === slug) ? ' aria-current="page"' : ""}>${icon("more")}<span>More</span></button>` : "");
   if (!rest.length) moreOpen = false;
@@ -688,89 +701,19 @@ function pageHead(p, pi) {
   return `<div class="page-head">${ed(`pages.${pi}.title`, "h1", "", p.title)}${p.intro || canEdit() ? ed(`pages.${pi}.intro`, "p", "intro", p.intro) : ""}</div>`;
 }
 /* A page's sections (page.sections): each drawn by its type (SECTION_TYPES), hidden ones left out; full width takes
-   the row, half pairs two side by side on a wide screen. */
+   the row, half pairs two side by side on a wide screen. A card (sheet) round each, except types that draw their own
+   (bare: the club intro, the lists). */
 function sectionsHtml(p, pi) {
   return `<div class="grid2 secs">${p.sections.map((x, si) => { const t = SECTION_TYPES[x.type]; if (!t || !x.show) return "";
-    return `<section class="sheet ${x.type}"${x.width === "full" ? ' style="grid-column:1/-1"' : ""}>${t.html(x, `pages.${pi}.sections.${si}`)}</section>`; }).join("")}</div>`;
+    return `<section class="${t.bare ? "" : "sheet "}${x.type}"${x.width === "full" ? ' style="grid-column:1/-1"' : ""}>${t.html(x, `pages.${pi}.sections.${si}`)}</section>`; }).join("")}</div>`;
 }
-const R = {
-  home(p, pi) {
-    const s = content.site;
-    return `<section class="hero">
-        ${ed("site.tagline", "p", "tag", s.tagline)}
-        ${ed("site.name", "h1", "", s.name)}
-        ${ed("site.about", "p", "lede", s.about)}
-        ${p.buttons.length ? `<div class="hero-actions">${p.buttons.map((b, i) => `<a class="btn${i ? "" : " primary"}" ${linkAttrs(b.link)}>${esc(b.label)}</a>`).join("")}</div>` : ""}
-      </section>
-      ${sectionsHtml(p, pi)}`;
-  },
-  text(p, pi) { return pageHead(p, pi) + sectionsHtml(p, pi); },
-  schedule(p, pi) {
-    const rows = sortedSchedule().filter(x => scheduleFilter === "all" || x.e.kind === scheduleFilter);
-    const kindsUsed = [...new Set(content.schedule.map(e => e.kind))];
-    const days = []; for (const x of rows) { const last = days[days.length - 1]; if (last && last.date === x.e.date) last.items.push(x); else days.push({ date: x.e.date, items: [x] }); }
-    const btn = (k, label) => `<button class="btn small" type="button" data-filter="${k}" aria-pressed="${scheduleFilter === k}">${esc(label)}</button>`;
-    return pageHead(p, pi) + sectionsHtml(p, pi) +
-      `<div class="filters" role="group" aria-label="Show">${btn("all", "All")}${kindsUsed.map(k => btn(k, KINDS[k] || k)).join("")}</div>
-       <div class="sched">
-        <div class="sched-head label"><span>Time</span><span>What</span><span>Where / sheet</span><span>Notes</span></div>
-        ${days.map(d => { const t = parseDate(d.date); const past = d.date < TODAY;
-          return `<section class="day${past ? " past" : ""}">
-            <h3 class="day-title">${t ? DAYS[t.getDay()] + " · " + MONTHS[t.getMonth()] + " " + t.getDate() : esc(d.date)}<span class="rel">${t ? t.getFullYear() : ""}${past ? " · past" : d.date === TODAY ? " · today" : ""}</span></h3>
-            <div>${d.items.map(({ e }) => `<div class="slot">
-              <span class="time">${esc(slotTime(e))}</span>
-              <span class="what">${esc(e.title)} <span class="pill ${esc(e.kind)}">${esc(KINDS[e.kind] || e.kind)}</span>${e.placeholder ? ' <span class="pill ph">Placeholder</span>' : ""}</span>
-              <span class="where">${esc(e.sheet)}</span>
-              <span class="notes">${esc(e.notes)}</span></div>`).join("")}</div></section>`; }).join("") || `<p class="sheet">Nothing on the schedule yet.</p>`}
-       </div>`;
-  },
-  news(p, pi) {
-    return pageHead(p, pi) + `<div class="stack">${sortedBy(content.news, "date").map(({ e, i }) => `<article class="sheet post prose">
-      ${ed(`news.${i}.title`, "h2", "", e.title)}<p class="post-meta">${esc(fmtDate(e.date))} · ${esc(e.author)}</p>
-      ${e.image ? `<img src="${esc(imgSrc(e.image))}" alt="" loading="lazy" onerror="this.remove()">` : ""}${md(e.body)}</article>`).join("")}</div>`;
-  },
-  events(p, pi) {
-    return pageHead(p, pi) + `<div class="stack">${sortedBy(content.events, "start").map(({ e, i }) => { const t = parseDate(e.start);
-      return `<article class="sheet event">
-        <div class="datecard" aria-hidden="true"><div class="m">${t ? MONTHS[t.getMonth()] : ""}</div><div class="d">${t ? t.getDate() : "?"}</div><div class="y">${t ? t.getFullYear() : ""}</div></div>
-        <div class="prose" style="gap:.4rem">${ed(`events.${i}.title`, "h2", "", e.title)}
-          <div class="facts"><span>${esc(fmtDate(e.start))}${e.end && e.end !== e.start ? " - " + esc(fmtDate(e.end)) : ""}</span>${e.time ? `<span>${esc(e.time)}</span>` : ""}<span>${esc(e.venue)}</span>${e.price ? `<span class="mono">${esc(e.price)}</span>` : ""}${e.start < TODAY ? "<span>Past event</span>" : ""}</div>
-          ${md(e.body)}</div></article>`; }).join("")}</div>`;
-  },
-  rates(p, pi) {
-    return pageHead(p, pi) + sectionsHtml(p, pi) + `<div class="sheet table-scroll"><table class="rates"><thead><tr><th scope="col">What</th><th scope="col">Price</th><th scope="col">Notes</th></tr></thead><tbody>
-      ${content.rates.map((r, i) => `<tr>${ed(`rates.${i}.item`, "td", "", r.item)}${ed(`rates.${i}.price`, "td", "price", r.price)}${ed(`rates.${i}.notes`, "td", "", r.notes)}</tr>`).join("")}</tbody></table></div>
-      <p class="note" style="margin-top:.8rem">Questions about fees or financial assistance: ${esc(content.site.email)}</p>`;
-  },
-  minutes(p, pi) {
-    return pageHead(p, pi) + sectionsHtml(p, pi) + `<div class="sheet"><ul class="list-plain">${content.minutes.map(m => `<li><a href="${esc(safeUrl(m.url))}" target="_blank" rel="noopener">${esc(m.label)}</a>${m.date ? `<span class="meta">${esc(fmtDate(m.date))}</span>` : ""}</li>`).join("")}</ul></div>`;
-  },
-  contact(p, pi) {
-    const s = content.site;
-    return pageHead(p, pi) + `<div class="grid2">
-      <form class="sheet contact" id="contactForm" novalidate>
-        <div class="field"><label for="cName">Your name (required)</label><input id="cName" required autocomplete="name"></div>
-        <div class="field"><label for="cEmail">Your email (required)</label><input id="cEmail" type="email" required autocomplete="email"></div>
-        <div class="field"><label for="cSubject">Subject</label><input id="cSubject"></div>
-        <div class="field"><label for="cMsg">Your message</label><textarea id="cMsg"></textarea></div>
-        <button class="btn primary" type="submit">Send message</button>
-        <p class="note" id="contactResult" aria-live="polite"></p>
-      </form>
-      <div class="stack">
-        <section class="sheet prose"><p class="label">Email</p><p class="mono" style="user-select:all">${esc(s.email)}</p>
-          <p class="label">Phone</p><p class="mono" style="user-select:all">${esc(s.phone)}</p><p class="note">${esc(s.phoneNote)}</p></section>
-        <section class="sheet prose"><p class="label">Where we curl</p><p><strong>${esc(s.venue.name)}</strong><br>${esc(s.venue.address)}</p></section>
-        ${sectionsHtml(p, pi)}
-      </div></div>`;
-  }
-};
 function renderMain() {
   const slug = currentSlug();
   const pi = content.pages.findIndex(p => p.slug === slug);
   const main = document.getElementById("main");
   if (pi < 0) { main.innerHTML = "<p>No pages. Open the editor and add one.</p>"; return; }
   const p = content.pages[pi];
-  main.innerHTML = (R[p.type] || R.text)(p, pi);
+  main.innerHTML = (p.showTitle ? pageHead(p, pi) : "") + sectionsHtml(p, pi);   // a page is its title (if shown) and its sections
   if (viewSize) sendPreview(false);
   if (canEdit()) main.querySelectorAll("[data-edit]").forEach(el => { try { el.contentEditable = "plaintext-only"; } catch (e) {} if (el.contentEditable !== "plaintext-only") el.contentEditable = "true"; el.spellcheck = true; });
 }
@@ -799,41 +742,133 @@ const MARKUP_HINT = `<p class="hint">Blank line starts a new paragraph. Start a 
 
 /* The kinds of section a page is built from (page.sections, and a page type's starting sections): each one's name in
    the editor, a new one's fields and width (make), how it's drawn (html: x the section, path its place in the content,
-   for editing in place) and its fields in the editor (fields(path)). The text is the club's: no type is the home
-   page's alone. */
+   for editing in place), its fields in the editor (fields(path)), bare if it draws its own card, and add: the Add
+   button its list puts in the editor's bar. The lists (schedule, posts, events, rates, minutes) and the club's
+   details are the club's, one each: every section showing one shows and edits the same. */
 const linkAttrs = u => { const url = safeUrl(u); return `href="${esc(url)}"` + (url[0] === "#" ? "" : ' target="_blank" rel="noopener"'); };
+const listHint = what => `<p class="label">${what}</p>`;
 const SECTION_TYPES = {
+  clubIntro: { name: "Club intro", bare: true, make: { width: "full", buttons: [{ label: "Find out more", link: "#home" }] },
+    html: x => { const s = content.site;
+      return `<div class="hero">${ed("site.tagline", "p", "tag", s.tagline)}${ed("site.name", "h1", "", s.name)}${ed("site.about", "p", "lede", s.about)}
+        ${x.buttons.length ? `<div class="hero-actions">${x.buttons.map((b, i) => `<a class="btn${i ? "" : " primary"}" ${linkAttrs(b.link)}>${esc(b.label)}</a>`).join("")}</div>` : ""}</div>`; },
+    fields: path => `<p class="hint">The club's name, tagline and about text (Look), then these buttons; the first is highlighted. A link is a page (#schedule) or a web address.</p>
+      ${getPath(path + ".buttons").map((b, i) => { const at = `data-path="${path}.buttons" data-i="${i}"`;
+        return `<div class="row">${f(`${path}.buttons.${i}.label`, "Button text")}${f(`${path}.buttons.${i}.link`, "Link")}</div>
+          <div class="row">${act("btn-up", "Up", at)}${act("btn-down", "Down", at)}${act("btn-del", "Delete button", at, "danger")}</div>`; }).join("")}
+      <div>${act("btn-add", "Add button", `data-path="${path}.buttons"`)}</div>` },
   text: { name: "Text", make: { width: "full", label: "", heading: "New section", body: "", image: "" },
     html: (x, path) => `${x.label ? `<p class="label">${esc(x.label)}</p>` : ""}${x.heading || canEdit() ? ed(path + ".heading", "h2", "", x.heading) : ""}<div class="prose">${md(x.body)}</div>${x.image ? `<img src="${esc(imgSrc(x.image))}" alt="" loading="lazy" onerror="this.remove()">` : ""}`,
     fields: path => f(path + ".label", "Small heading (optional)") + f(path + ".heading", "Heading") + f(path + ".body", "Text", "textarea", 'style="min-height:7rem"') + MARKUP_HINT + imageField(path + ".image") },
   action: { name: "Text with a button", make: { width: "full", label: "", text: "", button: "Find out more", link: "#home" },
     html: x => `<p class="label">${esc(x.label)}</p><p style="margin:.4rem 0 0">${esc(x.text)}</p><a class="btn primary" ${linkAttrs(x.link || content.site.donateUrl)}>${esc(x.button)}</a>`,
     fields: path => f(path + ".label", "Heading") + f(path + ".text", "Text", "textarea", 'style="min-height:4rem"') + f(path + ".button", "Button text") +
-      f(path + ".link", "Button link") + `<p class="hint">A page (#schedule) or a web address; left empty, the Donate link in Contact.</p>` },
+      f(path + ".link", "Button link") + `<p class="hint">A page (#schedule) or a web address; left empty, the club's Donate link (Contact Us page).</p>` },
   nextIce: { name: "Next ice time", make: { width: "half" },
     html: () => { const sched = sortedSchedule().map(x => x.e), upcoming = sched.find(e => e.date >= TODAY), next = upcoming || sched[sched.length - 1];
       return `<p class="label">${upcoming ? "Next on the ice" : "Most recent ice time"}</p>
         ${next ? `<p class="when">${esc(fmtDate(next.date, true))}</p><p><strong>${esc(next.title)}</strong></p><p class="mono">${esc(slotTime(next))}</p><p class="note">${esc(next.sheet)}${next.notes ? " · " + esc(next.notes) : ""}</p>` : `<p>No ice times posted yet.</p>`}
         <p><a href="#schedule">Full schedule</a></p>`; },
-    fields: () => `<p class="hint">The next entry on the Schedule page (the most recent once the season's over).</p>` },
+    fields: () => `<p class="hint">The next entry of the schedule (the most recent once the season's over).</p>` },
   venue: { name: "Where we curl", make: { width: "half", label: "Where we curl", note: "" },
     html: x => { const v = content.site.venue;
       return `<p class="label">${esc(x.label)}</p><h2>${esc(v.name)}</h2><p>${esc(v.address)}</p>
         <p><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.name + ", " + v.address)}" target="_blank" rel="noopener">Open in maps</a></p>${x.note ? `<p class="note">${esc(x.note)}</p>` : ""}`; },
-    fields: path => f(path + ".label", "Heading") + f(path + ".note", "Note under the address") + `<p class="hint">The venue and address are in Contact.</p>` },
-  news: { name: "Latest news", make: { width: "half", label: "Latest news", count: 3 },
+    fields: path => f(path + ".label", "Heading") + f("site.venue.name", "Venue") + f("site.venue.address", "Address") + f(path + ".note", "Note under the address") + `<p class="hint">The venue and address are the club's, the same everywhere they show.</p>` },
+  latestNews: { name: "Latest news", make: { width: "half", label: "Latest news", count: 3 },
     html: x => `<p class="label">${esc(x.label)}</p><ul class="list-plain">${sortedBy(content.news, "date").slice(0, +x.count || 0).map(({ e }) => `<li><a href="#news">${esc(e.title)}</a><span class="meta">${esc(fmtDate(e.date))}</span></li>`).join("")}</ul>`,
-    fields: path => f(path + ".label", "Heading") + f(path + ".count", "How many posts", "number", 'min="1" max="20"') + `<p class="hint">The newest posts on the News page.</p>` },
-  events: { name: "Upcoming events", make: { width: "half", label: "Upcoming events", count: 3 },
+    fields: path => f(path + ".label", "Heading") + f(path + ".count", "How many posts", "number", 'min="1" max="20"') + `<p class="hint">The newest of the news posts.</p>` },
+  upcomingEvents: { name: "Upcoming events", make: { width: "half", label: "Upcoming events", count: 3 },
     html: x => { const list = content.events.filter(e => (e.end || e.start) >= TODAY).sort((a, b) => a.start < b.start ? -1 : 1).slice(0, +x.count || 0);
       return `<p class="label">${esc(x.label)}</p>${list.length ? `<ul class="list-plain">${list.map(e => `<li><a href="#events">${esc(e.title)}</a><span class="meta">${esc(fmtDate(e.start))}${e.venue ? " · " + esc(e.venue) : ""}</span></li>`).join("")}</ul>` : `<p>No upcoming events.</p>`}`; },
-    fields: path => f(path + ".label", "Heading") + f(path + ".count", "How many events", "number", 'min="1" max="20"') + `<p class="hint">The next events on the Events page.</p>` },
+    fields: path => f(path + ".label", "Heading") + f(path + ".count", "How many events", "number", 'min="1" max="20"') + `<p class="hint">The next of the events.</p>` },
   press: { name: "In the news", make: { width: "half", label: "In the news", count: 4 },
     html: x => `<p class="label">${esc(x.label)}</p><ul class="list-plain">${content.press.slice(0, +x.count || 0).map(p => `<li><a href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener">${esc(p.title)}</a><span class="meta">${esc(p.source)}</span></li>`).join("")}</ul>`,
-    fields: path => f(path + ".label", "Heading") + f(path + ".count", "How many links", "number", 'min="1" max="20"') + `<p class="label">The links (shared by every In the news section)</p>` +
+    fields: path => f(path + ".label", "Heading") + f(path + ".count", "How many links", "number", 'min="1" max="20"') + listHint("The links") +
       content.press.map((x, j) => `<details class="card"><summary>${esc(x.title || "Untitled")}</summary>${f(`press.${j}.title`, "Title")}${f(`press.${j}.source`, "Source")}${f(`press.${j}.url`, "Link", "url")}
-        <div class="row">${act("press-up", "Up", `data-i="${j}"`)}${act("press-down", "Down", `data-i="${j}"`)}${act("press-del", "Delete link", `data-i="${j}"`, "danger")}</div></details>`).join("") +
-      `<div>${act("press-add", "Add link")}</div>` }
+        <div class="row">${act("press-up", "Up", `data-i="${j}"`)}${act("press-down", "Down", `data-i="${j}"`)}${act("press-del", "Delete link", `data-i="${j}"`, "danger")}</div></details>`).join(""),
+    add: () => act("press-add", "Add link", "", "primary") },
+  scheduleList: { name: "Schedule", bare: true, make: { width: "full", filters: true, colTime: "Time", colWhat: "What", colWhere: "Where / sheet", colNotes: "Notes" },
+    html: x => {
+      const rows = sortedSchedule().filter(r => !x.filters || scheduleFilter === "all" || r.e.kind === scheduleFilter);
+      const kindsUsed = [...new Set(content.schedule.map(e => e.kind))];
+      const days = []; for (const r of rows) { const last = days[days.length - 1]; if (last && last.date === r.e.date) last.items.push(r); else days.push({ date: r.e.date, items: [r] }); }
+      const btn = (k, label) => `<button class="btn small" type="button" data-filter="${k}" aria-pressed="${scheduleFilter === k}">${esc(label)}</button>`;
+      return `${x.filters ? `<div class="filters" role="group" aria-label="Show">${btn("all", "All")}${kindsUsed.map(k => btn(k, KINDS[k] || k)).join("")}</div>` : ""}
+       <div class="sched">
+        <div class="sched-head label"><span>${esc(x.colTime)}</span><span>${esc(x.colWhat)}</span><span>${esc(x.colWhere)}</span><span>${esc(x.colNotes)}</span></div>
+        ${days.map(dd => { const t = parseDate(dd.date); const past = dd.date < TODAY;
+          return `<section class="day${past ? " past" : ""}">
+            <h3 class="day-title">${t ? DAYS[t.getDay()] + " · " + MONTHS[t.getMonth()] + " " + t.getDate() : esc(dd.date)}<span class="rel">${t ? t.getFullYear() : ""}${past ? " · past" : dd.date === TODAY ? " · today" : ""}</span></h3>
+            <div>${dd.items.map(({ e }) => `<div class="slot">
+              <span class="time">${esc(slotTime(e))}</span>
+              <span class="what">${esc(e.title)} <span class="pill ${esc(e.kind)}">${esc(KINDS[e.kind] || e.kind)}</span>${e.placeholder ? ' <span class="pill ph">Placeholder</span>' : ""}</span>
+              <span class="where">${esc(e.sheet)}</span>
+              <span class="notes">${esc(e.notes)}</span></div>`).join("")}</div></section>`; }).join("") || `<p class="sheet">Nothing on the schedule yet.</p>`}
+       </div>`; },
+    fields: path => f(path + ".filters", "Show the filters (All, League...)", "checkbox") + `<div class="row">${f(path + ".colTime", "Time heading")}${f(path + ".colWhat", "What heading")}</div><div class="row">${f(path + ".colWhere", "Where heading")}${f(path + ".colNotes", "Notes heading")}</div>` +
+      listHint("Entries") + `<p class="hint">Entries sort themselves by date and time. Leave the times empty for "Time TBA".</p>` +
+      pinFirst(sortedSchedule(), addedEntry).map(({ e, i }) => `<details class="card"${i === openItem.schedule ? " open" : ""}><summary>${esc(fmtDate(e.date, true))} · ${esc(e.start ? fmtTime(e.start) : "TBA")} · ${esc(e.title)}</summary>
+        <div class="row">${f(`schedule.${i}.date`, "Date", "date")}${sel(`schedule.${i}.kind`, "Kind", KINDS)}</div>
+        <div class="row">${f(`schedule.${i}.start`, "Starts", "time")}${f(`schedule.${i}.end`, "Ends", "time")}</div>
+        ${f(`schedule.${i}.title`, "What")}${f(`schedule.${i}.sheet`, "Where / sheet")}${f(`schedule.${i}.notes`, "Notes")}${f(`schedule.${i}.placeholder`, "Mark as placeholder", "checkbox")}
+        <div class="row">${act("sch-dup", "Copy to next week", `data-i="${i}"`)}${act("sch-del", "Delete", `data-i="${i}"`, "danger")}</div></details>`).join(""),
+    add: () => act("sch-add", "Add entry", "", "primary") },
+  newsList: { name: "News posts", bare: true, make: { width: "full" },
+    html: () => `<div class="stack">${sortedBy(content.news, "date").map(({ e, i }) => `<article class="sheet post prose">
+      ${ed(`news.${i}.title`, "h2", "", e.title)}<p class="post-meta">${esc(fmtDate(e.date))} · ${esc(e.author)}</p>
+      ${e.image ? `<img src="${esc(imgSrc(e.image))}" alt="" loading="lazy" onerror="this.remove()">` : ""}${md(e.body)}</article>`).join("")}</div>`,
+    fields: () => listHint("Posts") + `<p class="hint">Newest first.</p>` + sortedBy(content.news, "date").map(({ e, i }) => `<details class="card"${i === openItem.news ? " open" : ""}><summary>${esc(e.title || "Untitled")} · ${esc(fmtDate(e.date))}</summary>
+      ${f(`news.${i}.title`, "Title")}<div class="row">${f(`news.${i}.date`, "Date", "date")}${f(`news.${i}.author`, "Author")}</div>
+      ${imageField(`news.${i}.image`)}${f(`news.${i}.body`, "Text", "textarea", 'style="min-height:10rem"')}${MARKUP_HINT}
+      ${act("news-del", "Delete post", `data-i="${i}"`, "danger")}</details>`).join(""),
+    add: () => act("news-add", "Add post", "", "primary") },
+  eventsList: { name: "Events", bare: true, make: { width: "full" },
+    html: () => `<div class="stack">${sortedBy(content.events, "start").map(({ e, i }) => { const t = parseDate(e.start);
+      return `<article class="sheet event">
+        <div class="datecard" aria-hidden="true"><div class="m">${t ? MONTHS[t.getMonth()] : ""}</div><div class="d">${t ? t.getDate() : "?"}</div><div class="y">${t ? t.getFullYear() : ""}</div></div>
+        <div class="prose" style="gap:.4rem">${ed(`events.${i}.title`, "h2", "", e.title)}
+          <div class="facts"><span>${esc(fmtDate(e.start))}${e.end && e.end !== e.start ? " - " + esc(fmtDate(e.end)) : ""}</span>${e.time ? `<span>${esc(e.time)}</span>` : ""}<span>${esc(e.venue)}</span>${e.price ? `<span class="mono">${esc(e.price)}</span>` : ""}${e.start < TODAY ? "<span>Past event</span>" : ""}</div>
+          ${md(e.body)}</div></article>`; }).join("")}</div>`,
+    fields: () => listHint("Events") + sortedBy(content.events, "start").map(({ e, i }) => `<details class="card"${i === openItem.events ? " open" : ""}><summary>${esc(e.title || "Untitled")} · ${esc(fmtDate(e.start))}</summary>
+      ${f(`events.${i}.title`, "Title")}<div class="row">${f(`events.${i}.start`, "Starts", "date")}${f(`events.${i}.end`, "Ends", "date")}</div>
+      ${f(`events.${i}.time`, "Times (as text)")}<div class="row">${f(`events.${i}.venue`, "Venue")}${f(`events.${i}.price`, "Price")}</div>
+      ${f(`events.${i}.body`, "Details", "textarea")}${act("ev-del", "Delete event", `data-i="${i}"`, "danger")}</details>`).join(""),
+    add: () => act("ev-add", "Add event", "", "primary") },
+  ratesTable: { name: "Rates table", bare: true, make: { width: "full", colWhat: "What", colPrice: "Price", colNotes: "Notes", note: "" },
+    html: x => `<div class="sheet table-scroll"><table class="rates"><thead><tr><th scope="col">${esc(x.colWhat)}</th><th scope="col">${esc(x.colPrice)}</th><th scope="col">${esc(x.colNotes)}</th></tr></thead><tbody>
+      ${content.rates.map((r, i) => `<tr>${ed(`rates.${i}.item`, "td", "", r.item)}${ed(`rates.${i}.price`, "td", "price", r.price)}${ed(`rates.${i}.notes`, "td", "", r.notes)}</tr>`).join("")}</tbody></table></div>
+      ${x.note ? `<p class="note" style="margin-top:.8rem">${esc(x.note)} ${esc(content.site.email)}</p>` : ""}`,
+    fields: path => `<div class="row">${f(path + ".colWhat", "What heading")}${f(path + ".colPrice", "Price heading")}${f(path + ".colNotes", "Notes heading")}</div>` +
+      f(path + ".note", "Note under the table (the club's email follows it; empty: no note)") + listHint("Rates") + `<p class="hint">Each row is one line of the table.</p>` +
+      content.rates.map((r, i) => `<div class="card">${f(`rates.${i}.item`, "What")}<div class="row">${f(`rates.${i}.price`, "Price")}${f(`rates.${i}.notes`, "Notes")}</div>
+        <div class="row">${act("rate-up", "Up", `data-i="${i}"`)}${act("rate-down", "Down", `data-i="${i}"`)}${act("rate-del", "Delete row", `data-i="${i}"`, "danger")}</div></div>`).join(""),
+    add: () => act("rate-add", "Add row", "", "primary") },
+  minutesList: { name: "Meeting minutes", make: { width: "full" },
+    html: () => `<ul class="list-plain">${content.minutes.map(m => `<li><a href="${esc(safeUrl(m.url))}" target="_blank" rel="noopener">${esc(m.label)}</a>${m.date ? `<span class="meta">${esc(fmtDate(m.date))}</span>` : ""}</li>`).join("")}</ul>`,
+    fields: () => listHint("Minutes and agendas") + content.minutes.map((m, i) => `<div class="card">${f(`minutes.${i}.label`, "Name")}<div class="row">${f(`minutes.${i}.date`, "Date (optional)", "date")}${f(`minutes.${i}.url`, "Link", "url")}</div>
+        <div class="row">${act("min-up", "Up", `data-i="${i}"`)}${act("min-down", "Down", `data-i="${i}"`)}${act("min-del", "Delete", `data-i="${i}"`, "danger")}</div></div>`).join(""),
+    add: () => act("min-add", "Add minutes", "", "primary") },
+  contactForm: { name: "Contact form", bare: true, make: { width: "half", nameLabel: "Your name (required)", emailLabel: "Your email (required)", subjectLabel: "Subject", messageLabel: "Your message", button: "Send message" },
+    html: x => `<form class="sheet contact" id="contactForm" novalidate>
+        <div class="field"><label for="cName">${esc(x.nameLabel)}</label><input id="cName" required autocomplete="name"></div>
+        <div class="field"><label for="cEmail">${esc(x.emailLabel)}</label><input id="cEmail" type="email" required autocomplete="email"></div>
+        <div class="field"><label for="cSubject">${esc(x.subjectLabel)}</label><input id="cSubject"></div>
+        <div class="field"><label for="cMsg">${esc(x.messageLabel)}</label><textarea id="cMsg"></textarea></div>
+        <button class="btn primary" type="submit">${esc(x.button)}</button>
+        <p class="note" id="contactResult" aria-live="polite"></p></form>`,
+    fields: path => f(path + ".nameLabel", "Name label") + f(path + ".emailLabel", "Email label") + f(path + ".subjectLabel", "Subject label") + f(path + ".messageLabel", "Message label") + f(path + ".button", "Button text") },
+  /* the club's contact details, shown and edited here: the email, phone, venue, donate link and social links are
+     used site-wide (footer, Where we curl, Text with a button, the rates note) */
+  contactDetails: { name: "Contact details", bare: true, make: { width: "half", emailLabel: "Email", phoneLabel: "Phone", venueLabel: "Where we curl" },
+    html: x => { const s = content.site;
+      return `<div class="stack"><section class="sheet prose"><p class="label">${esc(x.emailLabel)}</p><p class="mono" style="user-select:all">${esc(s.email)}</p>
+          <p class="label">${esc(x.phoneLabel)}</p><p class="mono" style="user-select:all">${esc(s.phone)}</p><p class="note">${esc(s.phoneNote)}</p></section>
+        <section class="sheet prose"><p class="label">${esc(x.venueLabel)}</p><p><strong>${esc(s.venue.name)}</strong><br>${esc(s.venue.address)}</p></section></div>`; },
+    fields: path => `<div class="row">${f(path + ".emailLabel", "Email heading")}${f(path + ".phoneLabel", "Phone heading")}${f(path + ".venueLabel", "Venue heading")}</div>` +
+      listHint("The club's details") + `<p class="hint">Used across the site: the footer, Where we curl, the donate button, the rates note.</p>` +
+      f("site.email", "Email", "email") + f("site.phone", "Phone") + f("site.phoneNote", "Phone note") + f("site.venue.name", "Venue") + f("site.venue.address", "Address") + f("site.donateUrl", "Donate link", "url") +
+      listHint("Social links") + content.site.social.map((x, i) => `<div class="row">${f(`site.social.${i}.label`, "Name")}${f(`site.social.${i}.url`, "Link", "url")}</div>`).join("") }
 };
 const newSection = type => ({ type, show: true, ...clone(SECTION_TYPES[type].make) });
 /* The type picker and Add for a list of sections (base: its place in the content); new ones go at the top. */
@@ -844,22 +879,13 @@ const sectionsEditor = base => getPath(base).map((x, i) => { const t = SECTION_T
     <div class="row">${f(path + ".show", "Show on the page", "checkbox")}${sel(path + ".width", "Width", { half: "Half (two side by side)", full: "Full" })}</div>
     ${t.fields(path)}
     <div class="row">${act("s-up", "Move up", at)}${act("s-down", "Move down", at)}${act("s-del", "Delete section", at, "danger")}</div></div>`; }).join("");
-/* The home page's buttons under the about text (page.buttons). */
-const buttonsEditor = pi => { const base = `pages.${pi}.buttons`;
-  return `<div class="card"><p class="label">Buttons</p><p class="hint">Under the about text; the first is highlighted. A link is a page (#schedule) or a web address.</p>
-    ${content.pages[pi].buttons.map((b, i) => `<div class="row">${f(`${base}.${i}.label`, "Text")}${f(`${base}.${i}.link`, "Link")}</div>
-      <div class="row">${act("btn-up", "Up", `data-i="${i}"`)}${act("btn-down", "Down", `data-i="${i}"`)}${act("btn-del", "Delete button", `data-i="${i}"`, "danger")}</div>`).join("")}
-    <div>${act("btn-add", "Add button")}</div></div>`; };
 
-/* Page types: the built-in ones (PAGE_TYPES, each drawn by its R function: what it shows, BUILT_IN_SHOWS) and the
-   club's own (content.pageTypes), starting points Add page offers beside the built-in ones - a name, what it's built on
-   (the built-in type whose list shows under its sections: a text page shows only sections), an intro line and
-   starting sections, copied into the new page, which is then its own. */
-const BUILT_ON = Object.fromEntries(Object.entries(PAGE_TYPES).filter(([k]) => k !== "home"));
-const BUILT_IN_SHOWS = { home: "The club's name, tagline, about text and buttons, then its sections.", text: "Only its sections.",
-  schedule: "Its sections, then the schedule by day, with filters.", news: "Its sections, then the news posts, newest first.",
-  events: "Its sections, then the events.", rates: "Its sections, then the rates table.", minutes: "Its sections, then the meeting minutes.",
-  contact: "A contact form, the email, phone and where we curl, then its sections." };
+/* Page types (content.pageTypes): what Add page starts a page from - a name, the tab bar's icon, whether the title and
+   intro show at the top, the intro and the starting sections, copied into the new page, which is then its own. The
+   built-in ones (home, text, schedule...) are ordinary types: renamed, changed or deleted like any. Add page also
+   offers any page's layout to copy. */
+const ICON_NAMES = { home: "House", text: "Page", schedule: "Calendar", news: "Newspaper", events: "Flag", rates: "Price tag", minutes: "List", contact: "Envelope" };
+const pageSettings = base => `${f(base + ".showTitle", "Show the title and intro at the top", "checkbox")}${getPath(base + ".showTitle") ? f(base + ".intro", "Intro line", "textarea", 'style="min-height:4rem"') : ""}${sel(base + ".icon", "Icon (tab bar)", ICON_NAMES)}`;
 
 /* The menu's style for each kind of screen (site.layout.menu), put on body as menu-<style> by applyMenuStyle as the
    screen turns or resizes. The four kinds cover every screen: portrait narrower than 760px, landscape 500px tall or
@@ -881,81 +907,55 @@ function applyMenuStyle() {
 }
 for (const q of Object.values(screenQueries)) q.addEventListener("change", applyMenuStyle);
 
-/* Each tab's Add bar (the drawer's row under the list): what's added and its button; "" for a tab with none. */
+/* Each tab's Add bar (the drawer's row under the list): what's added and its button; "" for a tab with none. This
+   page's: a section, and the Add of each list it shows. */
 const ADD = {
-  page() { const p = curPage(); return p ? sectionAdder(`pages.${content.pages.indexOf(p)}.sections`, "newSecType") + (LISTS[p.type] ? ADD[p.type]() : "") : ""; },
+  page() { const p = curPage(); if (!p) return "";
+    const adds = [...new Set(p.sections.map(x => SECTION_TYPES[x.type]?.add).filter(Boolean))].map(a => a()).join("");
+    return sectionAdder(`pages.${content.pages.indexOf(p)}.sections`, "newSecType") + adds; },
   pages: () => `<div class="field"><label for="newPageTitle">New page's title</label><input id="newPageTitle" placeholder="e.g. Sponsors"></div>
-    <div class="field"><label for="newPageType">Type</label><select id="newPageType">${Object.entries(BUILT_ON).map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}${content.pageTypes.map((k, i) => `<option value="type-${i}">${esc(k.name)}</option>`).join("")}</select></div>${act("pg-add", "Add page", "", "primary")}`,
+    <div class="field"><label for="newPageType">Start from</label><select id="newPageType"><optgroup label="Page types">${content.pageTypes.map(t => `<option value="type-${esc(t.id)}">${esc(t.name)}</option>`).join("")}</optgroup>
+      <optgroup label="Copy the layout of a page">${content.pages.map(p => `<option value="page-${esc(p.slug)}">${esc(p.title)}</option>`).join("")}</optgroup></select></div>${act("pg-add", "Add page", "", "primary")}`,
   types: () => `<div class="field"><label for="newTypeName">New page type's name</label><input id="newTypeName" placeholder="e.g. Bonspiel"></div>${act("type-add", "Add page type", "", "primary")}`,
-  schedule: () => act("sch-add", "Add entry", "", "primary"),
-  news: () => act("news-add", "Add post", "", "primary"),
-  events: () => act("ev-add", "Add event", "", "primary"),
-  rates: () => act("rate-add", "Add row", "", "primary"),
   editors: () => `<div class="field"><label for="newEditorName">Name (shown here and in the site's history)</label><input id="newEditorName" autocomplete="off" maxlength="60" placeholder="e.g. Sam"></div>
     <div class="field"><label for="newEditorEmail">Google account email (not stored)</label><input id="newEditorEmail" type="email" autocomplete="off" placeholder="name@gmail.com"></div>
     <label class="row" for="newEditorAdmin"><input id="newEditorAdmin" type="checkbox" style="width:auto"> Admin</label>${act("ed-add", "Add editor", "", "primary")}`
 };
 
-const TABS = { page: "This page", pages: "Pages", types: "Page types", look: "Look", layout: "Layout", contact: "Contact" };
-/* The club's lists, each edited on the page that shows it (This page, under its sections), not a tab of its own:
-   the page's kind -> the list's name there. */
-const LISTS = { schedule: "Entries", news: "Posts", events: "Events", rates: "Rates" };
+const TABS = { page: "This page", pages: "Pages", types: "Page types", look: "Look", layout: "Layout" };
 const tabsShown = () => editorsState ? { ...TABS, editors: "Editors" } : TABS;   // Editors: admins only
+const typeName = id => content.pageTypes.find(t => t.id === id)?.name || "";
 const EDITORS = {
   page() {
     const pi = content.pages.findIndex(p => p.slug === currentSlug()); const p = content.pages[pi];
     if (!p) return "<p>No page selected.</p>";
-    const coll = LISTS[p.type];
     return `<p class="hint">Tip: with the editor open you can also click any outlined text on the page and type.</p>
-      ${f(`pages.${pi}.title`, "Page title")}${p.type !== "home" ? f(`pages.${pi}.intro`, "Intro line", "textarea", 'style="min-height:4rem"') : `<p class="hint">The club name, tagline and about text are in Look.</p>${buttonsEditor(pi)}`}
-      <p class="label">Sections</p>${sectionsEditor(`pages.${pi}.sections`)}
-      ${coll ? `<p class="label">${coll}</p><p class="hint">Shown under the sections${p.type === "schedule" || p.type === "news" ? ", by date" : ""}; every ${PAGE_TYPES[p.type]} page shows the same list.</p>${EDITORS[p.type]()}` : ""}`;
+      ${f(`pages.${pi}.title`, "Page title")}${pageSettings(`pages.${pi}`)}
+      <p class="label">Sections</p>${sectionsEditor(`pages.${pi}.sections`)}`;
   },
   types() {
-    const used = t => content.pages.filter(p => p.type === t).map(p => p.title).join(", ");
-    return `<p class="hint">Add page (Pages tab) offers every type here. A type of your own starts a page with its intro line and sections, to change as needed; "Built on" is what shows under the sections.</p>
-      <p class="label">Your page types</p>
-      ${content.pageTypes.map((k, ki) => `<details class="card"${ki === openItem.pageTypes ? " open" : ""}><summary>${esc(k.name || "Untitled")}</summary>
-        ${f(`pageTypes.${ki}.name`, "Name")}${sel(`pageTypes.${ki}.type`, "Built on", BUILT_ON)}${f(`pageTypes.${ki}.intro`, "Intro line", "textarea", 'style="min-height:4rem"')}
-        <p class="label">Starting sections</p>${sectionsEditor(`pageTypes.${ki}.sections`)}
-        <div class="row" style="align-items:end">${sectionAdder(`pageTypes.${ki}.sections`, "typeSec" + ki)}</div>
-        <div>${act("type-del", "Delete page type", `data-i="${ki}"`, "danger")}</div></details>`).join("") || `<p class="hint">None yet.</p>`}
-      <p class="label">Built in</p>
-      ${Object.entries(PAGE_TYPES).map(([k, l]) => `<div class="page-row"><div><div class="name">${l}</div><div class="kind">${BUILT_IN_SHOWS[k]}${used(k) ? " Used by: " + esc(used(k)) + "." : ""}</div></div></div>`).join("")}`;
+    const used = id => content.pages.filter(p => p.type === id).map(p => p.title).join(", ");
+    return `<p class="hint">Add page (Pages tab) starts a page from one of these, with its sections, to change as needed. Changing a type changes only pages added from it later.</p>
+      ${content.pageTypes.map((t, ti) => `<details class="card"${ti === openItem.pageTypes ? " open" : ""}><summary>${esc(t.name || "Untitled")}${used(t.id) ? ` <span class="hint">· used by ${esc(used(t.id))}</span>` : ""}</summary>
+        ${f(`pageTypes.${ti}.name`, "Name")}${pageSettings(`pageTypes.${ti}`)}
+        <p class="label">Starting sections</p>${sectionsEditor(`pageTypes.${ti}.sections`)}
+        <div class="row" style="align-items:end">${sectionAdder(`pageTypes.${ti}.sections`, "typeSec" + ti)}</div>
+        <div>${act("type-del", "Delete page type", `data-i="${ti}"`, "danger")}</div></details>`).join("") || `<p class="hint">No page types: Add page can still copy a page's layout.</p>`}`;
   },
   layout() {
-    return `<div class="card"><p class="label">Menu</p><p class="hint">Where the page menu goes on each kind of screen. Try each with View (top of this panel), turning the device.</p>
+    const H = "site.layout.header.", h = content.site.layout.header;
+    return `<div class="card"><p class="label">Title bar</p>
+      ${sel(H + "position", "When the page scrolls", { fixed: "Stays at the top", scroll: "Scrolls away with the page" })}
+      ${sel(H + "size", "Height", { compact: "Compact", normal: "Normal", tall: "Tall" })}
+      ${sel(H + "background", "Background", { plain: "Plain (Look's cards and header color)", accent: "Accent color", image: "Image" })}
+      ${h.background === "image" ? imageField(H + "image") + sel(H + "shade", "Shade over the image (keeps the text readable)", { 0: "None", 20: "Light", 40: "Medium", 60: "Strong" }) : ""}</div>
+    <div class="card"><p class="label">Menu</p><p class="hint">Where the page menu goes on each kind of screen. Try each with View (top of this panel), turning the device.</p>
       ${Object.entries(SCREENS).map(([k, [l]]) => sel(`site.layout.menu.${k}`, l, MENU_STYLES)).join("")}</div>`;
   },
   pages() {
     return `<p class="hint">The menu shows pages in this order. Hidden pages stay reachable by link.</p>
-      ${content.pages.map((p, i) => `<div class="page-row"><div><div class="name">${esc(p.title)}</div><div class="kind">${PAGE_TYPES[p.type] || p.type} · #${esc(p.slug)}${p.nav ? "" : " · hidden from menu"}</div></div>
+      ${content.pages.map((p, i) => `<div class="page-row"><div><div class="name">${esc(p.title)}</div><div class="kind">${esc(typeName(p.type) || "Page")} · #${esc(p.slug)}${p.nav ? "" : " · hidden from menu"}</div></div>
         <div class="row">${act("pg-up", "Up", `data-i="${i}" aria-label="Move ${esc(p.title)} up"`)}${act("pg-down", "Down", `data-i="${i}" aria-label="Move ${esc(p.title)} down"`)}${act("pg-nav", p.nav ? "Hide" : "Show", `data-i="${i}"`)}${act("pg-go", "Edit", `data-i="${i}"`)}${act("pg-del", "Remove", `data-i="${i}"`, "danger")}</div></div>`).join("")}`;
-  },
-  schedule() {
-    return `<p class="hint">Entries sort themselves by date and time. Leave the times empty for "Time TBA".</p>
-      ${pinFirst(sortedSchedule(), addedEntry).map(({ e, i }) => `<details class="card"${i === openItem.schedule ? " open" : ""}><summary>${esc(fmtDate(e.date, true))} · ${esc(e.start ? fmtTime(e.start) : "TBA")} · ${esc(e.title)}</summary>
-        <div class="row">${f(`schedule.${i}.date`, "Date", "date")}${sel(`schedule.${i}.kind`, "Kind", KINDS)}</div>
-        <div class="row">${f(`schedule.${i}.start`, "Starts", "time")}${f(`schedule.${i}.end`, "Ends", "time")}</div>
-        ${f(`schedule.${i}.title`, "What")}${f(`schedule.${i}.sheet`, "Where / sheet")}${f(`schedule.${i}.notes`, "Notes")}${f(`schedule.${i}.placeholder`, "Mark as placeholder", "checkbox")}
-        <div class="row">${act("sch-dup", "Copy to next week", `data-i="${i}"`)}${act("sch-del", "Delete", `data-i="${i}"`, "danger")}</div></details>`).join("")}`;
-  },
-  news() {
-    return sortedBy(content.news, "date").map(({ e, i }) => `<details class="card"${i === openItem.news ? " open" : ""}><summary>${esc(e.title || "Untitled")} · ${esc(fmtDate(e.date))}</summary>
-      ${f(`news.${i}.title`, "Title")}<div class="row">${f(`news.${i}.date`, "Date", "date")}${f(`news.${i}.author`, "Author")}</div>
-      ${imageField(`news.${i}.image`)}${f(`news.${i}.body`, "Text", "textarea", 'style="min-height:10rem"')}${MARKUP_HINT}
-      ${act("news-del", "Delete post", `data-i="${i}"`, "danger")}</details>`).join("");
-  },
-  events() {
-    return sortedBy(content.events, "start").map(({ e, i }) => `<details class="card"${i === openItem.events ? " open" : ""}><summary>${esc(e.title || "Untitled")} · ${esc(fmtDate(e.start))}</summary>
-      ${f(`events.${i}.title`, "Title")}<div class="row">${f(`events.${i}.start`, "Starts", "date")}${f(`events.${i}.end`, "Ends", "date")}</div>
-      ${f(`events.${i}.time`, "Times (as text)")}<div class="row">${f(`events.${i}.venue`, "Venue")}${f(`events.${i}.price`, "Price")}</div>
-      ${f(`events.${i}.body`, "Details", "textarea")}${act("ev-del", "Delete event", `data-i="${i}"`, "danger")}</details>`).join("");
-  },
-  rates() {
-    return `<p class="hint">Each row is one line of the rates table.</p>
-      ${content.rates.map((r, i) => `<div class="card">${f(`rates.${i}.item`, "What")}<div class="row">${f(`rates.${i}.price`, "Price")}${f(`rates.${i}.notes`, "Notes")}</div>
-        <div class="row">${act("rate-up", "Up", `data-i="${i}"`)}${act("rate-down", "Down", `data-i="${i}"`)}${act("rate-del", "Delete row", `data-i="${i}"`, "danger")}</div></div>`).join("")}`;
   },
   look() {
     const t = content.site.theme, T = "site.theme.";
@@ -977,10 +977,16 @@ const EDITORS = {
       <div class="card"><p class="label">Shape</p>${sel(T + "corners", "Corners", { 0: "Square", 3: "Slightly rounded", 6: "Rounded", 10: "More rounded", 16: "Round" })}</div>
       <div class="card"><p class="label">Start over</p><p class="hint">Puts every color, font and size back to the club's original look (the logo stays).</p>${act("theme-reset", "Reset the look")}</div>`;
   },
-  contact() {
-    return `<div class="card"><p class="label">Contact</p>${f("site.email", "Email", "email")}${f("site.phone", "Phone")}${f("site.phoneNote", "Phone note")}${f("site.venue.name", "Venue")}${f("site.venue.address", "Address")}${f("site.donateUrl", "Donate link", "url")}</div>
-      <div class="card"><p class="label">Social links</p>${content.site.social.map((s, i) => `<div class="row">${f(`site.social.${i}.label`, "Name")}${f(`site.social.${i}.url`, "Link", "url")}</div>`).join("")}</div>`;
-  },
+  /* Admins only: who may sign in and edit. Saved on its own (Save editors list), as one commit. */
+  editors() {
+    const s = editorsState;
+    return `<p class="hint">Each editor signs in with the Google account of the email they were added with. The list is public in the site's repository, so it keeps only names: emails are turned into a code that can't be read back. Admins can also change this list; at least one admin must remain${s.firstAdmin ? " (the first admin, set up with the save service, always is one)" : ""}.</p>
+      ${s.list.length ? "" : `<p class="hint">No editors added yet.</p>`}
+      ${s.list.map((x, i) => `<div class="page-row"><div><div class="name">${esc(x.name)}</div><div class="kind">${x.admin ? "Admin" : "Editor"}${x.id === session.id ? " · you" : ""}${x.email ? " · added, not saved yet" : ""}</div></div>
+        <div class="row"><label class="row"><input type="checkbox" data-ed-admin="${i}" style="width:auto"${x.admin ? " checked" : ""}> Admin</label>${act("ed-del", "Remove", `data-i="${i}" aria-label="Remove ${esc(x.name)}"`, "danger")}</div></div>`).join("")}
+      ${editorsMsg ? `<p class="ph-note" role="alert">${esc(editorsMsg)}</p>` : ""}
+      <div>${act("ed-save", "Save editors list", s.dirty && !busy ? "" : "disabled", "primary")}</div>`;
+  }
 };
 let editorsMsg = "";
 /* What needs deciding before going on: a save refused as out of date, a draft made on an older version, Discard. */
@@ -1057,7 +1063,7 @@ drawer.addEventListener("input", e => {
   setPath(path, e.target.type === "checkbox" ? e.target.checked : e.target.value);
   markDirty(); softRender();
 });
-drawer.addEventListener("change", e => { if (e.target.id === "viewSize" || e.target.id === "viewTurn") { if (e.target.id === "viewTurn") viewLandscape = !!e.target.value; setView(e.target.id === "viewSize" ? e.target.value : viewSize); renderDrawer(); return; }  if (e.target.dataset.bind && /\.(date|start|end|kind|darkMode)$/.test(e.target.dataset.bind)) renderDrawer(); });
+drawer.addEventListener("change", e => { if (e.target.id === "viewSize" || e.target.id === "viewTurn") { if (e.target.id === "viewTurn") viewLandscape = !!e.target.value; setView(e.target.id === "viewSize" ? e.target.value : viewSize); renderDrawer(); return; }  if (e.target.dataset.bind && /\.(date|start|end|kind|darkMode|showTitle|background)$/.test(e.target.dataset.bind)) renderDrawer(); });
 drawer.addEventListener("toggle", e => { const s = e.target.querySelector("[data-bind]"); if (e.target.open && s) { const [k, i] = s.dataset.bind.split("."); if (k in openItem) openItem[k] = +i; } }, true);
 document.getElementById("main").addEventListener("input", e => {
   const el = e.target.closest("[data-edit]"); if (!el) return;
@@ -1094,14 +1100,16 @@ const ACTIONS = {
   "s-add": (i, b) => { const base = b.dataset.path; getPath(base).unshift(newSection(document.getElementById(b.dataset.from).value)); addedPath = base + ".0"; },   // new sections go at the top
   "s-up": (i, b) => move(getPath(b.dataset.path), i, -1), "s-down": (i, b) => move(getPath(b.dataset.path), i, 1),
   "s-del": (i, b) => getPath(b.dataset.path).splice(i, 1),
-  "type-add": () => { content.pageTypes.push({ name: document.getElementById("newTypeName").value.trim() || "New page type", type: "text", intro: "", sections: [] });
+  "type-add": () => { const name = document.getElementById("newTypeName").value.trim() || "New page type";
+    let id = slugify(name), n = 2; while (content.pageTypes.some(t => t.id === id)) id = slugify(name) + "-" + n++;
+    content.pageTypes.push({ id, name, icon: "text", showTitle: true, intro: "", sections: [] });
     openItem.pageTypes = content.pageTypes.length - 1; addedPath = "pageTypes." + openItem.pageTypes; },
   "type-del": i => { content.pageTypes.splice(i, 1); openItem.pageTypes = -1; },
   "logo-del": () => { content.site.theme.logo = ""; },
   "theme-reset": () => { content.site.theme = { ...clone(THEME_DEFAULT), logo: content.site.theme.logo }; },
-  "btn-add": () => curPage().buttons.push({ label: "New button", link: "#home" }),
-  "btn-up": i => move(curPage().buttons, i, -1), "btn-down": i => move(curPage().buttons, i, 1),
-  "btn-del": i => curPage().buttons.splice(i, 1),
+  "btn-add": (i, b) => getPath(b.dataset.path).push({ label: "New button", link: "#home" }),
+  "btn-up": (i, b) => move(getPath(b.dataset.path), i, -1), "btn-down": (i, b) => move(getPath(b.dataset.path), i, 1),
+  "btn-del": (i, b) => getPath(b.dataset.path).splice(i, 1),
   "press-add": () => content.press.unshift({ title: "New link", source: "", url: "https://" }),
   "press-up": i => move(content.press, i, -1), "press-down": i => move(content.press, i, 1),
   "press-del": i => content.press.splice(i, 1),
@@ -1112,8 +1120,11 @@ const ACTIONS = {
   "pg-add": () => {
     const title = document.getElementById("newPageTitle").value.trim() || "New page";
     let slug = slugify(title), n = 2; while (content.pages.some(p => p.slug === slug)) slug = slugify(title) + "-" + n++;
-    const v = document.getElementById("newPageType").value, own = v.startsWith("type-") ? content.pageTypes[+v.slice(5)] : null;   // one of the club's page types
-    content.pages.push({ slug, type: own ? own.type : v, title, nav: true, intro: own ? own.intro : "", sections: own ? clone(own.sections) : [] });
+    // from a page type (type-<id>) or a copy of a page's layout (page-<slug>): its settings and sections, copied
+    const v = document.getElementById("newPageType").value, id = v.slice(5);
+    const from = v.startsWith("type-") ? content.pageTypes.find(t => t.id === id) : content.pages.find(p => p.slug === id);
+    content.pages.push({ slug, type: from ? (v.startsWith("type-") ? from.id : from.type) : "", title, nav: true, icon: from?.icon || "text",
+      showTitle: from ? from.showTitle : true, intro: from?.intro || "", sections: from ? clone(from.sections) : [] });
     tab = "page"; location.hash = slug;
   },
   "sch-add": () => { content.schedule.push({ date: TODAY, start: "18:45", end: "20:45", title: "New entry", kind: "league", sheet: "", notes: "", placeholder: false }); addedEntry = openItem.schedule = content.schedule.length - 1; addedPath = "schedule." + addedEntry; },
@@ -1126,6 +1137,9 @@ const ACTIONS = {
   "rate-add": () => { content.rates.push({ item: "New item", price: "", notes: "" }); addedPath = "rates." + (content.rates.length - 1); },
   "rate-up": i => move(content.rates, i, -1), "rate-down": i => move(content.rates, i, 1),
   "rate-del": i => content.rates.splice(i, 1),
+  "min-add": () => { content.minutes.unshift({ label: "New minutes", date: TODAY, url: "https://" }); addedPath = "minutes.0"; },
+  "min-up": i => move(content.minutes, i, -1), "min-down": i => move(content.minutes, i, 1),
+  "min-del": i => content.minutes.splice(i, 1),
   save: () => { saveSite(); return "keep"; },
   discard: () => { pendingDiscard = true; }, "discard-no": () => { pendingDiscard = false; },
   "discard-yes": () => { pendingDiscard = false; reloadLatest(); return "keep"; },
@@ -1162,7 +1176,7 @@ drawer.addEventListener("click", e => {
   const b = e.target.closest("[data-act]"); if (!b || b.disabled) return;
   const r = ACTIONS[b.dataset.act](b.dataset.i != null ? +b.dataset.i : undefined, b);
   if (r === "keep") return;
-  if (/^(pg|sch|news|ev|rate|s|type|btn|press|logo|theme)-/.test(b.dataset.act) && b.dataset.act !== "pg-go") markDirty();   // the site's content changed
+  if (/^(pg|sch|news|ev|rate|s|type|btn|min|press|logo|theme)-/.test(b.dataset.act) && b.dataset.act !== "pg-go") markDirty();   // the site's content changed
   if (editing) renderAll();
   // what an Add made: scrolled into view in the list (addedPath: its place in the content, set by the Add)
   if (addedPath) { drawer.querySelector(`.drawer-body [data-bind^="${addedPath}."]`)?.closest(".card")?.scrollIntoView({ block: "nearest" }); addedPath = ""; }
@@ -1204,9 +1218,27 @@ window.addEventListener("message", e => {
   } else if (!PREVIEW && e.source === frame.contentWindow && e.data.previewReady) sendPreview(false);
 });
 
-/* The header's height for the landscape menu column (CSS: --head-h). */
-{ const head = document.querySelector("header.site");
-  new ResizeObserver(() => document.documentElement.style.setProperty("--head-h", head.offsetHeight + "px")).observe(head); }
+/* The title bar (site.layout.header, Layout): whether it stays at the top or scrolls away, its height, its background
+   (plain, the accent color, or an image under a shade) - body classes and CSS variables. --head-vis: how much of it
+   is on screen (the menu column starts under it): its height while it stays, less what's scrolled while it scrolls
+   away - kept by its ResizeObserver and, scrolling, once a frame. */
+const head = document.querySelector("header.site");
+let headH = 0, headFrame = 0;
+function headVis() {
+  headFrame = 0;
+  const v = document.body.classList.contains("head-scroll") ? Math.max(0, headH - scrollY) : headH;
+  document.documentElement.style.setProperty("--head-vis", v + "px");
+}
+new ResizeObserver(() => { headH = head.offsetHeight; headVis(); }).observe(head);
+addEventListener("scroll", () => { if (!headFrame && document.body.classList.contains("head-scroll")) headFrame = requestAnimationFrame(headVis); }, { passive: true });
+function applyHeader() {
+  const h = content.site.layout.header, img = h.background === "image" && h.image, b = document.body.classList;
+  b.toggle("head-scroll", h.position === "scroll"); b.toggle("head-accent", h.background === "accent"); b.toggle("head-image", !!img);
+  b.toggle("head-compact", h.size === "compact"); b.toggle("head-tall", h.size === "tall");
+  document.documentElement.style.setProperty("--head-img", img ? `url("${imgSrc(h.image).replace(/["\\\n]/g, "")}")` : "none");
+  document.documentElement.style.setProperty("--head-shade", (+h.shade || 0) / 100);
+  headVis();
+}
 
 /* Who sees "Edit site": nobody on the public pages, except on a device where an editor has signed in (until they
    sign out). Editors reach the editor at /admin (admin/index.html sends them to /?admin), which shows the button and

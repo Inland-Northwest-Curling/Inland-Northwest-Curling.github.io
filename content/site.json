@@ -68,6 +68,13 @@
         "phoneLandscape": "burger",
         "widePortrait": "strip",
         "wideLandscape": "column"
+      },
+      "header": {
+        "position": "fixed",
+        "background": "plain",
+        "image": "",
+        "shade": "40",
+        "size": "normal"
       }
     }
   },
@@ -79,6 +86,25 @@
       "nav": true,
       "intro": "",
       "sections": [
+        {
+          "type": "clubIntro",
+          "show": true,
+          "width": "full",
+          "buttons": [
+            {
+              "label": "Join a league",
+              "link": "#leagues"
+            },
+            {
+              "label": "Learn to curl",
+              "link": "#learn"
+            },
+            {
+              "label": "See the schedule",
+              "link": "#schedule"
+            }
+          ]
+        },
         {
           "type": "nextIce",
           "show": true,
@@ -92,7 +118,7 @@
           "note": "Spectators are welcome any week during the season."
         },
         {
-          "type": "news",
+          "type": "latestNews",
           "show": true,
           "width": "half",
           "label": "Latest news",
@@ -115,20 +141,8 @@
           "link": ""
         }
       ],
-      "buttons": [
-        {
-          "label": "Join a league",
-          "link": "#leagues"
-        },
-        {
-          "label": "Learn to curl",
-          "link": "#learn"
-        },
-        {
-          "label": "See the schedule",
-          "link": "#schedule"
-        }
-      ]
+      "showTitle": false,
+      "icon": "home"
     },
     {
       "slug": "leagues",
@@ -173,7 +187,9 @@
           "body": "Link will be posted here once the season starts.",
           "image": ""
         }
-      ]
+      ],
+      "showTitle": true,
+      "icon": "text"
     },
     {
       "slug": "schedule",
@@ -181,7 +197,20 @@
       "title": "Schedule",
       "nav": true,
       "intro": "League draws, bonspiels and other ice times. Spectators are welcome to come out any week during the season.",
-      "sections": []
+      "sections": [
+        {
+          "type": "scheduleList",
+          "show": true,
+          "width": "full",
+          "filters": true,
+          "colTime": "Time",
+          "colWhat": "What",
+          "colWhere": "Where / sheet",
+          "colNotes": "Notes"
+        }
+      ],
+      "showTitle": true,
+      "icon": "schedule"
     },
     {
       "slug": "bonspiels",
@@ -208,7 +237,9 @@
           "body": "A bonspiel is a curling tournament and is sometimes shortened to spiel. The Panhandle, like many other bonspiels, is held over a weekend with games on Friday, Saturday (and maybe Sunday, depending on registration).\n\nBonspiels typically guarantee a minimum number of games that you'll get to play over the weekend (although it may be more depending on which games you win and lose). This is typically achieved by having multiple brackets (teams with no losses stay in the A bracket, with B and C (and sometimes D) brackets for teams with losses). The Panhandle has a three game guarantee.\n\nThe Panhandle is an open bonspiel, meaning that teams with any composition can play in it. If you're looking for a team for the Panhandle or any other bonspiel, the Inland NW Curlers group on Facebook would be a great way to find one!",
           "image": ""
         }
-      ]
+      ],
+      "showTitle": true,
+      "icon": "text"
     },
     {
       "slug": "learn",
@@ -235,7 +266,9 @@
           "body": "We can host your group from 16-32 people for a two hour session where you will learn to curl and get some time playing a short game. Rates are $750 for a group of 16 for two hours and $350 for each additional hour. If your group is bigger than 16, we charge an additional $200 per sheet of ice, each sheet can support eight more people. So if you had a group of 32 people for a two hour session, the price would be $1150.\n\nAvailability of group sessions are limited by ice time at Frontier Ice Arena, so as much advance notice as possible for us to coordinate times that can work with your group is recommended. For more information contact info@inwcurling.com.",
           "image": ""
         }
-      ]
+      ],
+      "showTitle": true,
+      "icon": "text"
     },
     {
       "slug": "rates",
@@ -243,7 +276,19 @@
       "title": "Membership & Rates",
       "nav": true,
       "intro": "Fees as posted on the club's league and group-event pages.",
-      "sections": []
+      "sections": [
+        {
+          "type": "ratesTable",
+          "show": true,
+          "width": "full",
+          "colWhat": "What",
+          "colPrice": "Price",
+          "colNotes": "Notes",
+          "note": "Questions about fees or financial assistance:"
+        }
+      ],
+      "showTitle": true,
+      "icon": "rates"
     },
     {
       "slug": "events",
@@ -251,7 +296,15 @@
       "title": "Curling Events",
       "nav": true,
       "intro": "This is a list of Bonspiels, Learn to Curls, Training and other curling centric events in Inland Northwest area (including Pacific Northwest Curling Association, Montana, Idaho and British Columbia, CA).",
-      "sections": []
+      "sections": [
+        {
+          "type": "eventsList",
+          "show": true,
+          "width": "full"
+        }
+      ],
+      "showTitle": true,
+      "icon": "events"
     },
     {
       "slug": "news",
@@ -259,7 +312,15 @@
       "title": "News",
       "nav": true,
       "intro": "",
-      "sections": []
+      "sections": [
+        {
+          "type": "newsList",
+          "show": true,
+          "width": "full"
+        }
+      ],
+      "showTitle": true,
+      "icon": "news"
     },
     {
       "slug": "minutes",
@@ -267,7 +328,15 @@
       "title": "Meeting Schedule and Minutes",
       "nav": true,
       "intro": "",
-      "sections": []
+      "sections": [
+        {
+          "type": "minutesList",
+          "show": true,
+          "width": "full"
+        }
+      ],
+      "showTitle": true,
+      "icon": "minutes"
     },
     {
       "slug": "contact",
@@ -275,10 +344,202 @@
       "title": "Contact Us",
       "nav": true,
       "intro": "",
-      "sections": []
+      "sections": [
+        {
+          "type": "contactForm",
+          "show": true,
+          "width": "half",
+          "nameLabel": "Your name (required)",
+          "emailLabel": "Your email (required)",
+          "subjectLabel": "Subject",
+          "messageLabel": "Your message",
+          "button": "Send message"
+        },
+        {
+          "type": "contactDetails",
+          "show": true,
+          "width": "half",
+          "emailLabel": "Email",
+          "phoneLabel": "Phone",
+          "venueLabel": "Where we curl"
+        }
+      ],
+      "showTitle": true,
+      "icon": "contact"
     }
   ],
-  "pageTypes": [],
+  "pageTypes": [
+    {
+      "id": "home",
+      "name": "Home",
+      "icon": "home",
+      "showTitle": false,
+      "intro": "",
+      "sections": [
+        {
+          "type": "clubIntro",
+          "show": true,
+          "width": "full",
+          "buttons": [
+            {
+              "label": "Join a league",
+              "link": "#leagues"
+            }
+          ]
+        },
+        {
+          "type": "nextIce",
+          "show": true,
+          "width": "half"
+        },
+        {
+          "type": "venue",
+          "show": true,
+          "width": "half",
+          "label": "Where we curl",
+          "note": ""
+        },
+        {
+          "type": "latestNews",
+          "show": true,
+          "width": "half",
+          "label": "Latest news",
+          "count": 3
+        },
+        {
+          "type": "press",
+          "show": true,
+          "width": "half",
+          "label": "In the news",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "text",
+      "name": "Text page",
+      "icon": "text",
+      "showTitle": true,
+      "intro": "",
+      "sections": [
+        {
+          "type": "text",
+          "show": true,
+          "width": "full",
+          "label": "",
+          "heading": "New section",
+          "body": "",
+          "image": ""
+        }
+      ]
+    },
+    {
+      "id": "schedule",
+      "name": "Schedule",
+      "icon": "schedule",
+      "showTitle": true,
+      "intro": "",
+      "sections": [
+        {
+          "type": "scheduleList",
+          "show": true,
+          "width": "full",
+          "filters": true,
+          "colTime": "Time",
+          "colWhat": "What",
+          "colWhere": "Where / sheet",
+          "colNotes": "Notes"
+        }
+      ]
+    },
+    {
+      "id": "news",
+      "name": "News",
+      "icon": "news",
+      "showTitle": true,
+      "intro": "",
+      "sections": [
+        {
+          "type": "newsList",
+          "show": true,
+          "width": "full"
+        }
+      ]
+    },
+    {
+      "id": "events",
+      "name": "Events",
+      "icon": "events",
+      "showTitle": true,
+      "intro": "",
+      "sections": [
+        {
+          "type": "eventsList",
+          "show": true,
+          "width": "full"
+        }
+      ]
+    },
+    {
+      "id": "rates",
+      "name": "Rates",
+      "icon": "rates",
+      "showTitle": true,
+      "intro": "",
+      "sections": [
+        {
+          "type": "ratesTable",
+          "show": true,
+          "width": "full",
+          "colWhat": "What",
+          "colPrice": "Price",
+          "colNotes": "Notes",
+          "note": "Questions about fees or financial assistance:"
+        }
+      ]
+    },
+    {
+      "id": "minutes",
+      "name": "Minutes",
+      "icon": "minutes",
+      "showTitle": true,
+      "intro": "",
+      "sections": [
+        {
+          "type": "minutesList",
+          "show": true,
+          "width": "full"
+        }
+      ]
+    },
+    {
+      "id": "contact",
+      "name": "Contact",
+      "icon": "contact",
+      "showTitle": true,
+      "intro": "",
+      "sections": [
+        {
+          "type": "contactForm",
+          "show": true,
+          "width": "half",
+          "nameLabel": "Your name (required)",
+          "emailLabel": "Your email (required)",
+          "subjectLabel": "Subject",
+          "messageLabel": "Your message",
+          "button": "Send message"
+        },
+        {
+          "type": "contactDetails",
+          "show": true,
+          "width": "half",
+          "emailLabel": "Email",
+          "phoneLabel": "Phone",
+          "venueLabel": "Where we curl"
+        }
+      ]
+    }
+  ],
   "news": [
     {
       "title": "Spring League is FULL",
