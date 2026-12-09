@@ -97,9 +97,9 @@ nav.pages a { display: block; padding: .45rem .7rem; border-radius: var(--radius
 nav.pages a[aria-current="page"] { background: var(--pebble); color: var(--red); }
 @media (min-width: 900px) { nav.pages ul { flex-wrap: wrap; width: auto; } }
 /* Landscape (wider than tall, and past the phone layout's 760px): the menu is a column down the left, from under the
-   header (full width) to the bottom, scrolling on its own when it's longer than the screen; the page beside it.
+   header (full width) to the bottom - unless it's 500px tall or less (a phone turned sideways: the ☰ menu, below) - scrolling on its own when it's longer than the screen; the page beside it.
    --head-h: the header's height, kept by a ResizeObserver (it changes with the logo, the text size and the name). */
-@media (min-width: 760px) and (orientation: landscape) {
+@media (min-width: 760px) and (min-height: 501px) and (orientation: landscape) {
   :root { --side-w: 220px; }
   body { padding-left: var(--side-w); }
   header.site { margin-left: calc(-1 * var(--side-w)); }
@@ -288,6 +288,27 @@ a, button, summary, label { touch-action: manipulation; }
   .page-row { grid-template-columns: 1fr; }
   .swatch { width: 60px; height: 48px; }
 }
+/* A phone turned sideways (landscape, 500px tall or less): no tab bar or menu strip - ☰ in the header slides the menu
+   in from the left over a dimmed page; a page picked, a tap outside or Escape closes it. */
+.menu-btn, .menu-back { display: none; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .tabbar, .more { display: none !important; }
+  footer.site .wrap { padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px)); }
+  .menu-btn { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-left: -.5rem; flex: none;
+    background: none; border: 0; border-radius: var(--radius); color: var(--ink); cursor: pointer; }
+  .menu-btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  nav.pages { display: block; position: fixed; z-index: 45; top: 0; bottom: 0; left: 0; width: min(280px, 80vw); visibility: hidden; transform: translateX(-100%);
+    background: var(--surface); border-top: 0; border-right: 1px solid var(--line); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+    padding: calc(.75rem + env(safe-area-inset-top, 0px)) .6rem calc(.75rem + env(safe-area-inset-bottom, 0px)) max(.6rem, env(safe-area-inset-left, 0px)); }
+  nav.pages .wrap { padding: 0; max-width: none; }
+  nav.pages ul { flex-direction: column; flex-wrap: nowrap; width: auto; padding: 0; gap: .15rem; }
+  nav.pages a { white-space: normal; padding-block: .6rem; }
+  body.menu-open nav.pages { visibility: visible; transform: none; }
+  body.menu-open .menu-back { display: block; position: fixed; inset: 0; z-index: 44; background: rgba(10, 20, 35, .4); }
+}
+@media (orientation: landscape) and (max-height: 500px) and (prefers-reduced-motion: no-preference) {
+  nav.pages { transition: transform .2s ease-out, visibility .2s; }
+}
 @media (max-width: 759px) and (prefers-reduced-motion: no-preference) {
   .drawer { animation: sheetup .22s ease-out; } @keyframes sheetup { from { transform: translateY(40px); opacity: .6; } }
 }
@@ -308,12 +329,14 @@ a, button, summary, label { touch-action: manipulation; }
 <body>
 <header class="site">
   <div class="wrap bar">
+    <button class="menu-btn" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <a class="brand" href="#home" aria-label="Home">
       <span class="house" id="brandRings" aria-hidden="true"></span><img class="logo" id="brandLogo" alt="" hidden>
       <span class="brand-text"><span class="brand-name" id="brandName"></span><span class="brand-sub" id="brandSub"></span></span>
     </a>
     <button class="btn small" id="editToggle" type="button" hidden>Edit site</button>
   </div>
+  <div class="menu-back" id="menuBack"></div>   <!-- in the header: the sticky header is its own layer, the menu's too -->
   <nav class="pages" aria-label="Pages"><div class="wrap"><ul id="nav"></ul></div></nav>
 </header>
 <main id="main" class="wrap" tabindex="-1"></main>
@@ -1038,8 +1061,12 @@ document.addEventListener("submit", e => {
 document.getElementById("editToggle").addEventListener("click", () => { if (content) setEditing(!editing); });
 document.getElementById("tabbar").addEventListener("click", e => { if (e.target.closest("#moreBtn")) setMore(!moreOpen); else if (moreOpen) setMore(false); });
 document.getElementById("more").addEventListener("click", e => { if (e.target.closest("[data-more-close], a")) setMore(false); });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && moreOpen) setMore(false); });
-window.addEventListener("hashchange", () => { if (!content) return; if (viewSize) sendPreview(true); moreOpen = false; renderChrome(); renderMain(); if (editing && tab === "page") renderDrawer(); window.scrollTo(0, 0); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && moreOpen) setMore(false); if (e.key === "Escape") setMenu(false); });
+/* ☰ (a phone turned sideways): the menu in from the left */
+function setMenu(open) { document.body.classList.toggle("menu-open", open); document.getElementById("menuBtn").setAttribute("aria-expanded", open); }
+document.getElementById("menuBtn").addEventListener("click", () => setMenu(!document.body.classList.contains("menu-open")));
+document.getElementById("menuBack").addEventListener("click", () => setMenu(false));
+window.addEventListener("hashchange", () => { setMenu(false); if (!content) return; if (viewSize) sendPreview(true); moreOpen = false; renderChrome(); renderMain(); if (editing && tab === "page") renderDrawer(); window.scrollTo(0, 0); });
 
 const move = (arr, i, d) => { const j = i + d; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; };
 const curPage = () => content.pages.find(p => p.slug === currentSlug());
