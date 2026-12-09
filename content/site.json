@@ -81,7 +81,7 @@
   "pages": [
     {
       "slug": "home",
-      "type": "home",
+      "type": "page",
       "title": "Home",
       "nav": true,
       "intro": "",
@@ -146,7 +146,7 @@
     },
     {
       "slug": "leagues",
-      "type": "text",
+      "type": "page",
       "title": "Leagues",
       "nav": true,
       "intro": "Thursday nights at Frontier Ice Arena in Coeur d'Alene.",
@@ -193,7 +193,7 @@
     },
     {
       "slug": "schedule",
-      "type": "schedule",
+      "type": "page",
       "title": "Schedule",
       "nav": true,
       "intro": "League draws, bonspiels and other ice times. Spectators are welcome to come out any week during the season.",
@@ -214,7 +214,7 @@
     },
     {
       "slug": "bonspiels",
-      "type": "text",
+      "type": "page",
       "title": "Bonspiels",
       "nav": true,
       "intro": "",
@@ -243,7 +243,7 @@
     },
     {
       "slug": "learn",
-      "type": "text",
+      "type": "page",
       "title": "Learning to Curl",
       "nav": true,
       "intro": "",
@@ -272,7 +272,7 @@
     },
     {
       "slug": "rates",
-      "type": "rates",
+      "type": "page",
       "title": "Membership & Rates",
       "nav": true,
       "intro": "Fees as posted on the club's league and group-event pages.",
@@ -292,7 +292,7 @@
     },
     {
       "slug": "events",
-      "type": "events",
+      "type": "page",
       "title": "Curling Events",
       "nav": true,
       "intro": "This is a list of Bonspiels, Learn to Curls, Training and other curling centric events in Inland Northwest area (including Pacific Northwest Curling Association, Montana, Idaho and British Columbia, CA).",
@@ -308,7 +308,7 @@
     },
     {
       "slug": "news",
-      "type": "news",
+      "type": "page",
       "title": "News",
       "nav": true,
       "intro": "",
@@ -324,7 +324,7 @@
     },
     {
       "slug": "minutes",
-      "type": "minutes",
+      "type": "page",
       "title": "Meeting Schedule and Minutes",
       "nav": true,
       "intro": "",
@@ -340,7 +340,7 @@
     },
     {
       "slug": "contact",
-      "type": "contact",
+      "type": "page",
       "title": "Contact Us",
       "nav": true,
       "intro": "",
@@ -366,178 +366,6 @@
       ],
       "showTitle": true,
       "icon": "contact"
-    }
-  ],
-  "pageTypes": [
-    {
-      "id": "home",
-      "name": "Home",
-      "icon": "home",
-      "showTitle": false,
-      "intro": "",
-      "sections": [
-        {
-          "type": "clubIntro",
-          "show": true,
-          "width": "full",
-          "buttons": [
-            {
-              "label": "Join a league",
-              "link": "#leagues"
-            }
-          ]
-        },
-        {
-          "type": "nextIce",
-          "show": true,
-          "width": "half"
-        },
-        {
-          "type": "venue",
-          "show": true,
-          "width": "half",
-          "label": "Where we curl",
-          "note": ""
-        },
-        {
-          "type": "latestNews",
-          "show": true,
-          "width": "half",
-          "label": "Latest news",
-          "count": 3
-        },
-        {
-          "type": "press",
-          "show": true,
-          "width": "half",
-          "label": "In the news",
-          "count": 4
-        }
-      ]
-    },
-    {
-      "id": "text",
-      "name": "Text page",
-      "icon": "text",
-      "showTitle": true,
-      "intro": "",
-      "sections": [
-        {
-          "type": "text",
-          "show": true,
-          "width": "full",
-          "label": "",
-          "heading": "New section",
-          "body": "",
-          "image": ""
-        }
-      ]
-    },
-    {
-      "id": "schedule",
-      "name": "Schedule",
-      "icon": "schedule",
-      "showTitle": true,
-      "intro": "",
-      "sections": [
-        {
-          "type": "scheduleList",
-          "show": true,
-          "width": "full",
-          "filters": true,
-          "colTime": "Time",
-          "colWhat": "What",
-          "colWhere": "Where / sheet",
-          "colNotes": "Notes"
-        }
-      ]
-    },
-    {
-      "id": "news",
-      "name": "News",
-      "icon": "news",
-      "showTitle": true,
-      "intro": "",
-      "sections": [
-        {
-          "type": "newsList",
-          "show": true,
-          "width": "full"
-        }
-      ]
-    },
-    {
-      "id": "events",
-      "name": "Events",
-      "icon": "events",
-      "showTitle": true,
-      "intro": "",
-      "sections": [
-        {
-          "type": "eventsList",
-          "show": true,
-          "width": "full"
-        }
-      ]
-    },
-    {
-      "id": "rates",
-      "name": "Rates",
-      "icon": "rates",
-      "showTitle": true,
-      "intro": "",
-      "sections": [
-        {
-          "type": "ratesTable",
-          "show": true,
-          "width": "full",
-          "colWhat": "What",
-          "colPrice": "Price",
-          "colNotes": "Notes",
-          "note": "Questions about fees or financial assistance:"
-        }
-      ]
-    },
-    {
-      "id": "minutes",
-      "name": "Minutes",
-      "icon": "minutes",
-      "showTitle": true,
-      "intro": "",
-      "sections": [
-        {
-          "type": "minutesList",
-          "show": true,
-          "width": "full"
-        }
-      ]
-    },
-    {
-      "id": "contact",
-      "name": "Contact",
-      "icon": "contact",
-      "showTitle": true,
-      "intro": "",
-      "sections": [
-        {
-          "type": "contactForm",
-          "show": true,
-          "width": "half",
-          "nameLabel": "Your name (required)",
-          "emailLabel": "Your email (required)",
-          "subjectLabel": "Subject",
-          "messageLabel": "Your message",
-          "button": "Send message"
-        },
-        {
-          "type": "contactDetails",
-          "show": true,
-          "width": "half",
-          "emailLabel": "Email",
-          "phoneLabel": "Phone",
-          "venueLabel": "Where we curl"
-        }
-      ]
     }
   ],
   "news": [

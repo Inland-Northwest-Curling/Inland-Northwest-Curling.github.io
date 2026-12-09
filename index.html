@@ -740,7 +740,7 @@ const imageField = path => f(path, "Image address (optional)", "url") +
   `<div class="row">${act("img-up", "Upload an image", `data-path="${path}"` + (busy ? " disabled" : ""))}<span class="hint">or paste an image's web address above.</span></div>`;
 const MARKUP_HINT = `<p class="hint">Blank line starts a new paragraph. Start a line with "- " for a list, "## " for a subheading. Links: [text](https://...). Bold: **text**.</p>`;
 
-/* The kinds of section a page is built from (page.sections, and a page type's starting sections): each one's name in
+/* The kinds of section a page is built from (page.sections): each one's name in
    the editor, a new one's fields and width (make), how it's drawn (html: x the section, path its place in the content,
    for editing in place), its fields in the editor (fields(path)), bare if it draws its own card, and add: the Add
    button its list puts in the editor's bar. The lists (schedule, posts, events, rates, minutes) and the club's
@@ -880,10 +880,7 @@ const sectionsEditor = base => getPath(base).map((x, i) => { const t = SECTION_T
     ${t.fields(path)}
     <div class="row">${act("s-up", "Move up", at)}${act("s-down", "Move down", at)}${act("s-del", "Delete section", at, "danger")}</div></div>`; }).join("");
 
-/* Page types (content.pageTypes): what Add page starts a page from - a name, the tab bar's icon, whether the title and
-   intro show at the top, the intro and the starting sections, copied into the new page, which is then its own. The
-   built-in ones (home, text, schedule...) are ordinary types: renamed, changed or deleted like any. Add page also
-   offers any page's layout to copy. */
+/* A page's own settings: whether its title and intro show at the top, the intro, its icon in the tab bar. */
 const ICON_NAMES = { home: "House", text: "Page", schedule: "Calendar", news: "Newspaper", events: "Flag", rates: "Price tag", minutes: "List", contact: "Envelope" };
 const pageSettings = base => `${f(base + ".showTitle", "Show the title and intro at the top", "checkbox")}${getPath(base + ".showTitle") ? f(base + ".intro", "Intro line", "textarea", 'style="min-height:4rem"') : ""}${sel(base + ".icon", "Icon (tab bar)", ICON_NAMES)}`;
 
@@ -914,17 +911,15 @@ const ADD = {
     const adds = [...new Set(p.sections.map(x => SECTION_TYPES[x.type]?.add).filter(Boolean))].map(a => a()).join("");
     return sectionAdder(`pages.${content.pages.indexOf(p)}.sections`, "newSecType") + adds; },
   pages: () => `<div class="field"><label for="newPageTitle">New page's title</label><input id="newPageTitle" placeholder="e.g. Sponsors"></div>
-    <div class="field"><label for="newPageType">Start from</label><select id="newPageType"><optgroup label="Page types">${content.pageTypes.map(t => `<option value="type-${esc(t.id)}">${esc(t.name)}</option>`).join("")}</optgroup>
+    <div class="field"><label for="newPageType">Start from</label><select id="newPageType"><option value="">A blank page (one text section)</option>
       <optgroup label="Copy the layout of a page">${content.pages.map(p => `<option value="page-${esc(p.slug)}">${esc(p.title)}</option>`).join("")}</optgroup></select></div>${act("pg-add", "Add page", "", "primary")}`,
-  types: () => `<div class="field"><label for="newTypeName">New page type's name</label><input id="newTypeName" placeholder="e.g. Bonspiel"></div>${act("type-add", "Add page type", "", "primary")}`,
   editors: () => `<div class="field"><label for="newEditorName">Name (shown here and in the site's history)</label><input id="newEditorName" autocomplete="off" maxlength="60" placeholder="e.g. Sam"></div>
     <div class="field"><label for="newEditorEmail">Google account email (not stored)</label><input id="newEditorEmail" type="email" autocomplete="off" placeholder="name@gmail.com"></div>
     <label class="row" for="newEditorAdmin"><input id="newEditorAdmin" type="checkbox" style="width:auto"> Admin</label>${act("ed-add", "Add editor", "", "primary")}`
 };
 
-const TABS = { page: "This page", pages: "Pages", types: "Page types", look: "Look", layout: "Layout" };
+const TABS = { page: "This page", pages: "Pages", look: "Look", layout: "Layout" };
 const tabsShown = () => editorsState ? { ...TABS, editors: "Editors" } : TABS;   // Editors: admins only
-const typeName = id => content.pageTypes.find(t => t.id === id)?.name || "";
 const EDITORS = {
   page() {
     const pi = content.pages.findIndex(p => p.slug === currentSlug()); const p = content.pages[pi];
@@ -932,15 +927,6 @@ const EDITORS = {
     return `<p class="hint">Tip: with the editor open you can also click any outlined text on the page and type.</p>
       ${f(`pages.${pi}.title`, "Page title")}${pageSettings(`pages.${pi}`)}
       <p class="label">Sections</p>${sectionsEditor(`pages.${pi}.sections`)}`;
-  },
-  types() {
-    const used = id => content.pages.filter(p => p.type === id).map(p => p.title).join(", ");
-    return `<p class="hint">Add page (Pages tab) starts a page from one of these, with its sections, to change as needed. Changing a type changes only pages added from it later.</p>
-      ${content.pageTypes.map((t, ti) => `<details class="card"${ti === openItem.pageTypes ? " open" : ""}><summary>${esc(t.name || "Untitled")}${used(t.id) ? ` <span class="hint">· used by ${esc(used(t.id))}</span>` : ""}</summary>
-        ${f(`pageTypes.${ti}.name`, "Name")}${pageSettings(`pageTypes.${ti}`)}
-        <p class="label">Starting sections</p>${sectionsEditor(`pageTypes.${ti}.sections`)}
-        <div class="row" style="align-items:end">${sectionAdder(`pageTypes.${ti}.sections`, "typeSec" + ti)}</div>
-        <div>${act("type-del", "Delete page type", `data-i="${ti}"`, "danger")}</div></details>`).join("") || `<p class="hint">No page types: Add page can still copy a page's layout.</p>`}`;
   },
   layout() {
     const H = "site.layout.header.", h = content.site.layout.header;
@@ -954,7 +940,7 @@ const EDITORS = {
   },
   pages() {
     return `<p class="hint">The menu shows pages in this order. Hidden pages stay reachable by link.</p>
-      ${content.pages.map((p, i) => `<div class="page-row"><div><div class="name">${esc(p.title)}</div><div class="kind">${esc(typeName(p.type) || "Page")} · #${esc(p.slug)}${p.nav ? "" : " · hidden from menu"}</div></div>
+      ${content.pages.map((p, i) => `<div class="page-row"><div><div class="name">${esc(p.title)}</div><div class="kind">#${esc(p.slug)}${p.nav ? "" : " · hidden from menu"}</div></div>
         <div class="row">${act("pg-up", "Up", `data-i="${i}" aria-label="Move ${esc(p.title)} up"`)}${act("pg-down", "Down", `data-i="${i}" aria-label="Move ${esc(p.title)} down"`)}${act("pg-nav", p.nav ? "Hide" : "Show", `data-i="${i}"`)}${act("pg-go", "Edit", `data-i="${i}"`)}${act("pg-del", "Remove", `data-i="${i}"`, "danger")}</div></div>`).join("")}`;
   },
   look() {
@@ -1014,7 +1000,7 @@ function updateFoot() {
   const st = document.getElementById("saveStatus"); if (st) st.textContent = saveStatus;
   for (const id of ["saveBtn", "discardBtn"]) { const b = document.getElementById(id); if (b) b.disabled = !dirty || busy || !!conflict; }
 }
-const openItem = { schedule: -1, news: -1, events: -1, pageTypes: -1 };
+const openItem = { schedule: -1, news: -1, events: -1 };
 /* The schedule entry just added (Add entry, Copy to next week): listed first in the editor, above the date order, so
    it's in view without scrolling; -1 none. Kept while editing it (a changed date doesn't move it), cleared by a delete. */
 let addedEntry = -1;
@@ -1100,13 +1086,6 @@ const ACTIONS = {
   "s-add": (i, b) => { const base = b.dataset.path; getPath(base).unshift(newSection(document.getElementById(b.dataset.from).value)); addedPath = base + ".0"; },   // new sections go at the top
   "s-up": (i, b) => move(getPath(b.dataset.path), i, -1), "s-down": (i, b) => move(getPath(b.dataset.path), i, 1),
   "s-del": (i, b) => getPath(b.dataset.path).splice(i, 1),
-  "type-add": () => { const name = document.getElementById("newTypeName").value.trim() || "New page type";
-    let id = slugify(name), n = 2; while (content.pageTypes.some(t => t.id === id)) id = slugify(name) + "-" + n++;
-    content.pageTypes.push({ id, name, icon: "text", showTitle: true, intro: "", sections: [] });
-    openItem.pageTypes = content.pageTypes.length - 1; addedPath = "pageTypes." + openItem.pageTypes; },
-  "type-del": i => { content.pageTypes.splice(i, 1); openItem.pageTypes = -1; },
-  "logo-del": () => { content.site.theme.logo = ""; },
-  "theme-reset": () => { content.site.theme = { ...clone(THEME_DEFAULT), logo: content.site.theme.logo }; },
   "btn-add": (i, b) => getPath(b.dataset.path).push({ label: "New button", link: "#home" }),
   "btn-up": (i, b) => move(getPath(b.dataset.path), i, -1), "btn-down": (i, b) => move(getPath(b.dataset.path), i, 1),
   "btn-del": (i, b) => getPath(b.dataset.path).splice(i, 1),
@@ -1120,11 +1099,11 @@ const ACTIONS = {
   "pg-add": () => {
     const title = document.getElementById("newPageTitle").value.trim() || "New page";
     let slug = slugify(title), n = 2; while (content.pages.some(p => p.slug === slug)) slug = slugify(title) + "-" + n++;
-    // from a page type (type-<id>) or a copy of a page's layout (page-<slug>): its settings and sections, copied
-    const v = document.getElementById("newPageType").value, id = v.slice(5);
-    const from = v.startsWith("type-") ? content.pageTypes.find(t => t.id === id) : content.pages.find(p => p.slug === id);
-    content.pages.push({ slug, type: from ? (v.startsWith("type-") ? from.id : from.type) : "", title, nav: true, icon: from?.icon || "text",
-      showTitle: from ? from.showTitle : true, intro: from?.intro || "", sections: from ? clone(from.sections) : [] });
+    // blank (one text section), or a copy of a page's layout (page-<slug>): its settings and sections.
+    // type: "page" - every page is the same kind now; the save service's check still asks for one.
+    const v = document.getElementById("newPageType").value, from = content.pages.find(p => "page-" + p.slug === v);
+    content.pages.push({ slug, type: "page", title, nav: true, icon: from?.icon || "text", showTitle: from ? from.showTitle : true,
+      intro: from?.intro || "", sections: from ? clone(from.sections) : [newSection("text")] });
     tab = "page"; location.hash = slug;
   },
   "sch-add": () => { content.schedule.push({ date: TODAY, start: "18:45", end: "20:45", title: "New entry", kind: "league", sheet: "", notes: "", placeholder: false }); addedEntry = openItem.schedule = content.schedule.length - 1; addedPath = "schedule." + addedEntry; },
@@ -1176,7 +1155,7 @@ drawer.addEventListener("click", e => {
   const b = e.target.closest("[data-act]"); if (!b || b.disabled) return;
   const r = ACTIONS[b.dataset.act](b.dataset.i != null ? +b.dataset.i : undefined, b);
   if (r === "keep") return;
-  if (/^(pg|sch|news|ev|rate|s|type|btn|min|press|logo|theme)-/.test(b.dataset.act) && b.dataset.act !== "pg-go") markDirty();   // the site's content changed
+  if (/^(pg|sch|news|ev|rate|s|btn|min|press|logo|theme)-/.test(b.dataset.act) && b.dataset.act !== "pg-go") markDirty();   // the site's content changed
   if (editing) renderAll();
   // what an Add made: scrolled into view in the list (addedPath: its place in the content, set by the Add)
   if (addedPath) { drawer.querySelector(`.drawer-body [data-bind^="${addedPath}."]`)?.closest(".card")?.scrollIntoView({ block: "nearest" }); addedPath = ""; }
