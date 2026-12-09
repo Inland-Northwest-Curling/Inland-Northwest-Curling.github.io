@@ -61,60 +61,15 @@
       "corners": "6",
       "logo": "",
       "logoHeight": "40"
+    },
+    "layout": {
+      "menu": {
+        "phonePortrait": "tabbar",
+        "phoneLandscape": "burger",
+        "widePortrait": "strip",
+        "wideLandscape": "column"
+      }
     }
-  },
-  "home": {
-    "buttons": [
-      {
-        "label": "Join a league",
-        "link": "#leagues"
-      },
-      {
-        "label": "Learn to curl",
-        "link": "#learn"
-      },
-      {
-        "label": "See the schedule",
-        "link": "#schedule"
-      }
-    ],
-    "sections": [
-      {
-        "type": "nextIce",
-        "show": true,
-        "width": "half"
-      },
-      {
-        "type": "venue",
-        "show": true,
-        "width": "half",
-        "label": "Where we curl",
-        "note": "Spectators are welcome any week during the season."
-      },
-      {
-        "type": "news",
-        "show": true,
-        "width": "half",
-        "label": "Latest news",
-        "count": 3
-      },
-      {
-        "type": "press",
-        "show": true,
-        "width": "half",
-        "label": "In the news",
-        "count": 4
-      },
-      {
-        "type": "action",
-        "show": true,
-        "width": "full",
-        "label": "Support the club",
-        "text": "Donations help the club grow curling in the Spokane and Coeur d'Alene area.",
-        "button": "Donate",
-        "link": ""
-      }
-    ]
   },
   "pages": [
     {
@@ -123,7 +78,57 @@
       "title": "Home",
       "nav": true,
       "intro": "",
-      "sections": []
+      "sections": [
+        {
+          "type": "nextIce",
+          "show": true,
+          "width": "half"
+        },
+        {
+          "type": "venue",
+          "show": true,
+          "width": "half",
+          "label": "Where we curl",
+          "note": "Spectators are welcome any week during the season."
+        },
+        {
+          "type": "news",
+          "show": true,
+          "width": "half",
+          "label": "Latest news",
+          "count": 3
+        },
+        {
+          "type": "press",
+          "show": true,
+          "width": "half",
+          "label": "In the news",
+          "count": 4
+        },
+        {
+          "type": "action",
+          "show": true,
+          "width": "full",
+          "label": "Support the club",
+          "text": "Donations help the club grow curling in the Spokane and Coeur d'Alene area.",
+          "button": "Donate",
+          "link": ""
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Join a league",
+          "link": "#leagues"
+        },
+        {
+          "label": "Learn to curl",
+          "link": "#learn"
+        },
+        {
+          "label": "See the schedule",
+          "link": "#schedule"
+        }
+      ]
     },
     {
       "slug": "leagues",
@@ -133,20 +138,40 @@
       "intro": "Thursday nights at Frontier Ice Arena in Coeur d'Alene.",
       "sections": [
         {
+          "type": "text",
+          "show": true,
+          "width": "full",
+          "label": "",
           "heading": "Registration",
-          "body": "**Spring 2026 is currently full.**\n\nYou can still register as an individual or team and be placed on a wait list. Just fill out the [Google Form](https://forms.gle/FTG3aCKZniVU8qpV6). If we can get more ice time we will open back up.\n\nDon't have a team or just want to sub? There's a spot for that on the form."
+          "body": "**Spring 2026 is currently full.**\n\nYou can still register as an individual or team and be placed on a wait list. Just fill out the [Google Form](https://forms.gle/FTG3aCKZniVU8qpV6). If we can get more ice time we will open back up.\n\nDon't have a team or just want to sub? There's a spot for that on the form.",
+          "image": ""
         },
         {
+          "type": "text",
+          "show": true,
+          "width": "full",
+          "label": "",
           "heading": "Schedule",
-          "body": "Starts March 12th, 2026 6:45-10:45 and will run for 8 weeks ending April 30th.\n\n- With 8 teams or fewer: all games from 6:45-8:45 PM\n- With more than 8 teams: some games from 8:45-10:45 PM, with occasional doubleheaders and possible bye weeks\n- Goal: every team plays 8 total matches\n\nTeam schedule will be linked here once registration closes."
+          "body": "Starts March 12th, 2026 6:45-10:45 and will run for 8 weeks ending April 30th.\n\n- With 8 teams or fewer: all games from 6:45-8:45 PM\n- With more than 8 teams: some games from 8:45-10:45 PM, with occasional doubleheaders and possible bye weeks\n- Goal: every team plays 8 total matches\n\nTeam schedule will be linked here once registration closes.",
+          "image": ""
         },
         {
+          "type": "text",
+          "show": true,
+          "width": "full",
+          "label": "",
           "heading": "Cost",
-          "body": "$500 per team, plus $50 annual membership per individual.\n\n- Team of 4: $125 each + $50 membership\n- Team of 3: $167 each + $50 membership\n\nAll fees will be collected on March 12 before play begins."
+          "body": "$500 per team, plus $50 annual membership per individual.\n\n- Team of 4: $125 each + $50 membership\n- Team of 3: $167 each + $50 membership\n\nAll fees will be collected on March 12 before play begins.",
+          "image": ""
         },
         {
+          "type": "text",
+          "show": true,
+          "width": "full",
+          "label": "",
           "heading": "Standings",
-          "body": "Link will be posted here once the season starts."
+          "body": "Link will be posted here once the season starts.",
+          "image": ""
         }
       ]
     },
@@ -166,13 +191,22 @@
       "intro": "",
       "sections": [
         {
+          "type": "text",
+          "show": true,
+          "width": "full",
+          "label": "",
           "heading": "12th Annual Panhandle Bonspiel",
           "body": "**April 24 & 25th, 2026 @ Frontier Ice Arena**\n\n- Three game guarantee\n- Dinner Provided Friday & Saturday Night",
           "image": "https://inwcurling.com/wp-content/uploads/2026/01/Flyer-Bonspiel-2026-683x1024.png"
         },
         {
+          "type": "text",
+          "show": true,
+          "width": "full",
+          "label": "",
           "heading": "What is a bonspiel?",
-          "body": "A bonspiel is a curling tournament and is sometimes shortened to spiel. The Panhandle, like many other bonspiels, is held over a weekend with games on Friday, Saturday (and maybe Sunday, depending on registration).\n\nBonspiels typically guarantee a minimum number of games that you'll get to play over the weekend (although it may be more depending on which games you win and lose). This is typically achieved by having multiple brackets (teams with no losses stay in the A bracket, with B and C (and sometimes D) brackets for teams with losses). The Panhandle has a three game guarantee.\n\nThe Panhandle is an open bonspiel, meaning that teams with any composition can play in it. If you're looking for a team for the Panhandle or any other bonspiel, the Inland NW Curlers group on Facebook would be a great way to find one!"
+          "body": "A bonspiel is a curling tournament and is sometimes shortened to spiel. The Panhandle, like many other bonspiels, is held over a weekend with games on Friday, Saturday (and maybe Sunday, depending on registration).\n\nBonspiels typically guarantee a minimum number of games that you'll get to play over the weekend (although it may be more depending on which games you win and lose). This is typically achieved by having multiple brackets (teams with no losses stay in the A bracket, with B and C (and sometimes D) brackets for teams with losses). The Panhandle has a three game guarantee.\n\nThe Panhandle is an open bonspiel, meaning that teams with any composition can play in it. If you're looking for a team for the Panhandle or any other bonspiel, the Inland NW Curlers group on Facebook would be a great way to find one!",
+          "image": ""
         }
       ]
     },
@@ -184,12 +218,22 @@
       "intro": "",
       "sections": [
         {
+          "type": "text",
+          "show": true,
+          "width": "full",
+          "label": "",
           "heading": "Learn to Curls",
-          "body": "During our curling season, we try to get a few learn to curl events together to share the sport of curling with the public.\n\nCurrently we do not have any ice time scheduled other than our season and Bonspiel. I promise we are trying our best to provide opportunities."
+          "body": "During our curling season, we try to get a few learn to curl events together to share the sport of curling with the public.\n\nCurrently we do not have any ice time scheduled other than our season and Bonspiel. I promise we are trying our best to provide opportunities.",
+          "image": ""
         },
         {
+          "type": "text",
+          "show": true,
+          "width": "full",
+          "label": "",
           "heading": "Group Events",
-          "body": "We can host your group from 16-32 people for a two hour session where you will learn to curl and get some time playing a short game. Rates are $750 for a group of 16 for two hours and $350 for each additional hour. If your group is bigger than 16, we charge an additional $200 per sheet of ice, each sheet can support eight more people. So if you had a group of 32 people for a two hour session, the price would be $1150.\n\nAvailability of group sessions are limited by ice time at Frontier Ice Arena, so as much advance notice as possible for us to coordinate times that can work with your group is recommended. For more information contact info@inwcurling.com."
+          "body": "We can host your group from 16-32 people for a two hour session where you will learn to curl and get some time playing a short game. Rates are $750 for a group of 16 for two hours and $350 for each additional hour. If your group is bigger than 16, we charge an additional $200 per sheet of ice, each sheet can support eight more people. So if you had a group of 32 people for a two hour session, the price would be $1150.\n\nAvailability of group sessions are limited by ice time at Frontier Ice Arena, so as much advance notice as possible for us to coordinate times that can work with your group is recommended. For more information contact info@inwcurling.com.",
+          "image": ""
         }
       ]
     },
@@ -234,6 +278,7 @@
       "sections": []
     }
   ],
+  "pageKinds": [],
   "news": [
     {
       "title": "Spring League is FULL",

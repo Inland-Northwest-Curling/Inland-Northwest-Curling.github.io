@@ -96,26 +96,59 @@ nav.pages ul { list-style: none; display: flex; gap: .25rem; margin: 0; padding:
 nav.pages a { display: block; padding: .45rem .7rem; border-radius: var(--radius); text-decoration: none; color: var(--ink); font-weight: 600; font-size: .95rem; white-space: nowrap; }
 nav.pages a[aria-current="page"] { background: var(--pebble); color: var(--red); }
 @media (min-width: 900px) { nav.pages ul { flex-wrap: wrap; width: auto; } }
-/* Landscape (wider than tall, and past the phone layout's 760px): the menu is a column down the left, from under the
-   header (full width) to the bottom - unless it's 500px tall or less (a phone turned sideways: the ☰ menu, below) - scrolling on its own when it's longer than the screen; the page beside it.
-   --head-h: the header's height, kept by a ResizeObserver (it changes with the logo, the text size and the name). */
-@media (min-width: 760px) and (min-height: 501px) and (orientation: landscape) {
-  :root { --side-w: 220px; }
-  body { padding-left: var(--side-w); }
-  header.site { margin-left: calc(-1 * var(--side-w)); }
-  header.site .wrap { max-width: none; }
-  nav.pages { position: fixed; z-index: 15; left: 0; bottom: 0; top: calc(env(safe-area-inset-top, 0px) + var(--head-h, 61px)); width: var(--side-w);
-    border-top: 0; border-right: 1px solid var(--line); background: var(--surface); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
-    padding: .75rem .6rem calc(.75rem + env(safe-area-inset-bottom, 0px)) max(.6rem, env(safe-area-inset-left, 0px)); }
-  nav.pages .wrap { padding: 0; max-width: none; }
-  nav.pages ul { flex-direction: column; flex-wrap: nowrap; width: auto; padding: 0; gap: .15rem; }
-  nav.pages a { white-space: normal; }
-}
+/* ===== the menu: four styles, one per screen kind as Layout sets them (site.layout.menu; applyMenuStyle puts its
+   class on body): menu-strip (the strip under the header, the rules above), menu-column, menu-burger, menu-tabbar. */
+/* column: down the left from under the header (full width) to the bottom, scrolling on its own when longer than the
+   screen; the page beside it. --head-h: the header's height, kept by a ResizeObserver (logo, text size, name). */
+body.menu-column { --side-w: 220px; padding-left: var(--side-w); }
+body.menu-column header.site { margin-left: calc(-1 * var(--side-w)); }
+body.menu-column header.site .wrap { max-width: none; }
+body.menu-column nav.pages { position: fixed; z-index: 15; left: 0; bottom: 0; top: calc(env(safe-area-inset-top, 0px) + var(--head-h, 61px)); width: var(--side-w);
+  border-top: 0; border-right: 1px solid var(--line); background: var(--surface); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+  padding: .75rem .6rem calc(.75rem + env(safe-area-inset-bottom, 0px)) max(.6rem, env(safe-area-inset-left, 0px)); }
+/* burger: ☰ at the left of the header slides the menu in from the left over a dimmed page; a page picked, a tap
+   outside or Escape closes it */
+.menu-btn, .menu-back { display: none; }
+body.menu-burger .menu-btn { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-left: -.5rem; flex: none;
+  background: none; border: 0; border-radius: var(--radius); color: var(--ink); cursor: pointer; }
+.menu-btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+body.menu-burger nav.pages { position: fixed; z-index: 45; top: 0; bottom: 0; left: 0; width: min(280px, 80vw); visibility: hidden; transform: translateX(-100%);
+  background: var(--surface); border-top: 0; border-right: 1px solid var(--line); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+  padding: calc(.75rem + env(safe-area-inset-top, 0px)) .6rem calc(.75rem + env(safe-area-inset-bottom, 0px)) max(.6rem, env(safe-area-inset-left, 0px)); }
+body.menu-burger nav.pages a { padding-block: .6rem; }
+body.menu-burger.menu-open nav.pages { visibility: visible; transform: none; }
+body.menu-burger.menu-open .menu-back { display: block; position: fixed; inset: 0; z-index: 44; background: rgba(10, 20, 35, .4); }
+@media (prefers-reduced-motion: no-preference) { body.menu-burger nav.pages { transition: transform .2s ease-out, visibility .2s; } }
+/* column and burger: one item a line */
+:is(body.menu-column, body.menu-burger) nav.pages .wrap { padding: 0; max-width: none; }
+:is(body.menu-column, body.menu-burger) nav.pages ul { flex-direction: column; flex-wrap: nowrap; width: auto; padding: 0; gap: .15rem; }
+:is(body.menu-column, body.menu-burger) nav.pages a { white-space: normal; }
+/* tab bar: at the bottom, in thumb reach - the first four menu pages in the editor's order, then More (a sheet with
+   the rest), or all of them when there are five or fewer */
+.tabbar, .more { display: none; }
+.tabbar svg, .more svg { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+body.menu-tabbar nav.pages { display: none; }
+body.menu-tabbar .tabbar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; position: fixed; z-index: 25; left: 0; right: 0; bottom: 0;
+  background: var(--surface); border-top: 1px solid var(--line);
+  padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+.tabbar a, .tabbar button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 56px; min-width: 0;
+  padding: 6px 2px; background: none; border: 0; color: var(--muted); font: 600 12px/1.15 var(--body); text-align: center; text-decoration: none; overflow-wrap: anywhere; cursor: pointer; }
+.tabbar [aria-current="page"], .tabbar [aria-expanded="true"] { color: var(--red); }
+/* the More sheet: rises from the tab bar, over a dimmed page */
+body.menu-tabbar .more:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 24; }
+.more-back { position: absolute; inset: 0; background: rgba(10, 20, 35, .4); }
+.more ul { position: absolute; left: 0; right: 0; bottom: calc(57px + env(safe-area-inset-bottom, 0px)); margin: 0; list-style: none;
+  background: var(--surface); border-top: 1px solid var(--line); border-radius: 12px 12px 0 0;
+  padding: .5rem max(.5rem, env(safe-area-inset-right, 0px)) .5rem max(.5rem, env(safe-area-inset-left, 0px)); max-height: 70vh; overflow-y: auto; }
+.more a { display: flex; align-items: center; gap: .9rem; min-height: 52px; padding: 0 .9rem; border-radius: var(--radius); color: var(--ink); font-weight: 600; text-decoration: none; }
+.more a[aria-current="page"] { background: var(--pebble); color: var(--red); }
+body.menu-tabbar footer.site .wrap { padding-bottom: calc(1.5rem + 57px + env(safe-area-inset-bottom, 0px)); }
 
 main { padding-block: 1.75rem 3rem; }
 .page-head { display: grid; gap: .6rem; margin-bottom: 1.5rem; }
 .page-head .intro { color: var(--muted); max-width: 62ch; font-size: 1.08rem; }
 .stack { display: grid; gap: 1.25rem; }
+.secs { margin-bottom: 1.25rem; } .secs:empty { display: none; } .stack > .secs { margin: 0; }
 .sheet { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.25rem; min-width: 0; }
 .prose { display: grid; gap: .8rem; max-width: 66ch; }
 .prose ul { margin: 0; padding-left: 1.2rem; display: grid; gap: .3rem; }
@@ -130,6 +163,7 @@ main { padding-block: 1.75rem 3rem; }
 @media (min-width: 760px) { .grid2 { grid-template-columns: 1fr 1fr; } }
 .nextIce { display: grid; gap: .35rem; }
 .action .btn { margin-top: .8rem; }
+.sheet.text { display: grid; gap: .8rem; align-content: start; }
 .text img { margin-top: .8rem; border-radius: var(--radius); max-width: 100%; height: auto; }
 .nextIce .when { font: 700 2rem/1 var(--display); color: var(--blue); }
 .list-plain { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
@@ -244,30 +278,10 @@ details.card:not([open]) { gap: 0; } /* a closed card is only its summary: no em
 @media (prefers-reduced-motion: no-preference) { .drawer { animation: slidein .18s ease-out; } @keyframes slidein { from { transform: translateX(24px); opacity: .6; } } }
 
 /* ===== phone: an app's layout =====
-   Under 760px the menu strip becomes a tab bar at the bottom, in thumb reach: the first four menu pages in the
-   editor's order, then More (a sheet with the rest), or all of them when there are five or fewer. The editor is a
-   full-screen sheet (no room beside the page), the rates table a stacked list. Tap targets are 44px on phones and on any touch screen. */
+   Under 760px the editor is a full-screen sheet (no room beside the page), the rates table a stacked list. Tap targets are 44px on phones and on any touch screen. */
 a, button, summary, label { touch-action: manipulation; }
-.tabbar, .more { display: none; }
-.tabbar svg, .more svg { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 759px) {
-  nav.pages { display: none; }
-  .tabbar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; position: fixed; z-index: 25; left: 0; right: 0; bottom: 0;
-    background: var(--surface); border-top: 1px solid var(--line);
-    padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
-  .tabbar a, .tabbar button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 56px; min-width: 0;
-    padding: 6px 2px; background: none; border: 0; color: var(--muted); font: 600 12px/1.15 var(--body); text-align: center; text-decoration: none; overflow-wrap: anywhere; cursor: pointer; }
-  .tabbar [aria-current="page"], .tabbar [aria-expanded="true"] { color: var(--red); }
-  /* the More sheet: rises from the tab bar, over a dimmed page */
-  .more:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 24; }
-  .more-back { position: absolute; inset: 0; background: rgba(10, 20, 35, .4); }
-  .more ul { position: absolute; left: 0; right: 0; bottom: calc(57px + env(safe-area-inset-bottom, 0px)); margin: 0; list-style: none;
-    background: var(--surface); border-top: 1px solid var(--line); border-radius: 12px 12px 0 0;
-    padding: .5rem max(.5rem, env(safe-area-inset-right, 0px)) .5rem max(.5rem, env(safe-area-inset-left, 0px)); max-height: 70vh; overflow-y: auto; }
-  .more a { display: flex; align-items: center; gap: .9rem; min-height: 52px; padding: 0 .9rem; border-radius: var(--radius); color: var(--ink); font-weight: 600; text-decoration: none; }
-  .more a[aria-current="page"] { background: var(--pebble); color: var(--red); }
   main { padding-block: 1.25rem 2rem; }
-  footer.site .wrap { padding-bottom: calc(1.5rem + 57px + env(safe-area-inset-bottom, 0px)); }
   .hero-actions .btn { flex: 1 1 auto; justify-content: center; }
   /* rates: each row a block - what, then the price, then the notes */
   table.rates { min-width: 0; }
@@ -287,27 +301,6 @@ a, button, summary, label { touch-action: manipulation; }
   .drawer-body { overscroll-behavior: contain; }
   .page-row { grid-template-columns: 1fr; }
   .swatch { width: 60px; height: 48px; }
-}
-/* A phone turned sideways (landscape, 500px tall or less): no tab bar or menu strip - ☰ in the header slides the menu
-   in from the left over a dimmed page; a page picked, a tap outside or Escape closes it. */
-.menu-btn, .menu-back { display: none; }
-@media (orientation: landscape) and (max-height: 500px) {
-  .tabbar, .more { display: none !important; }
-  footer.site .wrap { padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px)); }
-  .menu-btn { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-left: -.5rem; flex: none;
-    background: none; border: 0; border-radius: var(--radius); color: var(--ink); cursor: pointer; }
-  .menu-btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-  nav.pages { display: block; position: fixed; z-index: 45; top: 0; bottom: 0; left: 0; width: min(280px, 80vw); visibility: hidden; transform: translateX(-100%);
-    background: var(--surface); border-top: 0; border-right: 1px solid var(--line); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
-    padding: calc(.75rem + env(safe-area-inset-top, 0px)) .6rem calc(.75rem + env(safe-area-inset-bottom, 0px)) max(.6rem, env(safe-area-inset-left, 0px)); }
-  nav.pages .wrap { padding: 0; max-width: none; }
-  nav.pages ul { flex-direction: column; flex-wrap: nowrap; width: auto; padding: 0; gap: .15rem; }
-  nav.pages a { white-space: normal; padding-block: .6rem; }
-  body.menu-open nav.pages { visibility: visible; transform: none; }
-  body.menu-open .menu-back { display: block; position: fixed; inset: 0; z-index: 44; background: rgba(10, 20, 35, .4); }
-}
-@media (orientation: landscape) and (max-height: 500px) and (prefers-reduced-motion: no-preference) {
-  nav.pages { transition: transform .2s ease-out, visibility .2s; }
 }
 @media (max-width: 759px) and (prefers-reduced-motion: no-preference) {
   .drawer { animation: sheetup .22s ease-out; } @keyframes sheetup { from { transform: translateY(40px); opacity: .6; } }
@@ -371,7 +364,7 @@ const TODAY = new Date().toISOString().slice(0, 10);
 /* ---- state ---- */
 const clone = o => JSON.parse(JSON.stringify(o));
 let content = null;           // the site: content/site.json (for a signed-in editor, the version from the repository)
-let editing = false, tab = "page", scheduleFilter = "all", pendingDiscard = false, exportOpen = false;
+let editing = false, tab = "page", scheduleFilter = "all", pendingDiscard = false;
 
 /* ---- saving: signed-in editors only ----
    session: { token (Google ID token, about an hour), name, id, admin } once the Worker has accepted the sign-in.
@@ -647,7 +640,7 @@ function applyTheme(t) {
 
 function renderChrome() {
   const s = content.site;
-  applyTheme(s.theme);
+  applyTheme(s.theme); applyMenuStyle();
   document.getElementById("brandName").textContent = s.logoText;
   document.getElementById("brandSub").textContent = s.name;
   document.title = s.name;
@@ -694,22 +687,24 @@ function setMore(open) {
 function pageHead(p, pi) {
   return `<div class="page-head">${ed(`pages.${pi}.title`, "h1", "", p.title)}${p.intro || canEdit() ? ed(`pages.${pi}.intro`, "p", "intro", p.intro) : ""}</div>`;
 }
+/* A page's sections (page.sections): each drawn by its type (SECTION_TYPES), hidden ones left out; full width takes
+   the row, half pairs two side by side on a wide screen. */
 function sectionsHtml(p, pi) {
-  return p.sections.map((s, si) => `<section class="sheet prose">${ed(`pages.${pi}.sections.${si}.heading`, "h2", "", s.heading)}${md(s.body)}${s.image ? `<img src="${esc(imgSrc(s.image))}" alt="" loading="lazy" onerror="this.remove()">` : ""}</section>`).join("");
+  return `<div class="grid2 secs">${p.sections.map((x, si) => { const t = SECTION_TYPES[x.type]; if (!t || !x.show) return "";
+    return `<section class="sheet ${x.type}"${x.width === "full" ? ' style="grid-column:1/-1"' : ""}>${t.html(x, `pages.${pi}.sections.${si}`)}</section>`; }).join("")}</div>`;
 }
 const R = {
   home(p, pi) {
-    const s = content.site, h = content.home;
+    const s = content.site;
     return `<section class="hero">
         ${ed("site.tagline", "p", "tag", s.tagline)}
         ${ed("site.name", "h1", "", s.name)}
         ${ed("site.about", "p", "lede", s.about)}
-        ${h.buttons.length ? `<div class="hero-actions">${h.buttons.map((b, i) => `<a class="btn${i ? "" : " primary"}" ${linkAttrs(b.link)}>${esc(b.label)}</a>`).join("")}</div>` : ""}
+        ${p.buttons.length ? `<div class="hero-actions">${p.buttons.map((b, i) => `<a class="btn${i ? "" : " primary"}" ${linkAttrs(b.link)}>${esc(b.label)}</a>`).join("")}</div>` : ""}
       </section>
-      <div class="grid2">${h.sections.filter(x => x.show && HOME_SECTIONS[x.type]).map(x =>
-        `<section class="sheet ${x.type}"${x.width === "full" ? ' style="grid-column:1/-1"' : ""}>${HOME_SECTIONS[x.type].html(x)}</section>`).join("")}</div>`;
+      ${sectionsHtml(p, pi)}`;
   },
-  text(p, pi) { return pageHead(p, pi) + `<div class="stack">${sectionsHtml(p, pi)}</div>`; },
+  text(p, pi) { return pageHead(p, pi) + sectionsHtml(p, pi); },
   schedule(p, pi) {
     const rows = sortedSchedule().filter(x => scheduleFilter === "all" || x.e.kind === scheduleFilter);
     const kindsUsed = [...new Set(content.schedule.map(e => e.kind))];
@@ -802,71 +797,91 @@ const imageField = path => f(path, "Image address (optional)", "url") +
   `<div class="row">${act("img-up", "Upload an image", `data-path="${path}"` + (busy ? " disabled" : ""))}<span class="hint">or paste an image's web address above.</span></div>`;
 const MARKUP_HINT = `<p class="hint">Blank line starts a new paragraph. Start a line with "- " for a list, "## " for a subheading. Links: [text](https://...). Bold: **text**.</p>`;
 
-/* The home page's own pieces (content.home): the buttons under the about text, then each card - shown or hidden,
-   its heading and text. The club name, tagline and about text are in Look; the cards' entries come from
-   their tabs (Schedule, News), the press links are edited here. */
-/* The home page's sections (content.home.sections), under the club's name, about text and buttons: each one of these
-   types, added, ordered, hidden or deleted in the editor; half width pairs two side by side on a wide screen, full
-   width takes the row (a phone shows one column). Each type: its name in the editor, a new one's fields, how it's
-   drawn (html) and its fields in the editor (fields, i its place in the list). */
+/* The kinds of section a page is built from (page.sections, and a page kind's starting sections): each one's name in
+   the editor, a new one's fields and width (make), how it's drawn (html: x the section, path its place in the content,
+   for editing in place) and its fields in the editor (fields(path)). The text is the club's: no type is the home
+   page's alone. */
 const linkAttrs = u => { const url = safeUrl(u); return `href="${esc(url)}"` + (url[0] === "#" ? "" : ' target="_blank" rel="noopener"'); };
-const hs = (i, k) => `home.sections.${i}.${k}`;
-const HOME_SECTIONS = {
-  text: { name: "Text", make: { label: "", heading: "New section", body: "", image: "" },
-    html: x => `${x.label ? `<p class="label">${esc(x.label)}</p>` : ""}${x.heading ? `<h2>${esc(x.heading)}</h2>` : ""}<div class="prose">${md(x.body)}</div>${x.image ? `<img src="${esc(imgSrc(x.image))}" alt="" loading="lazy" onerror="this.remove()">` : ""}`,
-    fields: i => f(hs(i, "label"), "Small heading (optional)") + f(hs(i, "heading"), "Heading") + f(hs(i, "body"), "Text", "textarea", 'style="min-height:7rem"') + MARKUP_HINT + imageField(hs(i, "image")) },
-  action: { name: "Text with a button", make: { label: "", text: "", button: "Find out more", link: "#home" },
+const SECTION_TYPES = {
+  text: { name: "Text", make: { width: "full", label: "", heading: "New section", body: "", image: "" },
+    html: (x, path) => `${x.label ? `<p class="label">${esc(x.label)}</p>` : ""}${x.heading || canEdit() ? ed(path + ".heading", "h2", "", x.heading) : ""}<div class="prose">${md(x.body)}</div>${x.image ? `<img src="${esc(imgSrc(x.image))}" alt="" loading="lazy" onerror="this.remove()">` : ""}`,
+    fields: path => f(path + ".label", "Small heading (optional)") + f(path + ".heading", "Heading") + f(path + ".body", "Text", "textarea", 'style="min-height:7rem"') + MARKUP_HINT + imageField(path + ".image") },
+  action: { name: "Text with a button", make: { width: "full", label: "", text: "", button: "Find out more", link: "#home" },
     html: x => `<p class="label">${esc(x.label)}</p><p style="margin:.4rem 0 0">${esc(x.text)}</p><a class="btn primary" ${linkAttrs(x.link || content.site.donateUrl)}>${esc(x.button)}</a>`,
-    fields: i => f(hs(i, "label"), "Heading") + f(hs(i, "text"), "Text", "textarea", 'style="min-height:4rem"') + f(hs(i, "button"), "Button text") +
-      f(hs(i, "link"), "Button link") + `<p class="hint">A page (#schedule) or a web address; left empty, the Donate link in Contact.</p>` },
-  nextIce: { name: "Next ice time", make: {},
+    fields: path => f(path + ".label", "Heading") + f(path + ".text", "Text", "textarea", 'style="min-height:4rem"') + f(path + ".button", "Button text") +
+      f(path + ".link", "Button link") + `<p class="hint">A page (#schedule) or a web address; left empty, the Donate link in Contact.</p>` },
+  nextIce: { name: "Next ice time", make: { width: "half" },
     html: () => { const sched = sortedSchedule().map(x => x.e), upcoming = sched.find(e => e.date >= TODAY), next = upcoming || sched[sched.length - 1];
       return `<p class="label">${upcoming ? "Next on the ice" : "Most recent ice time"}</p>
         ${next ? `<p class="when">${esc(fmtDate(next.date, true))}</p><p><strong>${esc(next.title)}</strong></p><p class="mono">${esc(slotTime(next))}</p><p class="note">${esc(next.sheet)}${next.notes ? " · " + esc(next.notes) : ""}</p>` : `<p>No ice times posted yet.</p>`}
         <p><a href="#schedule">Full schedule</a></p>`; },
     fields: () => `<p class="hint">The next entry from the Schedule tab (the most recent once the season's over).</p>` },
-  venue: { name: "Where we curl", make: { label: "Where we curl", note: "" },
+  venue: { name: "Where we curl", make: { width: "half", label: "Where we curl", note: "" },
     html: x => { const v = content.site.venue;
       return `<p class="label">${esc(x.label)}</p><h2>${esc(v.name)}</h2><p>${esc(v.address)}</p>
         <p><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.name + ", " + v.address)}" target="_blank" rel="noopener">Open in maps</a></p>${x.note ? `<p class="note">${esc(x.note)}</p>` : ""}`; },
-    fields: i => f(hs(i, "label"), "Heading") + f(hs(i, "note"), "Note under the address") + `<p class="hint">The venue and address are in Contact.</p>` },
-  news: { name: "Latest news", make: { label: "Latest news", count: 3 },
+    fields: path => f(path + ".label", "Heading") + f(path + ".note", "Note under the address") + `<p class="hint">The venue and address are in Contact.</p>` },
+  news: { name: "Latest news", make: { width: "half", label: "Latest news", count: 3 },
     html: x => `<p class="label">${esc(x.label)}</p><ul class="list-plain">${sortedBy(content.news, "date").slice(0, +x.count || 0).map(({ e }) => `<li><a href="#news">${esc(e.title)}</a><span class="meta">${esc(fmtDate(e.date))}</span></li>`).join("")}</ul>`,
-    fields: i => f(hs(i, "label"), "Heading") + f(hs(i, "count"), "How many posts", "number", 'min="1" max="20"') + `<p class="hint">The newest posts from the News tab.</p>` },
-  events: { name: "Upcoming events", make: { label: "Upcoming events", count: 3 },
+    fields: path => f(path + ".label", "Heading") + f(path + ".count", "How many posts", "number", 'min="1" max="20"') + `<p class="hint">The newest posts from the News tab.</p>` },
+  events: { name: "Upcoming events", make: { width: "half", label: "Upcoming events", count: 3 },
     html: x => { const list = content.events.filter(e => (e.end || e.start) >= TODAY).sort((a, b) => a.start < b.start ? -1 : 1).slice(0, +x.count || 0);
       return `<p class="label">${esc(x.label)}</p>${list.length ? `<ul class="list-plain">${list.map(e => `<li><a href="#events">${esc(e.title)}</a><span class="meta">${esc(fmtDate(e.start))}${e.venue ? " · " + esc(e.venue) : ""}</span></li>`).join("")}</ul>` : `<p>No upcoming events.</p>`}`; },
-    fields: i => f(hs(i, "label"), "Heading") + f(hs(i, "count"), "How many events", "number", 'min="1" max="20"') + `<p class="hint">The next events from the Events tab.</p>` },
-  press: { name: "In the news", make: { label: "In the news", count: 4 },
+    fields: path => f(path + ".label", "Heading") + f(path + ".count", "How many events", "number", 'min="1" max="20"') + `<p class="hint">The next events from the Events tab.</p>` },
+  press: { name: "In the news", make: { width: "half", label: "In the news", count: 4 },
     html: x => `<p class="label">${esc(x.label)}</p><ul class="list-plain">${content.press.slice(0, +x.count || 0).map(p => `<li><a href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener">${esc(p.title)}</a><span class="meta">${esc(p.source)}</span></li>`).join("")}</ul>`,
-    fields: i => f(hs(i, "label"), "Heading") + f(hs(i, "count"), "How many links", "number", 'min="1" max="20"') + `<p class="label">The links</p>` +
+    fields: path => f(path + ".label", "Heading") + f(path + ".count", "How many links", "number", 'min="1" max="20"') + `<p class="label">The links (shared by every In the news section)</p>` +
       content.press.map((x, j) => `<details class="card"><summary>${esc(x.title || "Untitled")}</summary>${f(`press.${j}.title`, "Title")}${f(`press.${j}.source`, "Source")}${f(`press.${j}.url`, "Link", "url")}
         <div class="row">${act("press-up", "Up", `data-i="${j}"`)}${act("press-down", "Down", `data-i="${j}"`)}${act("press-del", "Delete link", `data-i="${j}"`, "danger")}</div></details>`).join("") +
       `<div>${act("press-add", "Add link")}</div>` }
 };
-const homeEditor = () => {
-  const h = content.home;
-  return `<p class="hint">The club name, tagline and about text are in Look.</p>
-    <div class="card"><p class="label">Buttons</p><p class="hint">Under the about text; the first is highlighted. A link is a page (#schedule) or a web address.</p>
-      ${h.buttons.map((b, i) => `<div class="row">${f(`home.buttons.${i}.label`, "Text")}${f(`home.buttons.${i}.link`, "Link")}</div>
-        <div class="row">${act("home-btn-up", "Up", `data-i="${i}"`)}${act("home-btn-down", "Down", `data-i="${i}"`)}${act("home-btn-del", "Delete button", `data-i="${i}"`, "danger")}</div>`).join("")}
-      <div>${act("home-btn-add", "Add button")}</div></div>
-    <p class="label">Sections</p>
-    ${h.sections.map((x, i) => HOME_SECTIONS[x.type] ? `<div class="card"><p class="label">${HOME_SECTIONS[x.type].name}</p>
-      <div class="row">${f(hs(i, "show"), "Show on the home page", "checkbox")}${sel(hs(i, "width"), "Width", { half: "Half (two side by side)", full: "Full" })}</div>
-      ${HOME_SECTIONS[x.type].fields(i)}
-      <div class="row">${act("hsec-up", "Move up", `data-i="${i}"`)}${act("hsec-down", "Move down", `data-i="${i}"`)}${act("hsec-del", "Delete section", `data-i="${i}"`, "danger")}</div></div>` : "").join("")}`;
+const newSection = type => ({ type, show: true, ...clone(SECTION_TYPES[type].make) });
+/* The type picker and Add for a list of sections (base: its place in the content); new ones go at the top. */
+const sectionAdder = (base, id) => `<div class="field"><label for="${id}">Add a section</label><select id="${id}">${Object.entries(SECTION_TYPES).map(([k, t]) => `<option value="${k}">${t.name}</option>`).join("")}</select></div>${act("s-add", "Add section", `data-path="${base}" data-from="${id}"`, "primary")}`;
+/* A list of sections in the editor: each shown or hidden, its width, its fields, moved or deleted. */
+const sectionsEditor = base => getPath(base).map((x, i) => { const t = SECTION_TYPES[x.type]; if (!t) return ""; const path = `${base}.${i}`, at = `data-path="${base}" data-i="${i}"`;
+  return `<div class="card"><p class="label">${t.name}</p>
+    <div class="row">${f(path + ".show", "Show on the page", "checkbox")}${sel(path + ".width", "Width", { half: "Half (two side by side)", full: "Full" })}</div>
+    ${t.fields(path)}
+    <div class="row">${act("s-up", "Move up", at)}${act("s-down", "Move down", at)}${act("s-del", "Delete section", at, "danger")}</div></div>`; }).join("");
+/* The home page's buttons under the about text (page.buttons). */
+const buttonsEditor = pi => { const base = `pages.${pi}.buttons`;
+  return `<div class="card"><p class="label">Buttons</p><p class="hint">Under the about text; the first is highlighted. A link is a page (#schedule) or a web address.</p>
+    ${content.pages[pi].buttons.map((b, i) => `<div class="row">${f(`${base}.${i}.label`, "Text")}${f(`${base}.${i}.link`, "Link")}</div>
+      <div class="row">${act("btn-up", "Up", `data-i="${i}"`)}${act("btn-down", "Down", `data-i="${i}"`)}${act("btn-del", "Delete button", `data-i="${i}"`, "danger")}</div>`).join("")}
+    <div>${act("btn-add", "Add button")}</div></div>`; };
+
+/* Page kinds (content.pageKinds): starting points Add page offers beside the built-in kinds - a name, what it's built
+   on (the built-in kind whose list shows under its sections: a text page shows only sections), an intro line and
+   starting sections, copied into the new page, which is then its own. */
+const BUILT_ON = Object.fromEntries(Object.entries(PAGE_TYPES).filter(([k]) => k !== "home"));
+
+/* The menu's style for each kind of screen (site.layout.menu), put on body as menu-<style> by applyMenuStyle as the
+   screen turns or resizes. The four kinds cover every screen: portrait narrower than 760px, landscape 500px tall or
+   less (phones), portrait from 760px, landscape taller than 500px (tablets, computers). */
+const MENU_STYLES = { strip: "Strip under the header", column: "Column on the left", burger: "☰ menu (slides in)", tabbar: "Tab bar at the bottom (four pages + More)" };
+const SCREENS = {
+  phonePortrait: ["Phone, upright", "(max-width: 759px) and (orientation: portrait)"],
+  phoneLandscape: ["Phone, sideways", "(orientation: landscape) and (max-height: 500px)"],
+  widePortrait: ["Tablet or computer, upright", "(min-width: 760px) and (orientation: portrait)"],
+  wideLandscape: ["Tablet or computer, sideways", "(orientation: landscape) and (min-height: 501px)"]
 };
+const screenQueries = Object.fromEntries(Object.entries(SCREENS).map(([k, [, q]]) => [k, matchMedia(q)]));
+function applyMenuStyle() {
+  if (!content) return;
+  const screen = Object.keys(screenQueries).find(k => screenQueries[k].matches) || "widePortrait", style = content.site.layout.menu[screen];
+  for (const k in MENU_STYLES) document.body.classList.toggle("menu-" + k, k === style);
+  if (style !== "burger") setMenu(false);
+  if (style !== "tabbar" && moreOpen) setMore(false);
+}
+for (const q of Object.values(screenQueries)) q.addEventListener("change", applyMenuStyle);
 
 /* Each tab's Add bar (the drawer's row under the list): what's added and its button; "" for a tab with none. */
 const ADD = {
-  page() {
-    const p = curPage(); if (!p) return "";
-    if (p.type === "home") return `<div class="field"><label for="newHomeSec">Add a section</label><select id="newHomeSec">${Object.entries(HOME_SECTIONS).map(([k, t]) => `<option value="${k}">${t.name}</option>`).join("")}</select></div>${act("hsec-add", "Add section", "", "primary")}`;
-    return act("sec-add", "Add section", "", "primary");
-  },
+  page() { const p = curPage(); return p ? sectionAdder(`pages.${content.pages.indexOf(p)}.sections`, "newSecType") : ""; },
   pages: () => `<div class="field"><label for="newPageTitle">New page's title</label><input id="newPageTitle" placeholder="e.g. Sponsors"></div>
-    <div class="field"><label for="newPageType">Kind</label><select id="newPageType">${Object.entries(PAGE_TYPES).filter(([k]) => k !== "home").map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select></div>${act("pg-add", "Add page", "", "primary")}`,
+    <div class="field"><label for="newPageType">Kind</label><select id="newPageType">${Object.entries(BUILT_ON).map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}${content.pageKinds.map((k, i) => `<option value="kind-${i}">${esc(k.name)}</option>`).join("")}</select></div>${act("pg-add", "Add page", "", "primary")}`,
+  kinds: () => `<div class="field"><label for="newKindName">New kind's name</label><input id="newKindName" placeholder="e.g. Bonspiel"></div>${act("kind-add", "Add kind", "", "primary")}`,
   schedule: () => act("sch-add", "Add entry", "", "primary"),
   news: () => act("news-add", "Add post", "", "primary"),
   events: () => act("ev-add", "Add event", "", "primary"),
@@ -876,7 +891,7 @@ const ADD = {
     <label class="row" for="newEditorAdmin"><input id="newEditorAdmin" type="checkbox" style="width:auto"> Admin</label>${act("ed-add", "Add editor", "", "primary")}`
 };
 
-const TABS = { page: "This page", pages: "Pages", schedule: "Schedule", news: "News", events: "Events", rates: "Rates", look: "Look", contact: "Contact", data: "Export" };
+const TABS = { page: "This page", pages: "Pages", kinds: "Page kinds", schedule: "Schedule", news: "News", events: "Events", rates: "Rates", look: "Look", layout: "Layout", contact: "Contact" };
 const tabsShown = () => editorsState ? { ...TABS, editors: "Editors" } : TABS;   // Editors: admins only
 const EDITORS = {
   page() {
@@ -884,13 +899,21 @@ const EDITORS = {
     if (!p) return "<p>No page selected.</p>";
     const coll = { schedule: "schedule", news: "news", events: "events", rates: "rates" }[p.type];
     return `<p class="hint">Tip: with the editor open you can also click any outlined text on the page and type.</p>
-      ${f(`pages.${pi}.title`, "Page title")}${p.type !== "home" ? f(`pages.${pi}.intro`, "Intro line", "textarea", 'style="min-height:4rem"') : homeEditor()}
-      ${coll ? `<p class="hint">This page lists entries from the <button type="button" class="btn small" data-tab="${coll}">${TABS[coll]}</button> tab.</p>` : ""}
-      ${p.type !== "home" ? `<p class="label">Sections</p>${MARKUP_HINT}${p.sections.map((s, si) => `<div class="card">
-        ${f(`pages.${pi}.sections.${si}.heading`, "Heading")}${f(`pages.${pi}.sections.${si}.body`, "Text", "textarea", 'style="min-height:9rem"')}
-        ${imageField(`pages.${pi}.sections.${si}.image`)}
-        <div class="row">${act("sec-up", "Move up", `data-i="${si}"`)}${act("sec-down", "Move down", `data-i="${si}"`)}${act("sec-del", "Delete section", `data-i="${si}"`, "danger")}</div></div>`).join("")}
-        ` : ""}`;
+      ${f(`pages.${pi}.title`, "Page title")}${p.type !== "home" ? f(`pages.${pi}.intro`, "Intro line", "textarea", 'style="min-height:4rem"') : `<p class="hint">The club name, tagline and about text are in Look.</p>${buttonsEditor(pi)}`}
+      ${coll ? `<p class="hint">This page lists entries from the <button type="button" class="btn small" data-tab="${coll}">${TABS[coll]}</button> tab, under its sections.</p>` : ""}
+      <p class="label">Sections</p>${sectionsEditor(`pages.${pi}.sections`)}`;
+  },
+  kinds() {
+    return `<p class="hint">Kinds of page to start from: Add page (Pages tab) offers these beside the built-in ones, and the new page gets the kind's intro line and sections, to change as needed. "Built on" is what shows under the sections: a text page shows only them.</p>
+      ${content.pageKinds.map((k, ki) => `<details class="card"${ki === openItem.pageKinds ? " open" : ""}><summary>${esc(k.name || "Untitled")}</summary>
+        ${f(`pageKinds.${ki}.name`, "Name")}${sel(`pageKinds.${ki}.type`, "Built on", BUILT_ON)}${f(`pageKinds.${ki}.intro`, "Intro line", "textarea", 'style="min-height:4rem"')}
+        <p class="label">Starting sections</p>${sectionsEditor(`pageKinds.${ki}.sections`)}
+        <div class="row" style="align-items:end">${sectionAdder(`pageKinds.${ki}.sections`, "kindSec" + ki)}</div>
+        <div>${act("kind-del", "Delete kind", `data-i="${ki}"`, "danger")}</div></details>`).join("") || `<p class="hint">No kinds of your own yet.</p>`}`;
+  },
+  layout() {
+    return `<div class="card"><p class="label">Menu</p><p class="hint">Where the page menu goes on each kind of screen. Try each with View (top of this panel), turning the device.</p>
+      ${Object.entries(SCREENS).map(([k, [l]]) => sel(`site.layout.menu.${k}`, l, MENU_STYLES)).join("")}</div>`;
   },
   pages() {
     return `<p class="hint">The menu shows pages in this order. Hidden pages stay reachable by link.</p>
@@ -946,23 +969,6 @@ const EDITORS = {
     return `<div class="card"><p class="label">Contact</p>${f("site.email", "Email", "email")}${f("site.phone", "Phone")}${f("site.phoneNote", "Phone note")}${f("site.venue.name", "Venue")}${f("site.venue.address", "Address")}${f("site.donateUrl", "Donate link", "url")}</div>
       <div class="card"><p class="label">Social links</p>${content.site.social.map((s, i) => `<div class="row">${f(`site.social.${i}.label`, "Name")}${f(`site.social.${i}.url`, "Link", "url")}</div>`).join("")}</div>`;
   },
-  data() {
-    const json = JSON.stringify(content, null, 2);
-    return `<div class="card"><p class="label">Export</p><p class="hint">The whole site is one JSON document (content/site.json in the site's repository). Copy or download it to keep a copy of the version you're editing.</p>
-        <div class="row">${act("exp-copy", "Copy JSON")}${act("exp-dl", "Download JSON")}${act("exp-show", exportOpen ? "Hide JSON" : "Show JSON")}</div>
-        ${exportOpen ? `<textarea id="exportText" readonly style="min-height:16rem;font-family:var(--mono);font-size:12px">${esc(json)}</textarea>` : ""}
-        <p class="hint" id="expMsg" aria-live="polite"></p></div>`;
-  },
-  /* Admins only: who may sign in and edit. Saved on its own (Save editors list), as one commit. */
-  editors() {
-    const s = editorsState;
-    return `<p class="hint">Each editor signs in with the Google account of the email they were added with. The list is public in the site's repository, so it keeps only names: emails are turned into a code that can't be read back. Admins can also change this list; at least one admin must remain${s.firstAdmin ? " (the first admin, set up with the save service, always is one)" : ""}.</p>
-      ${s.list.length ? "" : `<p class="hint">No editors added yet.</p>`}
-      ${s.list.map((x, i) => `<div class="page-row"><div><div class="name">${esc(x.name)}</div><div class="kind">${x.admin ? "Admin" : "Editor"}${x.id === session.id ? " · you" : ""}${x.email ? " · added, not saved yet" : ""}</div></div>
-        <div class="row"><label class="row"><input type="checkbox" data-ed-admin="${i}" style="width:auto"${x.admin ? " checked" : ""}> Admin</label>${act("ed-del", "Remove", `data-i="${i}" aria-label="Remove ${esc(x.name)}"`, "danger")}</div></div>`).join("")}
-      ${editorsMsg ? `<p class="ph-note" role="alert">${esc(editorsMsg)}</p>` : ""}
-      <div>${act("ed-save", "Save editors list", s.dirty && !busy ? "" : "disabled", "primary")}</div>`;
-  }
 };
 let editorsMsg = "";
 /* What needs deciding before going on: a save refused as out of date, a draft made on an older version, Discard. */
@@ -990,7 +996,7 @@ function updateFoot() {
   const st = document.getElementById("saveStatus"); if (st) st.textContent = saveStatus;
   for (const id of ["saveBtn", "discardBtn"]) { const b = document.getElementById(id); if (b) b.disabled = !dirty || busy || !!conflict; }
 }
-const openItem = { schedule: -1, news: -1, events: -1 };
+const openItem = { schedule: -1, news: -1, events: -1, pageKinds: -1 };
 /* The schedule entry just added (Add entry, Copy to next week): listed first in the editor, above the date order, so
    it's in view without scrolling; -1 none. Kept while editing it (a changed date doesn't move it), cleared by a delete. */
 let addedEntry = -1;
@@ -1073,21 +1079,20 @@ const curPage = () => content.pages.find(p => p.slug === currentSlug());
 const slugify = s => (s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "page");
 const ACTIONS = {
   close: () => setEditing(false),
-  "hsec-add": () => { const type = document.getElementById("newHomeSec").value;   // new sections go at the top
-    content.home.sections.unshift({ type, show: true, width: "half", ...clone(HOME_SECTIONS[type].make) }); addedPath = "home.sections.0"; },
-  "hsec-up": i => move(content.home.sections, i, -1), "hsec-down": i => move(content.home.sections, i, 1),
-  "hsec-del": i => content.home.sections.splice(i, 1),
+  "s-add": (i, b) => { const base = b.dataset.path; getPath(base).unshift(newSection(document.getElementById(b.dataset.from).value)); addedPath = base + ".0"; },   // new sections go at the top
+  "s-up": (i, b) => move(getPath(b.dataset.path), i, -1), "s-down": (i, b) => move(getPath(b.dataset.path), i, 1),
+  "s-del": (i, b) => getPath(b.dataset.path).splice(i, 1),
+  "kind-add": () => { content.pageKinds.push({ name: document.getElementById("newKindName").value.trim() || "New kind", type: "text", intro: "", sections: [] });
+    openItem.pageKinds = content.pageKinds.length - 1; addedPath = "pageKinds." + openItem.pageKinds; },
+  "kind-del": i => { content.pageKinds.splice(i, 1); openItem.pageKinds = -1; },
   "logo-del": () => { content.site.theme.logo = ""; },
   "theme-reset": () => { content.site.theme = { ...clone(THEME_DEFAULT), logo: content.site.theme.logo }; },
-  "home-btn-add": () => content.home.buttons.push({ label: "New button", link: "#home" }),
-  "home-btn-up": i => move(content.home.buttons, i, -1), "home-btn-down": i => move(content.home.buttons, i, 1),
-  "home-btn-del": i => content.home.buttons.splice(i, 1),
+  "btn-add": () => curPage().buttons.push({ label: "New button", link: "#home" }),
+  "btn-up": i => move(curPage().buttons, i, -1), "btn-down": i => move(curPage().buttons, i, 1),
+  "btn-del": i => curPage().buttons.splice(i, 1),
   "press-add": () => content.press.unshift({ title: "New link", source: "", url: "https://" }),
   "press-up": i => move(content.press, i, -1), "press-down": i => move(content.press, i, 1),
   "press-del": i => content.press.splice(i, 1),
-  "sec-add": () => { curPage().sections.unshift({ heading: "New section", body: "" }); addedPath = `pages.${content.pages.indexOf(curPage())}.sections.0`; },   // new sections go at the top
-  "sec-up": i => move(curPage().sections, i, -1), "sec-down": i => move(curPage().sections, i, 1),
-  "sec-del": i => curPage().sections.splice(i, 1),
   "pg-up": i => move(content.pages, i, -1), "pg-down": i => move(content.pages, i, 1),
   "pg-nav": i => { content.pages[i].nav = !content.pages[i].nav; },
   "pg-go": i => { tab = "page"; location.hash = content.pages[i].slug; },
@@ -1095,7 +1100,8 @@ const ACTIONS = {
   "pg-add": () => {
     const title = document.getElementById("newPageTitle").value.trim() || "New page";
     let slug = slugify(title), n = 2; while (content.pages.some(p => p.slug === slug)) slug = slugify(title) + "-" + n++;
-    content.pages.push({ slug, type: document.getElementById("newPageType").value, title, nav: true, intro: "", sections: [] });
+    const v = document.getElementById("newPageType").value, kind = v.startsWith("kind-") ? content.pageKinds[+v.slice(5)] : null;
+    content.pages.push({ slug, type: kind ? kind.type : v, title, nav: true, intro: kind ? kind.intro : "", sections: kind ? clone(kind.sections) : [] });
     tab = "page"; location.hash = slug;
   },
   "sch-add": () => { content.schedule.push({ date: TODAY, start: "18:45", end: "20:45", title: "New entry", kind: "league", sheet: "", notes: "", placeholder: false }); addedEntry = openItem.schedule = content.schedule.length - 1; addedPath = "schedule." + addedEntry; },
@@ -1108,13 +1114,6 @@ const ACTIONS = {
   "rate-add": () => { content.rates.push({ item: "New item", price: "", notes: "" }); addedPath = "rates." + (content.rates.length - 1); },
   "rate-up": i => move(content.rates, i, -1), "rate-down": i => move(content.rates, i, 1),
   "rate-del": i => content.rates.splice(i, 1),
-  "exp-show": () => { exportOpen = !exportOpen; },
-  "exp-copy": () => {
-    const json = JSON.stringify(content, null, 2); const msg = () => document.getElementById("expMsg");
-    navigator.clipboard.writeText(json).then(() => { msg().textContent = "Copied."; }, () => { exportOpen = true; renderDrawer(); const t = document.getElementById("exportText"); t.focus(); t.select(); msg().textContent = "Copying was blocked. The JSON is selected below; copy it from there."; });
-    return "keep";
-  },
-  "exp-dl": () => { download(content, "inwcc-site-content.json"); document.getElementById("expMsg").textContent = "Download started. If nothing downloads here, use Copy JSON."; return "keep"; },
   save: () => { saveSite(); return "keep"; },
   discard: () => { pendingDiscard = true; }, "discard-no": () => { pendingDiscard = false; },
   "discard-yes": () => { pendingDiscard = false; reloadLatest(); return "keep"; },
@@ -1151,7 +1150,7 @@ drawer.addEventListener("click", e => {
   const b = e.target.closest("[data-act]"); if (!b || b.disabled) return;
   const r = ACTIONS[b.dataset.act](b.dataset.i != null ? +b.dataset.i : undefined, b);
   if (r === "keep") return;
-  if (/^(sec|pg|sch|news|ev|rate|home|hsec|press|logo|theme)-/.test(b.dataset.act) && b.dataset.act !== "pg-go") markDirty();   // the site's content changed
+  if (/^(pg|sch|news|ev|rate|s|kind|btn|press|logo|theme)-/.test(b.dataset.act) && b.dataset.act !== "pg-go") markDirty();   // the site's content changed
   if (editing) renderAll();
   // what an Add made: scrolled into view in the list (addedPath: its place in the content, set by the Add)
   if (addedPath) { drawer.querySelector(`.drawer-body [data-bind^="${addedPath}."]`)?.closest(".card")?.scrollIntoView({ block: "nearest" }); addedPath = ""; }

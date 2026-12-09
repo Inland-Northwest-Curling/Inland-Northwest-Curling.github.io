@@ -194,7 +194,7 @@ const isObj = v => v !== null && typeof v === "object" && !Array.isArray(v);
 /* What the page needs to render at all; returns what's wrong, or "" when the content is usable. */
 function siteProblem(c) {
   if (!isObj(c)) return "it isn't an object";
-  if (!isObj(c.site) || !isObj(c.site.colors) || !isObj(c.site.venue) || !Array.isArray(c.site.social)) return "the club details are incomplete";
+  if (!isObj(c.site) || !isObj(c.site.theme) || !isObj(c.site.venue) || !Array.isArray(c.site.social)) return "the club details are incomplete";
   if (!Array.isArray(c.pages) || !c.pages.length) return "there must be at least one page";
   const slugs = new Set();
   for (const p of c.pages) {
@@ -208,7 +208,7 @@ function siteProblem(c) {
 }
 
 /* "<what>" of the commit message: the parts of the site that changed, pages named by title. "" when nothing did. */
-const PART_NAMES = { site: "club details", news: "news", events: "events", schedule: "schedule", rates: "rates", minutes: "minutes", press: "press links" };
+const PART_NAMES = { site: "club details", news: "news", events: "events", schedule: "schedule", rates: "rates", minutes: "minutes", press: "press links", pageKinds: "page kinds" };
 function describeSite(before, after) {
   const parts = [];
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
