@@ -293,6 +293,8 @@ html.previewing { overflow: hidden; }   /* the page behind the device is covered
 .item .grip { align-self: center; }
 .item-fields { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
 .item-fields > .field { flex: 1 1 8rem; }
+.live-row { margin-top: .8rem; }
+.btn.live-add { border-style: dashed; color: var(--blue); }
 .drag.dragging { opacity: .7; outline: 2px solid var(--blue); outline-offset: 1px; }
 details.card > summary { display: flex; align-items: center; gap: .3rem; }
 details.card > summary::-webkit-details-marker { display: none; }
@@ -747,7 +749,8 @@ function pageHead(p, pi) {
    (bare: the club intro, the lists). */
 function sectionsHtml(p, pi) {
   return `<div class="grid2 secs">${p.sections.map((x, si) => { const t = SECTION_TYPES[x.type]; if (!t || !x.show) return "";
-    return `<section class="${t.bare ? "" : "sheet "}${x.type}"${x.width === "full" ? ' style="grid-column:1/-1"' : ""}>${t.html(x, `pages.${pi}.sections.${si}`)}</section>`; }).join("")}</div>`;
+    const path = `pages.${pi}.sections.${si}`;
+    return `<section class="${t.bare ? "" : "sheet "}${x.type}"${x.width === "full" ? ' style="grid-column:1/-1"' : ""}>${t.html(x, path)}${t.add && canEdit() ? `<div class="live-row">${addButton(t, path, true)}</div>` : ""}</section>`; }).join("")}</div>`;
 }
 function renderMain() {
   const slug = currentSlug();
@@ -792,8 +795,8 @@ const MARKUP_HINT = `<p class="hint">Blank line starts a new paragraph. Start a 
 
 /* The kinds of section a page is built from (page.sections): each one's name in
    the editor, a new one's fields and width (make), how it's drawn (html: x the section, path its place in the content,
-   for editing in place), its fields in the editor (fields(path)), bare if it draws its own card, and add: the Add
-   button its list puts in the editor's bar. The lists (schedule, posts, events, rates, minutes) and the club's
+   for editing in place), its fields in the editor (fields(path)), bare if it draws its own card, and add: its list's
+   Add (action, label, the list's place under the section) - in its box in the editor, and on the page while editing. The lists (schedule, posts, events, rates, minutes) and the club's
    details are the club's, one each: every section showing one shows and edits the same. */
 const linkAttrs = u => { const url = safeUrl(u); return `href="${esc(url)}"` + (url[0] === "#" ? "" : ' target="_blank" rel="noopener"'); };
 const listHint = what => `<p class="label">${what}</p>`;
@@ -804,8 +807,8 @@ const SECTION_TYPES = {
         ${x.buttons.length ? `<div class="hero-actions">${x.buttons.map((b, i) => `<a class="btn${i ? "" : " primary"}" ${linkAttrs(b.link)}>${esc(b.label)}</a>`).join("")}</div>` : ""}</div>`; },
     fields: path => `<p class="hint">The club's name, tagline and about text (Look), then these buttons; the first is highlighted. A link is a page (#schedule) or a web address.</p>
       ${getPath(path + ".buttons").map((b, i) => { const at = `data-path="${path}.buttons" data-i="${i}"`;
-        return itemRow("btn", i, path + ".buttons", f(`${path}.buttons.${i}.label`, "Button text") + f(`${path}.buttons.${i}.link`, "Link"), "btn-del", "Delete button"); }).join("")}
-      <div>${act("btn-add", "Add button", `data-path="${path}.buttons"`)}</div>` },
+        return itemRow("btn", i, path + ".buttons", f(`${path}.buttons.${i}.label`, "Button text") + f(`${path}.buttons.${i}.link`, "Link"), "btn-del", "Delete button"); }).join("")}` ,
+    add: { act: "btn-add", label: "Add button", path: ".buttons" } },
   text: { name: "Text", make: { width: "full", label: "", heading: "New section", body: "", image: "" },
     html: (x, path) => `${x.label ? `<p class="label">${esc(x.label)}</p>` : ""}${x.heading || canEdit() ? ed(path + ".heading", "h2", "", x.heading) : ""}<div class="prose">${md(x.body)}</div>${x.image ? `<img src="${esc(imgSrc(x.image))}" alt="" loading="lazy" onerror="this.remove()">` : ""}`,
     fields: path => f(path + ".label", "Small heading (optional)") + f(path + ".heading", "Heading") + f(path + ".body", "Text", "textarea", 'style="min-height:7rem"') + MARKUP_HINT + imageField(path + ".image") },
@@ -835,7 +838,7 @@ const SECTION_TYPES = {
     html: x => `<p class="label">${esc(x.label)}</p><ul class="list-plain">${content.press.slice(0, +x.count || 0).map(p => `<li><a href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener">${esc(p.title)}</a><span class="meta">${esc(p.source)}</span></li>`).join("")}</ul>`,
     fields: path => f(path + ".label", "Heading") + f(path + ".count", "How many links", "number", 'min="1" max="20"') + listHint("The links") +
       content.press.map((x, j) => itemRow("press", j, "", f(`press.${j}.title`, "Title") + f(`press.${j}.source`, "Source") + f(`press.${j}.url`, "Link", "url"), "press-del", "Delete link")).join(""),
-    add: () => act("press-add", "Add link", "", "primary") },
+    add: { act: "press-add", label: "Add link" } },
   scheduleList: { name: "Schedule", bare: true, make: { width: "full", filters: true, colTime: "Time", colWhat: "What", colWhere: "Where / sheet", colNotes: "Notes" },
     html: x => {
       const rows = sortedSchedule().filter(r => !x.filters || scheduleFilter === "all" || r.e.kind === scheduleFilter);
@@ -861,7 +864,7 @@ const SECTION_TYPES = {
         <div class="row">${f(`schedule.${i}.start`, "Starts", "time")}${f(`schedule.${i}.end`, "Ends", "time")}</div>
         ${f(`schedule.${i}.title`, "What")}${f(`schedule.${i}.sheet`, "Where / sheet")}${f(`schedule.${i}.notes`, "Notes")}${f(`schedule.${i}.placeholder`, "Mark as placeholder", "checkbox")}
         <div class="row">${act("sch-dup", "Copy to next week", `data-i="${i}"`)}${act("sch-del", "Delete", `data-i="${i}"`, "danger")}</div></details>`).join(""),
-    add: () => act("sch-add", "Add event", "", "primary") },
+    add: { act: "sch-add", label: "Add event" } },
   newsList: { name: "News posts", bare: true, make: { width: "full" },
     html: () => `<div class="stack">${sortedBy(content.news, "date").map(({ e, i }) => `<article class="sheet post prose">
       ${ed(`news.${i}.title`, "h2", "", e.title)}<p class="post-meta">${esc(fmtDate(e.date))} · ${esc(e.author)}</p>
@@ -870,7 +873,7 @@ const SECTION_TYPES = {
       ${f(`news.${i}.title`, "Title")}<div class="row">${f(`news.${i}.date`, "Date", "date")}${f(`news.${i}.author`, "Author")}</div>
       ${imageField(`news.${i}.image`)}${f(`news.${i}.body`, "Text", "textarea", 'style="min-height:10rem"')}${MARKUP_HINT}
       ${act("news-del", "Delete post", `data-i="${i}"`, "danger")}</details>`).join(""),
-    add: () => act("news-add", "Add post", "", "primary") },
+    add: { act: "news-add", label: "Add post" } },
   eventsList: { name: "Events", bare: true, make: { width: "full" },
     html: () => `<div class="stack">${sortedBy(content.events, "start").map(({ e, i }) => { const t = parseDate(e.start);
       return `<article class="sheet event">
@@ -882,7 +885,7 @@ const SECTION_TYPES = {
       ${f(`events.${i}.title`, "Title")}<div class="row">${f(`events.${i}.start`, "Starts", "date")}${f(`events.${i}.end`, "Ends", "date")}</div>
       ${f(`events.${i}.time`, "Times (as text)")}<div class="row">${f(`events.${i}.venue`, "Venue")}${f(`events.${i}.price`, "Price")}</div>
       ${f(`events.${i}.body`, "Details", "textarea")}${act("ev-del", "Delete event", `data-i="${i}"`, "danger")}</details>`).join(""),
-    add: () => act("ev-add", "Add event", "", "primary") },
+    add: { act: "ev-add", label: "Add event" } },
   ratesTable: { name: "Rates table", bare: true, make: { width: "full", colWhat: "What", colPrice: "Price", colNotes: "Notes", note: "" },
     html: x => `<div class="sheet table-scroll"><table class="rates"><thead><tr><th scope="col">${esc(x.colWhat)}</th><th scope="col">${esc(x.colPrice)}</th><th scope="col">${esc(x.colNotes)}</th></tr></thead><tbody>
       ${content.rates.map((r, i) => `<tr>${ed(`rates.${i}.item`, "td", "", r.item)}${ed(`rates.${i}.price`, "td", "price", r.price)}${ed(`rates.${i}.notes`, "td", "", r.notes)}</tr>`).join("")}</tbody></table></div>
@@ -890,11 +893,11 @@ const SECTION_TYPES = {
     fields: path => `<div class="row">${f(path + ".colWhat", "What heading")}${f(path + ".colPrice", "Price heading")}${f(path + ".colNotes", "Notes heading")}</div>` +
       f(path + ".note", "Note under the table (the club's email follows it; empty: no note)") + listHint("Rates") + `<p class="hint">Each row is one line of the table.</p>` +
       content.rates.map((r, i) => itemRow("rate", i, "", f(`rates.${i}.item`, "What") + f(`rates.${i}.price`, "Price") + f(`rates.${i}.notes`, "Notes"), "rate-del", "Delete rate")).join(""),
-    add: () => act("rate-add", "Add rate", "", "primary") },
+    add: { act: "rate-add", label: "Add rate" } },
   minutesList: { name: "Meeting minutes", make: { width: "full" },
     html: () => `<ul class="list-plain">${content.minutes.map(m => `<li><a href="${esc(safeUrl(m.url))}" target="_blank" rel="noopener">${esc(m.label)}</a>${m.date ? `<span class="meta">${esc(fmtDate(m.date))}</span>` : ""}</li>`).join("")}</ul>`,
     fields: () => listHint("Minutes and agendas") + content.minutes.map((m, i) => itemRow("min", i, "", f(`minutes.${i}.label`, "Name") + f(`minutes.${i}.date`, "Date (optional)", "date") + f(`minutes.${i}.url`, "Link", "url"), "min-del", "Delete")).join(""),
-    add: () => act("min-add", "Add minutes", "", "primary") },
+    add: { act: "min-add", label: "Add minutes" } },
   contactForm: { name: "Contact form", bare: true, make: { width: "half", nameLabel: "Your name (required)", emailLabel: "Your email (required)", subjectLabel: "Subject", messageLabel: "Your message", button: "Send message" },
     html: x => `<form class="sheet contact" id="contactForm" novalidate>
         <div class="field"><label for="cName">${esc(x.nameLabel)}</label><input id="cName" required autocomplete="name"></div>
@@ -916,6 +919,8 @@ const SECTION_TYPES = {
       f("site.email", "Email", "email") + f("site.phone", "Phone") + f("site.phoneNote", "Phone note") + f("site.venue.name", "Venue") + f("site.venue.address", "Address") + f("site.donateUrl", "Donate link", "url") +
       listHint("Social links") + content.site.social.map((x, i) => `<div class="row">${f(`site.social.${i}.label`, "Name")}${f(`site.social.${i}.url`, "Link", "url")}</div>`).join("") }
 };
+/* A section's Add (SECTION_TYPES' add): path the section's place; live, the copy drawn on the page while editing. */
+const addButton = (t, path, live) => act(t.add.act, (live ? "+ " : "") + t.add.label, (t.add.path ? `data-path="${path}${t.add.path}" ` : "") + `data-sec="${path}"`, live ? "live-add" : "primary");
 const newSection = type => ({ type, show: true, ...clone(SECTION_TYPES[type].make) });
 /* The type picker and Add for a list of sections (base: its place in the content); new ones go at the top. */
 const sectionAdder = (base, id) => `<div class="field"><label for="${id}">Add a section</label><select id="${id}">${Object.entries(SECTION_TYPES).map(([k, t]) => `<option value="${k}">${t.name}</option>`).join("")}</select></div>${act("s-add", "Add section", `data-path="${base}" data-from="${id}"`, "primary")}`;
@@ -927,7 +932,7 @@ const sectionsEditor = base => getPath(base).map((x, i) => { const t = SECTION_T
   const title = x.heading || x.label || "";
   return `<details class="card drag sec" ${dragItem("s", i, base)}${openSections.has(x) ? " open" : ""}><summary>${GRIP}<span><strong>${t.name}</strong>${title ? ` <span class="hint">· ${esc(title)}</span>` : ""}${x.show ? "" : ' <span class="hint">· hidden</span>'}</span></summary>
     <div class="row">${f(path + ".show", "Show on the page", "checkbox")}${sel(path + ".width", "Width", { half: "Half (two side by side)", full: "Full" })}</div>
-    ${t.fields(path)}
+    ${t.fields(path)}${t.add ? `<div>${addButton(t, path)}</div>` : ""}
     <div class="row">${act("s-del", "Delete section", at, "danger")}</div></details>`; }).join("");
 
 /* A page's own settings: whether its title and intro show at the top, the intro, its icon in the tab bar. */
@@ -955,11 +960,9 @@ function applyMenuStyle() {
 for (const q of Object.values(screenQueries)) q.addEventListener("change", applyMenuStyle);
 
 /* Each tab's Add bar (the drawer's row under the list): what's added and its button; "" for a tab with none. This
-   page's: a section, and the Add of each list it shows. */
+   page's: a section (a section's own items are added in its box, or on the page). */
 const ADD = {
-  page() { const p = curPage(); if (!p) return "";
-    const adds = [...new Set(p.sections.map(x => SECTION_TYPES[x.type]?.add).filter(Boolean))].map(a => a()).join("");
-    return sectionAdder(`pages.${content.pages.indexOf(p)}.sections`, "newSecType") + adds; },
+  page() { const p = curPage(); return p ? sectionAdder(`pages.${content.pages.indexOf(p)}.sections`, "newSecType") : ""; },
   pages: () => `<div class="field"><label for="newPageTitle">New page's title</label><input id="newPageTitle" placeholder="e.g. Sponsors"></div>
     <div class="field"><label for="newPageType">Start from</label><select id="newPageType"><option value="">A blank page (one text section)</option>
       <optgroup label="Copy the layout of a page">${content.pages.map(p => `<option value="page-${esc(p.slug)}">${esc(p.title)}</option>`).join("")}</optgroup></select></div>${act("pg-add", "Add page", "", "primary")}`,
@@ -1114,6 +1117,8 @@ document.getElementById("main").addEventListener("focusout", e => { if (e.target
 document.getElementById("main").addEventListener("click", e => {
   const fb = e.target.closest("[data-filter]"); if (fb) { scheduleFilter = fb.dataset.filter; renderMain(); return; }
   if (canEdit() && e.target.closest("[data-edit]") && e.target.closest("a")) e.preventDefault();
+  const b = e.target.closest("[data-act][data-sec]");
+  if (b && canEdit()) { const sec = getPath(b.dataset.sec); if (sec) openSections.add(sec); tab = "page"; runAct(b); }
 });
 document.addEventListener("submit", e => {
   if (e.target.id !== "contactForm") return; e.preventDefault();
@@ -1140,7 +1145,7 @@ const ACTIONS = {
   undo: () => { stepHistory(undoStack, redoStack); return "keep"; }, redo: () => { stepHistory(redoStack, undoStack); return "keep"; },
   "s-add": (i, b) => { const base = b.dataset.path; const x = newSection(document.getElementById(b.dataset.from).value); openSections.add(x); getPath(base).unshift(x); addedPath = base + ".0"; },   // new sections go at the top
   "s-del": (i, b) => getPath(b.dataset.path).splice(i, 1),
-  "btn-add": (i, b) => getPath(b.dataset.path).push({ label: "New button", link: "#home" }),
+  "btn-add": (i, b) => { const a = getPath(b.dataset.path); a.push({ label: "New button", link: "#home" }); addedPath = b.dataset.path + "." + (a.length - 1); },
   "btn-del": (i, b) => getPath(b.dataset.path).splice(i, 1),
   "press-add": () => content.press.unshift({ title: "New link", source: "", url: "https://" }),
   "press-del": i => content.press.splice(i, 1),
@@ -1202,7 +1207,11 @@ const ACTIONS = {
 
 drawer.addEventListener("click", e => {
   const tb = e.target.closest("[data-tab]"); if (tb) { tab = tb.dataset.tab; pendingDiscard = false; renderDrawer(); return; }
-  const b = e.target.closest("[data-act]"); if (!b || b.disabled) return;
+  const b = e.target.closest("[data-act]"); if (b && !b.disabled) runAct(b);
+});
+/* A button's action (ACTIONS), from the editor or, while editing, the page's own Adds (data-sec: the section they're
+   in, opened in the editor on This page so the new item shows there). */
+function runAct(b) {
   const changes = /^(pg|sch|news|ev|rate|s|btn|min|press|logo|theme)-/.test(b.dataset.act) && b.dataset.act !== "pg-go";   // it changes the site's content
   if (changes) remember("");
   const r = ACTIONS[b.dataset.act](b.dataset.i != null ? +b.dataset.i : undefined, b);
@@ -1210,8 +1219,8 @@ drawer.addEventListener("click", e => {
   if (changes) markDirty();
   if (editing) renderAll();
   // what an Add made: scrolled into view in the list (addedPath: its place in the content, set by the Add)
-  if (addedPath) { drawer.querySelector(`.drawer-body [data-bind^="${addedPath}."]`)?.closest(".card")?.scrollIntoView({ block: "nearest" }); addedPath = ""; }
-});
+  if (addedPath) { drawer.querySelector(`.drawer-body [data-bind^="${addedPath}."]`)?.closest(".item, .card")?.scrollIntoView({ block: "nearest" }); addedPath = ""; }
+}
 let addedPath = "";
 /* ---- DRAG: an item moved by its grip ----
    Pressing a grip picks up its item; while the pointer moves, the item moves among its list's items in the editor
