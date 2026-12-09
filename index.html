@@ -766,6 +766,11 @@ const f = (path, label, type = "text", extra = "") => {
 const sel = (path, label, options) => { const v = getPath(path); const id = "f-" + path.replace(/\./g, "-");
   return `<div class="field"><label for="${id}">${label}</label><select id="${id}" data-bind="${path}">${Object.entries(options).map(([k, l]) => `<option value="${k}"${k === v ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></div>`; };
 const act = (a, label, args = "", cls = "") => `<button type="button" class="btn small ${cls}" data-act="${a}" ${args}>${label}</button>`;
+/* Moving an item in its list: to the top, up one, down one, to the bottom - four icon buttons (their names in the
+   tooltip and for screen readers), the actions <prefix>-top / -up / -down / -bottom (MOVES). */
+const MOVE_ICONS = { top: '<path d="M5 4h14M12 20V9M6 14l6-6 6 6"/>', up: '<path d="M12 19V5M6 11l6-6 6 6"/>', down: '<path d="M12 5v14M6 13l6 6 6-6"/>', bottom: '<path d="M5 20h14M12 4v11M6 10l6 6 6-6"/>' };
+const MOVE_NAMES = { top: "Move to the top", up: "Move up", down: "Move down", bottom: "Move to the bottom" };
+const moveActs = (prefix, args) => Object.keys(MOVE_ICONS).map(k => act(`${prefix}-${k}`, arrowSvg(MOVE_ICONS[k]), `${args} title="${MOVE_NAMES[k]}" aria-label="${MOVE_NAMES[k]}"`)).join("");
 /* An image field: an address typed in, or Upload (shrunk in the browser, committed to content/images/ by the Worker). */
 const imageField = path => f(path, "Image address (optional)", "url") +
   `<div class="row">${act("img-up", "Upload an image", `data-path="${path}"` + (busy ? " disabled" : ""))}<span class="hint">or paste an image's web address above.</span></div>`;
@@ -786,7 +791,7 @@ const SECTION_TYPES = {
     fields: path => `<p class="hint">The club's name, tagline and about text (Look), then these buttons; the first is highlighted. A link is a page (#schedule) or a web address.</p>
       ${getPath(path + ".buttons").map((b, i) => { const at = `data-path="${path}.buttons" data-i="${i}"`;
         return `<div class="row">${f(`${path}.buttons.${i}.label`, "Button text")}${f(`${path}.buttons.${i}.link`, "Link")}</div>
-          <div class="row">${act("btn-up", "Up", at)}${act("btn-down", "Down", at)}${act("btn-del", "Delete button", at, "danger")}</div>`; }).join("")}
+          <div class="row">${moveActs("btn", at)}${act("btn-del", "Delete button", at, "danger")}</div>`; }).join("")}
       <div>${act("btn-add", "Add button", `data-path="${path}.buttons"`)}</div>` },
   text: { name: "Text", make: { width: "full", label: "", heading: "New section", body: "", image: "" },
     html: (x, path) => `${x.label ? `<p class="label">${esc(x.label)}</p>` : ""}${x.heading || canEdit() ? ed(path + ".heading", "h2", "", x.heading) : ""}<div class="prose">${md(x.body)}</div>${x.image ? `<img src="${esc(imgSrc(x.image))}" alt="" loading="lazy" onerror="this.remove()">` : ""}`,
@@ -817,7 +822,7 @@ const SECTION_TYPES = {
     html: x => `<p class="label">${esc(x.label)}</p><ul class="list-plain">${content.press.slice(0, +x.count || 0).map(p => `<li><a href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener">${esc(p.title)}</a><span class="meta">${esc(p.source)}</span></li>`).join("")}</ul>`,
     fields: path => f(path + ".label", "Heading") + f(path + ".count", "How many links", "number", 'min="1" max="20"') + listHint("The links") +
       content.press.map((x, j) => `<details class="card"><summary>${esc(x.title || "Untitled")}</summary>${f(`press.${j}.title`, "Title")}${f(`press.${j}.source`, "Source")}${f(`press.${j}.url`, "Link", "url")}
-        <div class="row">${act("press-up", "Up", `data-i="${j}"`)}${act("press-down", "Down", `data-i="${j}"`)}${act("press-del", "Delete link", `data-i="${j}"`, "danger")}</div></details>`).join(""),
+        <div class="row">${moveActs("press", `data-i="${j}"`)}${act("press-del", "Delete link", `data-i="${j}"`, "danger")}</div></details>`).join(""),
     add: () => act("press-add", "Add link", "", "primary") },
   scheduleList: { name: "Schedule", bare: true, make: { width: "full", filters: true, colTime: "Time", colWhat: "What", colWhere: "Where / sheet", colNotes: "Notes" },
     html: x => {
@@ -873,12 +878,12 @@ const SECTION_TYPES = {
     fields: path => `<div class="row">${f(path + ".colWhat", "What heading")}${f(path + ".colPrice", "Price heading")}${f(path + ".colNotes", "Notes heading")}</div>` +
       f(path + ".note", "Note under the table (the club's email follows it; empty: no note)") + listHint("Rates") + `<p class="hint">Each row is one line of the table.</p>` +
       content.rates.map((r, i) => `<div class="card">${f(`rates.${i}.item`, "What")}<div class="row">${f(`rates.${i}.price`, "Price")}${f(`rates.${i}.notes`, "Notes")}</div>
-        <div class="row">${act("rate-up", "Up", `data-i="${i}"`)}${act("rate-down", "Down", `data-i="${i}"`)}${act("rate-del", "Delete row", `data-i="${i}"`, "danger")}</div></div>`).join(""),
+        <div class="row">${moveActs("rate", `data-i="${i}"`)}${act("rate-del", "Delete row", `data-i="${i}"`, "danger")}</div></div>`).join(""),
     add: () => act("rate-add", "Add row", "", "primary") },
   minutesList: { name: "Meeting minutes", make: { width: "full" },
     html: () => `<ul class="list-plain">${content.minutes.map(m => `<li><a href="${esc(safeUrl(m.url))}" target="_blank" rel="noopener">${esc(m.label)}</a>${m.date ? `<span class="meta">${esc(fmtDate(m.date))}</span>` : ""}</li>`).join("")}</ul>`,
     fields: () => listHint("Minutes and agendas") + content.minutes.map((m, i) => `<div class="card">${f(`minutes.${i}.label`, "Name")}<div class="row">${f(`minutes.${i}.date`, "Date (optional)", "date")}${f(`minutes.${i}.url`, "Link", "url")}</div>
-        <div class="row">${act("min-up", "Up", `data-i="${i}"`)}${act("min-down", "Down", `data-i="${i}"`)}${act("min-del", "Delete", `data-i="${i}"`, "danger")}</div></div>`).join(""),
+        <div class="row">${moveActs("min", `data-i="${i}"`)}${act("min-del", "Delete", `data-i="${i}"`, "danger")}</div></div>`).join(""),
     add: () => act("min-add", "Add minutes", "", "primary") },
   contactForm: { name: "Contact form", bare: true, make: { width: "half", nameLabel: "Your name (required)", emailLabel: "Your email (required)", subjectLabel: "Subject", messageLabel: "Your message", button: "Send message" },
     html: x => `<form class="sheet contact" id="contactForm" novalidate>
@@ -909,7 +914,7 @@ const sectionsEditor = base => getPath(base).map((x, i) => { const t = SECTION_T
   return `<div class="card"><p class="label">${t.name}</p>
     <div class="row">${f(path + ".show", "Show on the page", "checkbox")}${sel(path + ".width", "Width", { half: "Half (two side by side)", full: "Full" })}</div>
     ${t.fields(path)}
-    <div class="row">${act("s-up", "Move up", at)}${act("s-down", "Move down", at)}${act("s-del", "Delete section", at, "danger")}</div></div>`; }).join("");
+    <div class="row">${moveActs("s", at)}${act("s-del", "Delete section", at, "danger")}</div></div>`; }).join("");
 
 /* A page's own settings: whether its title and intro show at the top, the intro, its icon in the tab bar. */
 const ICON_NAMES = { home: "House", text: "Page", schedule: "Calendar", news: "Newspaper", events: "Flag", rates: "Price tag", minutes: "List", contact: "Envelope" };
@@ -972,7 +977,7 @@ const EDITORS = {
   pages() {
     return `<p class="hint">The menu shows pages in this order. Hidden pages stay reachable by link.</p>
       ${content.pages.map((p, i) => `<div class="page-row"><div><div class="name">${esc(p.title)}</div><div class="kind">#${esc(p.slug)}${p.nav ? "" : " · hidden from menu"}</div></div>
-        <div class="row">${act("pg-up", "Up", `data-i="${i}" aria-label="Move ${esc(p.title)} up"`)}${act("pg-down", "Down", `data-i="${i}" aria-label="Move ${esc(p.title)} down"`)}${act("pg-nav", p.nav ? "Hide" : "Show", `data-i="${i}"`)}${act("pg-go", "Edit", `data-i="${i}"`)}${act("pg-del", "Remove", `data-i="${i}"`, "danger")}</div></div>`).join("")}`;
+        <div class="row">${moveActs("pg", `data-i="${i}"`)}${act("pg-nav", p.nav ? "Hide" : "Show", `data-i="${i}"`)}${act("pg-go", "Edit", `data-i="${i}"`)}${act("pg-del", "Remove", `data-i="${i}"`, "danger")}</div></div>`).join("")}`;
   },
   look() {
     const t = content.site.theme, T = "site.theme.";
@@ -1112,21 +1117,19 @@ document.getElementById("menuBack").addEventListener("click", () => setMenu(fals
 window.addEventListener("hashchange", () => { setMenu(false); if (!content) return; if (viewSize) sendPreview(true); moreOpen = false; renderChrome(); renderMain(); if (editing && tab === "page") renderDrawer(); window.scrollTo(0, 0); });
 
 const move = (arr, i, d) => { const j = i + d; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; };
+/* The lists the four move buttons work on (moveActs): prefix -> the list (b: the button, its data-path where it has one). */
+const MOVES = { s: (b) => getPath(b.dataset.path), btn: (b) => getPath(b.dataset.path), press: () => content.press, pg: () => content.pages, rate: () => content.rates, min: () => content.minutes };
 const curPage = () => content.pages.find(p => p.slug === currentSlug());
 const slugify = s => (s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "page");
 const ACTIONS = {
   close: () => setEditing(false),
   undo: () => { stepHistory(undoStack, redoStack); return "keep"; }, redo: () => { stepHistory(redoStack, undoStack); return "keep"; },
   "s-add": (i, b) => { const base = b.dataset.path; getPath(base).unshift(newSection(document.getElementById(b.dataset.from).value)); addedPath = base + ".0"; },   // new sections go at the top
-  "s-up": (i, b) => move(getPath(b.dataset.path), i, -1), "s-down": (i, b) => move(getPath(b.dataset.path), i, 1),
   "s-del": (i, b) => getPath(b.dataset.path).splice(i, 1),
   "btn-add": (i, b) => getPath(b.dataset.path).push({ label: "New button", link: "#home" }),
-  "btn-up": (i, b) => move(getPath(b.dataset.path), i, -1), "btn-down": (i, b) => move(getPath(b.dataset.path), i, 1),
   "btn-del": (i, b) => getPath(b.dataset.path).splice(i, 1),
   "press-add": () => content.press.unshift({ title: "New link", source: "", url: "https://" }),
-  "press-up": i => move(content.press, i, -1), "press-down": i => move(content.press, i, 1),
   "press-del": i => content.press.splice(i, 1),
-  "pg-up": i => move(content.pages, i, -1), "pg-down": i => move(content.pages, i, 1),
   "pg-nav": i => { content.pages[i].nav = !content.pages[i].nav; },
   "pg-go": i => { tab = "page"; location.hash = content.pages[i].slug; },
   "pg-del": i => { if (content.pages.length > 1) content.pages.splice(i, 1); },
@@ -1148,10 +1151,8 @@ const ACTIONS = {
   "ev-add": () => { content.events.push({ title: "New event", start: TODAY, end: TODAY, time: "", venue: content.site.venue.name, price: "", body: "" }); openItem.events = content.events.length - 1; addedPath = "events." + openItem.events; },
   "ev-del": i => { content.events.splice(i, 1); openItem.events = -1; },
   "rate-add": () => { content.rates.push({ item: "New item", price: "", notes: "" }); addedPath = "rates." + (content.rates.length - 1); },
-  "rate-up": i => move(content.rates, i, -1), "rate-down": i => move(content.rates, i, 1),
   "rate-del": i => content.rates.splice(i, 1),
   "min-add": () => { content.minutes.unshift({ label: "New minutes", date: TODAY, url: "https://" }); addedPath = "minutes.0"; },
-  "min-up": i => move(content.minutes, i, -1), "min-down": i => move(content.minutes, i, 1),
   "min-del": i => content.minutes.splice(i, 1),
   save: () => { saveSite(); return "keep"; },
   discard: () => { pendingDiscard = true; }, "discard-no": () => { pendingDiscard = false; },
@@ -1184,6 +1185,10 @@ const ACTIONS = {
   },
   "ed-save": () => { saveEditors(); return "keep"; }
 };
+for (const [k, list] of Object.entries(MOVES)) Object.assign(ACTIONS, {
+  [k + "-top"]: (i, b) => { const a = list(b); a.unshift(a.splice(i, 1)[0]); },
+  [k + "-up"]: (i, b) => move(list(b), i, -1), [k + "-down"]: (i, b) => move(list(b), i, 1),
+  [k + "-bottom"]: (i, b) => { const a = list(b); a.push(a.splice(i, 1)[0]); } });
 drawer.addEventListener("click", e => {
   const tb = e.target.closest("[data-tab]"); if (tb) { tab = tb.dataset.tab; pendingDiscard = false; renderDrawer(); return; }
   const b = e.target.closest("[data-act]"); if (!b || b.disabled) return;
