@@ -208,7 +208,7 @@ function siteProblem(c) {
 }
 
 /* "<what>" of the commit message: the parts of the site that changed, pages named by title. "" when nothing did. */
-const PART_NAMES = { site: "club details", news: "news", events: "events", schedule: "schedule", rates: "rates", minutes: "minutes", press: "press links", pageKinds: "page kinds" };
+const PART_NAMES = { site: "club details", news: "news", events: "events", schedule: "schedule", rates: "rates", minutes: "minutes", press: "press links", pageTypes: "page types" };
 function describeSite(before, after) {
   const parts = [];
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);

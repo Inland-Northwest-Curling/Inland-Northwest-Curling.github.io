@@ -797,7 +797,7 @@ const imageField = path => f(path, "Image address (optional)", "url") +
   `<div class="row">${act("img-up", "Upload an image", `data-path="${path}"` + (busy ? " disabled" : ""))}<span class="hint">or paste an image's web address above.</span></div>`;
 const MARKUP_HINT = `<p class="hint">Blank line starts a new paragraph. Start a line with "- " for a list, "## " for a subheading. Links: [text](https://...). Bold: **text**.</p>`;
 
-/* The kinds of section a page is built from (page.sections, and a page kind's starting sections): each one's name in
+/* The kinds of section a page is built from (page.sections, and a page type's starting sections): each one's name in
    the editor, a new one's fields and width (make), how it's drawn (html: x the section, path its place in the content,
    for editing in place) and its fields in the editor (fields(path)). The text is the club's: no type is the home
    page's alone. */
@@ -851,10 +851,15 @@ const buttonsEditor = pi => { const base = `pages.${pi}.buttons`;
       <div class="row">${act("btn-up", "Up", `data-i="${i}"`)}${act("btn-down", "Down", `data-i="${i}"`)}${act("btn-del", "Delete button", `data-i="${i}"`, "danger")}</div>`).join("")}
     <div>${act("btn-add", "Add button")}</div></div>`; };
 
-/* Page kinds (content.pageKinds): starting points Add page offers beside the built-in kinds - a name, what it's built
-   on (the built-in kind whose list shows under its sections: a text page shows only sections), an intro line and
+/* Page types: the built-in ones (PAGE_TYPES, each drawn by its R function: what it shows, BUILT_IN_SHOWS) and the
+   club's own (content.pageTypes), starting points Add page offers beside the built-in ones - a name, what it's built on
+   (the built-in type whose list shows under its sections: a text page shows only sections), an intro line and
    starting sections, copied into the new page, which is then its own. */
 const BUILT_ON = Object.fromEntries(Object.entries(PAGE_TYPES).filter(([k]) => k !== "home"));
+const BUILT_IN_SHOWS = { home: "The club's name, tagline, about text and buttons, then its sections.", text: "Only its sections.",
+  schedule: "Its sections, then the schedule by day, with filters.", news: "Its sections, then the news posts, newest first.",
+  events: "Its sections, then the events.", rates: "Its sections, then the rates table.", minutes: "Its sections, then the meeting minutes.",
+  contact: "A contact form, the email, phone and where we curl, then its sections." };
 
 /* The menu's style for each kind of screen (site.layout.menu), put on body as menu-<style> by applyMenuStyle as the
    screen turns or resizes. The four kinds cover every screen: portrait narrower than 760px, landscape 500px tall or
@@ -880,8 +885,8 @@ for (const q of Object.values(screenQueries)) q.addEventListener("change", apply
 const ADD = {
   page() { const p = curPage(); return p ? sectionAdder(`pages.${content.pages.indexOf(p)}.sections`, "newSecType") + (LISTS[p.type] ? ADD[p.type]() : "") : ""; },
   pages: () => `<div class="field"><label for="newPageTitle">New page's title</label><input id="newPageTitle" placeholder="e.g. Sponsors"></div>
-    <div class="field"><label for="newPageType">Kind</label><select id="newPageType">${Object.entries(BUILT_ON).map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}${content.pageKinds.map((k, i) => `<option value="kind-${i}">${esc(k.name)}</option>`).join("")}</select></div>${act("pg-add", "Add page", "", "primary")}`,
-  kinds: () => `<div class="field"><label for="newKindName">New kind's name</label><input id="newKindName" placeholder="e.g. Bonspiel"></div>${act("kind-add", "Add kind", "", "primary")}`,
+    <div class="field"><label for="newPageType">Type</label><select id="newPageType">${Object.entries(BUILT_ON).map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}${content.pageTypes.map((k, i) => `<option value="type-${i}">${esc(k.name)}</option>`).join("")}</select></div>${act("pg-add", "Add page", "", "primary")}`,
+  types: () => `<div class="field"><label for="newTypeName">New page type's name</label><input id="newTypeName" placeholder="e.g. Bonspiel"></div>${act("type-add", "Add page type", "", "primary")}`,
   schedule: () => act("sch-add", "Add entry", "", "primary"),
   news: () => act("news-add", "Add post", "", "primary"),
   events: () => act("ev-add", "Add event", "", "primary"),
@@ -891,7 +896,7 @@ const ADD = {
     <label class="row" for="newEditorAdmin"><input id="newEditorAdmin" type="checkbox" style="width:auto"> Admin</label>${act("ed-add", "Add editor", "", "primary")}`
 };
 
-const TABS = { page: "This page", pages: "Pages", kinds: "Page kinds", look: "Look", layout: "Layout", contact: "Contact" };
+const TABS = { page: "This page", pages: "Pages", types: "Page types", look: "Look", layout: "Layout", contact: "Contact" };
 /* The club's lists, each edited on the page that shows it (This page, under its sections), not a tab of its own:
    the page's kind -> the list's name there. */
 const LISTS = { schedule: "Entries", news: "Posts", events: "Events", rates: "Rates" };
@@ -906,13 +911,17 @@ const EDITORS = {
       <p class="label">Sections</p>${sectionsEditor(`pages.${pi}.sections`)}
       ${coll ? `<p class="label">${coll}</p><p class="hint">Shown under the sections${p.type === "schedule" || p.type === "news" ? ", by date" : ""}; every ${PAGE_TYPES[p.type]} page shows the same list.</p>${EDITORS[p.type]()}` : ""}`;
   },
-  kinds() {
-    return `<p class="hint">Kinds of page to start from: Add page (Pages tab) offers these beside the built-in ones, and the new page gets the kind's intro line and sections, to change as needed. "Built on" is what shows under the sections: a text page shows only them.</p>
-      ${content.pageKinds.map((k, ki) => `<details class="card"${ki === openItem.pageKinds ? " open" : ""}><summary>${esc(k.name || "Untitled")}</summary>
-        ${f(`pageKinds.${ki}.name`, "Name")}${sel(`pageKinds.${ki}.type`, "Built on", BUILT_ON)}${f(`pageKinds.${ki}.intro`, "Intro line", "textarea", 'style="min-height:4rem"')}
-        <p class="label">Starting sections</p>${sectionsEditor(`pageKinds.${ki}.sections`)}
-        <div class="row" style="align-items:end">${sectionAdder(`pageKinds.${ki}.sections`, "kindSec" + ki)}</div>
-        <div>${act("kind-del", "Delete kind", `data-i="${ki}"`, "danger")}</div></details>`).join("") || `<p class="hint">No kinds of your own yet.</p>`}`;
+  types() {
+    const used = t => content.pages.filter(p => p.type === t).map(p => p.title).join(", ");
+    return `<p class="hint">Add page (Pages tab) offers every type here. A type of your own starts a page with its intro line and sections, to change as needed; "Built on" is what shows under the sections.</p>
+      <p class="label">Your page types</p>
+      ${content.pageTypes.map((k, ki) => `<details class="card"${ki === openItem.pageTypes ? " open" : ""}><summary>${esc(k.name || "Untitled")}</summary>
+        ${f(`pageTypes.${ki}.name`, "Name")}${sel(`pageTypes.${ki}.type`, "Built on", BUILT_ON)}${f(`pageTypes.${ki}.intro`, "Intro line", "textarea", 'style="min-height:4rem"')}
+        <p class="label">Starting sections</p>${sectionsEditor(`pageTypes.${ki}.sections`)}
+        <div class="row" style="align-items:end">${sectionAdder(`pageTypes.${ki}.sections`, "typeSec" + ki)}</div>
+        <div>${act("type-del", "Delete page type", `data-i="${ki}"`, "danger")}</div></details>`).join("") || `<p class="hint">None yet.</p>`}
+      <p class="label">Built in</p>
+      ${Object.entries(PAGE_TYPES).map(([k, l]) => `<div class="page-row"><div><div class="name">${l}</div><div class="kind">${BUILT_IN_SHOWS[k]}${used(k) ? " Used by: " + esc(used(k)) + "." : ""}</div></div></div>`).join("")}`;
   },
   layout() {
     return `<div class="card"><p class="label">Menu</p><p class="hint">Where the page menu goes on each kind of screen. Try each with View (top of this panel), turning the device.</p>
@@ -999,7 +1008,7 @@ function updateFoot() {
   const st = document.getElementById("saveStatus"); if (st) st.textContent = saveStatus;
   for (const id of ["saveBtn", "discardBtn"]) { const b = document.getElementById(id); if (b) b.disabled = !dirty || busy || !!conflict; }
 }
-const openItem = { schedule: -1, news: -1, events: -1, pageKinds: -1 };
+const openItem = { schedule: -1, news: -1, events: -1, pageTypes: -1 };
 /* The schedule entry just added (Add entry, Copy to next week): listed first in the editor, above the date order, so
    it's in view without scrolling; -1 none. Kept while editing it (a changed date doesn't move it), cleared by a delete. */
 let addedEntry = -1;
@@ -1085,9 +1094,9 @@ const ACTIONS = {
   "s-add": (i, b) => { const base = b.dataset.path; getPath(base).unshift(newSection(document.getElementById(b.dataset.from).value)); addedPath = base + ".0"; },   // new sections go at the top
   "s-up": (i, b) => move(getPath(b.dataset.path), i, -1), "s-down": (i, b) => move(getPath(b.dataset.path), i, 1),
   "s-del": (i, b) => getPath(b.dataset.path).splice(i, 1),
-  "kind-add": () => { content.pageKinds.push({ name: document.getElementById("newKindName").value.trim() || "New kind", type: "text", intro: "", sections: [] });
-    openItem.pageKinds = content.pageKinds.length - 1; addedPath = "pageKinds." + openItem.pageKinds; },
-  "kind-del": i => { content.pageKinds.splice(i, 1); openItem.pageKinds = -1; },
+  "type-add": () => { content.pageTypes.push({ name: document.getElementById("newTypeName").value.trim() || "New page type", type: "text", intro: "", sections: [] });
+    openItem.pageTypes = content.pageTypes.length - 1; addedPath = "pageTypes." + openItem.pageTypes; },
+  "type-del": i => { content.pageTypes.splice(i, 1); openItem.pageTypes = -1; },
   "logo-del": () => { content.site.theme.logo = ""; },
   "theme-reset": () => { content.site.theme = { ...clone(THEME_DEFAULT), logo: content.site.theme.logo }; },
   "btn-add": () => curPage().buttons.push({ label: "New button", link: "#home" }),
@@ -1103,8 +1112,8 @@ const ACTIONS = {
   "pg-add": () => {
     const title = document.getElementById("newPageTitle").value.trim() || "New page";
     let slug = slugify(title), n = 2; while (content.pages.some(p => p.slug === slug)) slug = slugify(title) + "-" + n++;
-    const v = document.getElementById("newPageType").value, kind = v.startsWith("kind-") ? content.pageKinds[+v.slice(5)] : null;
-    content.pages.push({ slug, type: kind ? kind.type : v, title, nav: true, intro: kind ? kind.intro : "", sections: kind ? clone(kind.sections) : [] });
+    const v = document.getElementById("newPageType").value, own = v.startsWith("type-") ? content.pageTypes[+v.slice(5)] : null;   // one of the club's page types
+    content.pages.push({ slug, type: own ? own.type : v, title, nav: true, intro: own ? own.intro : "", sections: own ? clone(own.sections) : [] });
     tab = "page"; location.hash = slug;
   },
   "sch-add": () => { content.schedule.push({ date: TODAY, start: "18:45", end: "20:45", title: "New entry", kind: "league", sheet: "", notes: "", placeholder: false }); addedEntry = openItem.schedule = content.schedule.length - 1; addedPath = "schedule." + addedEntry; },
@@ -1153,7 +1162,7 @@ drawer.addEventListener("click", e => {
   const b = e.target.closest("[data-act]"); if (!b || b.disabled) return;
   const r = ACTIONS[b.dataset.act](b.dataset.i != null ? +b.dataset.i : undefined, b);
   if (r === "keep") return;
-  if (/^(pg|sch|news|ev|rate|s|kind|btn|press|logo|theme)-/.test(b.dataset.act) && b.dataset.act !== "pg-go") markDirty();   // the site's content changed
+  if (/^(pg|sch|news|ev|rate|s|type|btn|press|logo|theme)-/.test(b.dataset.act) && b.dataset.act !== "pg-go") markDirty();   // the site's content changed
   if (editing) renderAll();
   // what an Add made: scrolled into view in the list (addedPath: its place in the content, set by the Add)
   if (addedPath) { drawer.querySelector(`.drawer-body [data-bind^="${addedPath}."]`)?.closest(".card")?.scrollIntoView({ block: "nearest" }); addedPath = ""; }
