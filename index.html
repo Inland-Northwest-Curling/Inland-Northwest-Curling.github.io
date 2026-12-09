@@ -815,7 +815,7 @@ const SECTION_TYPES = {
       return `<p class="label">${upcoming ? "Next on the ice" : "Most recent ice time"}</p>
         ${next ? `<p class="when">${esc(fmtDate(next.date, true))}</p><p><strong>${esc(next.title)}</strong></p><p class="mono">${esc(slotTime(next))}</p><p class="note">${esc(next.sheet)}${next.notes ? " · " + esc(next.notes) : ""}</p>` : `<p>No ice times posted yet.</p>`}
         <p><a href="#schedule">Full schedule</a></p>`; },
-    fields: () => `<p class="hint">The next entry from the Schedule tab (the most recent once the season's over).</p>` },
+    fields: () => `<p class="hint">The next entry on the Schedule page (the most recent once the season's over).</p>` },
   venue: { name: "Where we curl", make: { width: "half", label: "Where we curl", note: "" },
     html: x => { const v = content.site.venue;
       return `<p class="label">${esc(x.label)}</p><h2>${esc(v.name)}</h2><p>${esc(v.address)}</p>
@@ -823,11 +823,11 @@ const SECTION_TYPES = {
     fields: path => f(path + ".label", "Heading") + f(path + ".note", "Note under the address") + `<p class="hint">The venue and address are in Contact.</p>` },
   news: { name: "Latest news", make: { width: "half", label: "Latest news", count: 3 },
     html: x => `<p class="label">${esc(x.label)}</p><ul class="list-plain">${sortedBy(content.news, "date").slice(0, +x.count || 0).map(({ e }) => `<li><a href="#news">${esc(e.title)}</a><span class="meta">${esc(fmtDate(e.date))}</span></li>`).join("")}</ul>`,
-    fields: path => f(path + ".label", "Heading") + f(path + ".count", "How many posts", "number", 'min="1" max="20"') + `<p class="hint">The newest posts from the News tab.</p>` },
+    fields: path => f(path + ".label", "Heading") + f(path + ".count", "How many posts", "number", 'min="1" max="20"') + `<p class="hint">The newest posts on the News page.</p>` },
   events: { name: "Upcoming events", make: { width: "half", label: "Upcoming events", count: 3 },
     html: x => { const list = content.events.filter(e => (e.end || e.start) >= TODAY).sort((a, b) => a.start < b.start ? -1 : 1).slice(0, +x.count || 0);
       return `<p class="label">${esc(x.label)}</p>${list.length ? `<ul class="list-plain">${list.map(e => `<li><a href="#events">${esc(e.title)}</a><span class="meta">${esc(fmtDate(e.start))}${e.venue ? " · " + esc(e.venue) : ""}</span></li>`).join("")}</ul>` : `<p>No upcoming events.</p>`}`; },
-    fields: path => f(path + ".label", "Heading") + f(path + ".count", "How many events", "number", 'min="1" max="20"') + `<p class="hint">The next events from the Events tab.</p>` },
+    fields: path => f(path + ".label", "Heading") + f(path + ".count", "How many events", "number", 'min="1" max="20"') + `<p class="hint">The next events on the Events page.</p>` },
   press: { name: "In the news", make: { width: "half", label: "In the news", count: 4 },
     html: x => `<p class="label">${esc(x.label)}</p><ul class="list-plain">${content.press.slice(0, +x.count || 0).map(p => `<li><a href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener">${esc(p.title)}</a><span class="meta">${esc(p.source)}</span></li>`).join("")}</ul>`,
     fields: path => f(path + ".label", "Heading") + f(path + ".count", "How many links", "number", 'min="1" max="20"') + `<p class="label">The links (shared by every In the news section)</p>` +
@@ -878,7 +878,7 @@ for (const q of Object.values(screenQueries)) q.addEventListener("change", apply
 
 /* Each tab's Add bar (the drawer's row under the list): what's added and its button; "" for a tab with none. */
 const ADD = {
-  page() { const p = curPage(); return p ? sectionAdder(`pages.${content.pages.indexOf(p)}.sections`, "newSecType") : ""; },
+  page() { const p = curPage(); return p ? sectionAdder(`pages.${content.pages.indexOf(p)}.sections`, "newSecType") + (LISTS[p.type] ? ADD[p.type]() : "") : ""; },
   pages: () => `<div class="field"><label for="newPageTitle">New page's title</label><input id="newPageTitle" placeholder="e.g. Sponsors"></div>
     <div class="field"><label for="newPageType">Kind</label><select id="newPageType">${Object.entries(BUILT_ON).map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}${content.pageKinds.map((k, i) => `<option value="kind-${i}">${esc(k.name)}</option>`).join("")}</select></div>${act("pg-add", "Add page", "", "primary")}`,
   kinds: () => `<div class="field"><label for="newKindName">New kind's name</label><input id="newKindName" placeholder="e.g. Bonspiel"></div>${act("kind-add", "Add kind", "", "primary")}`,
@@ -891,17 +891,20 @@ const ADD = {
     <label class="row" for="newEditorAdmin"><input id="newEditorAdmin" type="checkbox" style="width:auto"> Admin</label>${act("ed-add", "Add editor", "", "primary")}`
 };
 
-const TABS = { page: "This page", pages: "Pages", kinds: "Page kinds", schedule: "Schedule", news: "News", events: "Events", rates: "Rates", look: "Look", layout: "Layout", contact: "Contact" };
+const TABS = { page: "This page", pages: "Pages", kinds: "Page kinds", look: "Look", layout: "Layout", contact: "Contact" };
+/* The club's lists, each edited on the page that shows it (This page, under its sections), not a tab of its own:
+   the page's kind -> the list's name there. */
+const LISTS = { schedule: "Entries", news: "Posts", events: "Events", rates: "Rates" };
 const tabsShown = () => editorsState ? { ...TABS, editors: "Editors" } : TABS;   // Editors: admins only
 const EDITORS = {
   page() {
     const pi = content.pages.findIndex(p => p.slug === currentSlug()); const p = content.pages[pi];
     if (!p) return "<p>No page selected.</p>";
-    const coll = { schedule: "schedule", news: "news", events: "events", rates: "rates" }[p.type];
+    const coll = LISTS[p.type];
     return `<p class="hint">Tip: with the editor open you can also click any outlined text on the page and type.</p>
       ${f(`pages.${pi}.title`, "Page title")}${p.type !== "home" ? f(`pages.${pi}.intro`, "Intro line", "textarea", 'style="min-height:4rem"') : `<p class="hint">The club name, tagline and about text are in Look.</p>${buttonsEditor(pi)}`}
-      ${coll ? `<p class="hint">This page lists entries from the <button type="button" class="btn small" data-tab="${coll}">${TABS[coll]}</button> tab, under its sections.</p>` : ""}
-      <p class="label">Sections</p>${sectionsEditor(`pages.${pi}.sections`)}`;
+      <p class="label">Sections</p>${sectionsEditor(`pages.${pi}.sections`)}
+      ${coll ? `<p class="label">${coll}</p><p class="hint">Shown under the sections${p.type === "schedule" || p.type === "news" ? ", by date" : ""}; every ${PAGE_TYPES[p.type]} page shows the same list.</p>${EDITORS[p.type]()}` : ""}`;
   },
   kinds() {
     return `<p class="hint">Kinds of page to start from: Add page (Pages tab) offers these beside the built-in ones, and the new page gets the kind's intro line and sections, to change as needed. "Built on" is what shows under the sections: a text page shows only them.</p>
