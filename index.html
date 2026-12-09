@@ -202,7 +202,11 @@ main { padding-block: 1.75rem 3rem; }
 .pill.bonspiel { background: color-mix(in oklab, var(--red) 18%, transparent); }
 .pill.ph { background: var(--warn-bg); color: var(--warn-ink); }
 
-/* schedule: one markup; a list of days on a phone, a table from 760px */
+/* schedule: one markup, laid out by the room the schedule itself has (a container query: the left menu or the editor
+   beside it narrow it whatever the window's width) - each day a header bar, then its ice times:
+   under 500px a card per day, each time's what / where / notes under it; 500-719px the same cards, three columns
+   (time, what, where over notes); from 720px one table, its column headings once at the top. */
+.scheduleList { container-type: inline-size; }
 .filters { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1rem; }
 .filters button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
 .sched { display: grid; gap: 1rem; }
@@ -216,14 +220,20 @@ main { padding-block: 1.75rem 3rem; }
 .slot .what { font-weight: 600; }
 .slot .where, .slot .notes { grid-column: 2; font-size: .9rem; color: var(--muted); }
 .day.past { opacity: .85; }
-@media (min-width: 760px) {
+@container (min-width: 500px) {
+  .slot { grid-template-columns: 7.2rem 1fr 1fr; }
+  .slot .where, .slot .notes { grid-column: 3; }
+  .slot .where { grid-row: 1; }
+  .slot .what { grid-row: span 2; }   /* where over notes beside it, notes straight under where */
+}
+@container (min-width: 720px) {
   .sched { gap: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
-  .sched-head, .slot { display: grid; grid-template-columns: 8.5rem 1fr 9rem 1fr; gap: 1rem; }
-  .sched-head { padding: .6rem 1rem .6rem calc(1rem + 10rem); background: var(--pebble); }
-  .day { display: grid; grid-template-columns: 10rem 1fr; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
-  .day-title { background: none; flex-direction: column; gap: .3rem; align-items: flex-start; padding: .7rem 1rem; }
-  .slot { padding: .7rem 1rem .7rem 0; border-top: 1px dashed var(--line); }
-  .slot .where, .slot .notes { grid-column: auto; }
+  .sched-head, .slot { grid-template-columns: 8.5rem 1.2fr 11rem 1fr; gap: 1rem; }
+  .sched-head { display: grid; padding: .6rem 1rem; background: var(--pebble); }
+  .day { border: 0; border-top: 1px solid var(--line); border-radius: 0; }
+  .day-title { background: color-mix(in oklab, var(--pebble) 50%, var(--surface)); padding: .5rem 1rem; }
+  .slot { border-top: 1px dashed var(--line); }
+  .slot .where, .slot .notes, .slot .what { grid-column: auto; grid-row: auto; }
 }
 
 /* rates */
