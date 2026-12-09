@@ -61,7 +61,7 @@ refused.
 The Worker is one file, `worker/worker.js`, with no build step.
 
 1. In <https://dash.cloudflare.com/> open **Workers & Pages** and the Worker `cool-glitter-7755` (the address
-   `https://cool-glitter-7755.inwcurling.workers.dev`, already set in `index.html`). Use **Edit code**, replace
+   `https://inwcc-editor.inwcurling.workers.dev`, already set in `index.html`). Use **Edit code**, replace
    everything in the editor with the contents of `worker/worker.js`, and **Deploy**. The compatibility date the
    dashboard picked is fine.
 2. **Settings > Variables and Secrets > Add**, type **Secret**, one at a time:
@@ -78,7 +78,7 @@ The Worker is one file, `worker/worker.js`, with no build step.
    Then delete the `.pem` file. (Lost or leaked: generate a new key on the app's page, replace the secret, delete the
    old key there.) If `EDITOR_SALT` is ever changed, every listed editor's code stops matching: the first admin
    still gets in and adds them again.
-3. Check: `curl -i -H "Origin: https://inland-northwest-curling.github.io" https://cool-glitter-7755.inwcurling.workers.dev/session`
+3. Check: `curl -i -H "Origin: https://inland-northwest-curling.github.io" https://inwcc-editor.inwcurling.workers.dev/session`
    answers `401` with `{"error":"signin",...}`. From another origin it answers `403`.
 
 The repository, branch and allowed site are constants at the top of `worker/worker.js`; change them there and paste it
