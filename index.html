@@ -96,6 +96,21 @@ nav.pages ul { list-style: none; display: flex; gap: .25rem; margin: 0; padding:
 nav.pages a { display: block; padding: .45rem .7rem; border-radius: var(--radius); text-decoration: none; color: var(--ink); font-weight: 600; font-size: .95rem; white-space: nowrap; }
 nav.pages a[aria-current="page"] { background: var(--pebble); color: var(--red); }
 @media (min-width: 900px) { nav.pages ul { flex-wrap: wrap; width: auto; } }
+/* Landscape (wider than tall, and past the phone layout's 760px): the menu is a column down the left, from under the
+   header (full width) to the bottom, scrolling on its own when it's longer than the screen; the page beside it.
+   --head-h: the header's height, kept by a ResizeObserver (it changes with the logo, the text size and the name). */
+@media (min-width: 760px) and (orientation: landscape) {
+  :root { --side-w: 220px; }
+  body { padding-left: var(--side-w); }
+  header.site { margin-left: calc(-1 * var(--side-w)); }
+  header.site .wrap { max-width: none; }
+  nav.pages { position: fixed; z-index: 15; left: 0; bottom: 0; top: calc(env(safe-area-inset-top, 0px) + var(--head-h, 61px)); width: var(--side-w);
+    border-top: 0; border-right: 1px solid var(--line); background: var(--surface); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+    padding: .75rem .6rem calc(.75rem + env(safe-area-inset-bottom, 0px)) max(.6rem, env(safe-area-inset-left, 0px)); }
+  nav.pages .wrap { padding: 0; max-width: none; }
+  nav.pages ul { flex-direction: column; flex-wrap: nowrap; width: auto; padding: 0; gap: .15rem; }
+  nav.pages a { white-space: normal; }
+}
 
 main { padding-block: 1.75rem 3rem; }
 .page-head { display: grid; gap: .6rem; margin-bottom: 1.5rem; }
@@ -1150,6 +1165,10 @@ window.addEventListener("message", e => {
     if (e.data.slug && currentSlug() !== e.data.slug) location.hash = e.data.slug; else renderAll();
   } else if (!PREVIEW && e.source === frame.contentWindow && e.data.previewReady) sendPreview(false);
 });
+
+/* The header's height for the landscape menu column (CSS: --head-h). */
+{ const head = document.querySelector("header.site");
+  new ResizeObserver(() => document.documentElement.style.setProperty("--head-h", head.offsetHeight + "px")).observe(head); }
 
 /* Who sees "Edit site": nobody on the public pages, except on a device where an editor has signed in (until they
    sign out). Editors reach the editor at /admin (admin/index.html sends them to /?admin), which shows the button and
