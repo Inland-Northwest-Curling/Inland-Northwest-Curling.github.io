@@ -940,7 +940,7 @@ const pinFirst = (rows, i) => i < 0 ? rows : [...rows.filter(x => x.i === i), ..
 function renderDrawer() {
   const d = document.getElementById("drawer");
   const scroll = d.querySelector(".drawer-body")?.scrollTop || 0;
-  const top = `<div class="drawer-top"><strong>Edit site</strong>${act("close", "View site", "", "primary")}</div>`;
+  const top = `<div class="drawer-top"><strong>Edit site</strong>${act("close", "Close", `aria-label="Close the editor"`)}</div>`;
   if (!session) {
     d.innerHTML = top + `<div class="drawer-body" style="grid-row:3">${signInHtml()}</div>`;
     if (EDITING_SET_UP && !busy) showSignInButton();
