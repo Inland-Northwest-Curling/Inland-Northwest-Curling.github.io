@@ -202,8 +202,9 @@ function siteProblem(c) {
     if (slugs.has(p.slug)) return "two pages share the address #" + p.slug;
     slugs.add(p.slug);
   }
-  for (const k of ["news", "events", "schedule", "rates", "minutes", "press"])
+  for (const k of ["news", "events", "rates", "minutes", "press"])
     if (!Array.isArray(c[k]) || !c[k].every(isObj)) return "the " + k + " list is malformed";
+  if ("schedule" in c && !Array.isArray(c.schedule)) return "the schedule list is malformed";   // retired: the schedule is worked out from events
   return "";
 }
 
