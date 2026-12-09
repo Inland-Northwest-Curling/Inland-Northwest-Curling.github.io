@@ -1,0 +1,537 @@
+{
+  "site": {
+    "name": "Inland Northwest Curling Club",
+    "logoText": "INWCC",
+    "tagline": "Advancing Curling in the Spokane and Coeur d'Alene Area",
+    "colors": {
+      "red": "#c8202f",
+      "blue": "#1f5fa8"
+    },
+    "email": "info@inwcurling.com",
+    "phone": "815-530-5669",
+    "phoneNote": "Matt Almon (listed on the 2026 Spring League post)",
+    "venue": {
+      "name": "Frontier Ice Arena",
+      "address": "3525 W Seltice Way, Coeur d'Alene"
+    },
+    "donateUrl": "https://checkout.square.site/pay/b990abdae873455b8ef45ecd18bff464",
+    "social": [
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/INWCurling/"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/inlandnorthwestcurling/"
+      },
+      {
+        "label": "Twitter",
+        "url": "https://twitter.com/inland_club"
+      }
+    ],
+    "about": "Inland Northwest Curling Club is an organization committed to teaching, promoting encouraging the good sportsmanship of curling to people of all ages and physical abilities. We are working to create programs for youth and adults to experience the great sport of curling. We host Learn to Curls, open and beginner leagues, as well as private events."
+  },
+  "pages": [
+    {
+      "slug": "home",
+      "type": "home",
+      "title": "Home",
+      "nav": true,
+      "intro": "",
+      "sections": []
+    },
+    {
+      "slug": "leagues",
+      "type": "text",
+      "title": "Leagues",
+      "nav": true,
+      "intro": "Thursday nights at Frontier Ice Arena in Coeur d'Alene.",
+      "sections": [
+        {
+          "heading": "Registration",
+          "body": "**Spring 2026 is currently full.**\n\nYou can still register as an individual or team and be placed on a wait list. Just fill out the [Google Form](https://forms.gle/FTG3aCKZniVU8qpV6). If we can get more ice time we will open back up.\n\nDon't have a team or just want to sub? There's a spot for that on the form."
+        },
+        {
+          "heading": "Schedule",
+          "body": "Starts March 12th, 2026 6:45-10:45 and will run for 8 weeks ending April 30th.\n\n- With 8 teams or fewer: all games from 6:45-8:45 PM\n- With more than 8 teams: some games from 8:45-10:45 PM, with occasional doubleheaders and possible bye weeks\n- Goal: every team plays 8 total matches\n\nTeam schedule will be linked here once registration closes."
+        },
+        {
+          "heading": "Cost",
+          "body": "$500 per team, plus $50 annual membership per individual.\n\n- Team of 4: $125 each + $50 membership\n- Team of 3: $167 each + $50 membership\n\nAll fees will be collected on March 12 before play begins."
+        },
+        {
+          "heading": "Standings",
+          "body": "Link will be posted here once the season starts."
+        }
+      ]
+    },
+    {
+      "slug": "schedule",
+      "type": "schedule",
+      "title": "Schedule",
+      "nav": true,
+      "intro": "League draws, bonspiels and other ice times. Spectators are welcome to come out any week during the season.",
+      "sections": []
+    },
+    {
+      "slug": "bonspiels",
+      "type": "text",
+      "title": "Bonspiels",
+      "nav": true,
+      "intro": "",
+      "sections": [
+        {
+          "heading": "12th Annual Panhandle Bonspiel",
+          "body": "**April 24 & 25th, 2026 @ Frontier Ice Arena**\n\n- Three game guarantee\n- Dinner Provided Friday & Saturday Night",
+          "image": "https://inwcurling.com/wp-content/uploads/2026/01/Flyer-Bonspiel-2026-683x1024.png"
+        },
+        {
+          "heading": "What is a bonspiel?",
+          "body": "A bonspiel is a curling tournament and is sometimes shortened to spiel. The Panhandle, like many other bonspiels, is held over a weekend with games on Friday, Saturday (and maybe Sunday, depending on registration).\n\nBonspiels typically guarantee a minimum number of games that you'll get to play over the weekend (although it may be more depending on which games you win and lose). This is typically achieved by having multiple brackets (teams with no losses stay in the A bracket, with B and C (and sometimes D) brackets for teams with losses). The Panhandle has a three game guarantee.\n\nThe Panhandle is an open bonspiel, meaning that teams with any composition can play in it. If you're looking for a team for the Panhandle or any other bonspiel, the Inland NW Curlers group on Facebook would be a great way to find one!"
+        }
+      ]
+    },
+    {
+      "slug": "learn",
+      "type": "text",
+      "title": "Learning to Curl",
+      "nav": true,
+      "intro": "",
+      "sections": [
+        {
+          "heading": "Learn to Curls",
+          "body": "During our curling season, we try to get a few learn to curl events together to share the sport of curling with the public.\n\nCurrently we do not have any ice time scheduled other than our season and Bonspiel. I promise we are trying our best to provide opportunities."
+        },
+        {
+          "heading": "Group Events",
+          "body": "We can host your group from 16-32 people for a two hour session where you will learn to curl and get some time playing a short game. Rates are $750 for a group of 16 for two hours and $350 for each additional hour. If your group is bigger than 16, we charge an additional $200 per sheet of ice, each sheet can support eight more people. So if you had a group of 32 people for a two hour session, the price would be $1150.\n\nAvailability of group sessions are limited by ice time at Frontier Ice Arena, so as much advance notice as possible for us to coordinate times that can work with your group is recommended. For more information contact info@inwcurling.com."
+        }
+      ]
+    },
+    {
+      "slug": "rates",
+      "type": "rates",
+      "title": "Membership & Rates",
+      "nav": true,
+      "intro": "Fees as posted on the club's league and group-event pages.",
+      "sections": []
+    },
+    {
+      "slug": "events",
+      "type": "events",
+      "title": "Curling Events",
+      "nav": true,
+      "intro": "This is a list of Bonspiels, Learn to Curls, Training and other curling centric events in Inland Northwest area (including Pacific Northwest Curling Association, Montana, Idaho and British Columbia, CA).",
+      "sections": []
+    },
+    {
+      "slug": "news",
+      "type": "news",
+      "title": "News",
+      "nav": true,
+      "intro": "",
+      "sections": []
+    },
+    {
+      "slug": "minutes",
+      "type": "minutes",
+      "title": "Meeting Schedule and Minutes",
+      "nav": true,
+      "intro": "",
+      "sections": []
+    },
+    {
+      "slug": "contact",
+      "type": "contact",
+      "title": "Contact Us",
+      "nav": true,
+      "intro": "",
+      "sections": []
+    }
+  ],
+  "news": [
+    {
+      "title": "Spring League is FULL",
+      "date": "2026-02-12",
+      "author": "Matt Almon",
+      "image": "",
+      "body": "Our spring league is currently FULL, you can still register as an individual or team and be placed on a wait list. Just fill out the Google Form found in the previous post. If we can get more ice time we will open back up."
+    },
+    {
+      "title": "2026 Spring League",
+      "date": "2026-01-30",
+      "author": "Matt Almon",
+      "image": "",
+      "body": "## Spring League: March 12 to April 30\n\nSeason runs: Thursday, March 12 through April 30\n\n- With 8 teams or fewer: all games from 6:45-8:45 PM\n- With more than 8 teams: some games from 8:45-10:45 PM, with occasional doubleheaders and possible bye weeks\n- Goal: every team plays 8 total matches\n\nWe currently have six teams that expressed interest in the December survey, an awesome start! I'm looking forward to getting even more curlers out on the ice and involved with the club.\n\n## Registration & Cost\n\nPlease register using the [Google Form](https://forms.gle/FTG3aCKZniVU8qpV6) so everyone can acknowledge the participation and release of liability form. (Even if you filled out the earlier interest survey, please complete this form to secure your spot.)\n\nCost: $500 per team, plus $50 annual membership per individual\n\n- Team of 4: $125 each + $50 membership\n- Team of 3: $167 each + $50 membership\n\nPayment: All fees will be collected on March 12 before play begins."
+    },
+    {
+      "title": "Letter from the President",
+      "date": "2022-10-30",
+      "author": "INWcurling",
+      "image": "",
+      "body": "For many of us, the curling community is so much more than a collection of teammates and opponents. It's a rambunctious extended family. I started curling in April 2014 with Windy City Curling during their first on ice season. I learned that everyone needed to help to make sure that the club was successful. This extended family reaches far beyond our individual clubs, with curlers making connections and cheering each other on at bonspiels across the country.\n\nMatthew D. Moore, President, Inland Northwest Curling Club\n\n(Excerpt. [Read the full letter](https://inwcurling.com/letter-from-the-president%ef%bf%bc) on the current site.)"
+    },
+    {
+      "title": "Want to Learn to Curl?",
+      "date": "2022-02-01",
+      "author": "INWcurling",
+      "image": "",
+      "body": "We host learn to curls as often as we can get ice time for them. See the [Learning to Curl](#learn) page for the current ones scheduled."
+    },
+    {
+      "title": "2021 Fall League Champions",
+      "date": "2021-12-05",
+      "author": "INWcurling",
+      "image": "https://inwcurling.com/wp-content/uploads/2021/12/IMG_3393-300x251.jpeg",
+      "body": "Congratulations to \"As the Stone Turns\" on their winners in the finals of our 2021 Fall League. The team of Kathy Garrett, Brian Larsen, Lauren Garrett and Matt Moore defeating \"Sheet Heads\" in a classic. We look forward to see everyone back on the ice in March when our Spring league starts."
+    },
+    {
+      "title": "Fall League 2019 Champions",
+      "date": "2019-10-24",
+      "author": "Nicole Moore",
+      "image": "https://inwcurling.com/wp-content/uploads/2019/10/Curling-Champs.jpeg",
+      "body": "Congratulations to Two of us are Brian, Fall League 2019 Champions! Steve, Mandy, Brian, Bruce & Brian.\n\nTwo of us are Brian won all eight of their games during Fall League play, beating out Pitter Patter for the championship in the final week. Great curling!"
+    },
+    {
+      "title": "7th Annual Panhandle Bonspiel in the Books",
+      "date": "2019-05-02",
+      "author": "Nicole Moore",
+      "image": "https://inwcurling.com/wp-content/uploads/2019/05/20190428_122216.jpg",
+      "body": "Many thanks to everyone who contributed to making the 7th Annual Panhandle Bonspiel a success! We were so glad to see both familiar and new faces on the ice, to watch and play in some great games, and for the generous donations to our auction (including one from Capone's).\n\n- A Bracket: Alison Hutchinson, Stan Reese, Janice Murphy, and Gord Wiess (Nelson, BC)\n- B Bracket: Matt Moore, Niki Moore, Kathy Garrett & Andrea Peet\n- C Bracket: the Cranbrook Seniors, Doug Nakano, Denis Kielly, Floyd Pocha, & David Farrel\n- D Bracket: Ryan Montang, Alie Montang, John Neary, & Meghann Kolb"
+    },
+    {
+      "title": "Fun learn-to-curls in Spring 2019",
+      "date": "2019-04-02",
+      "author": "Nicole Moore",
+      "image": "https://inwcurling.com/wp-content/uploads/2019/04/fullsizeoutput_b26.jpeg",
+      "body": "Our club has hosted three learn-to-curls at (or very nearly at) capacity this spring! We had around 120 people join us on the ice!\n\nWe're grateful to our learners, everyone who shared our events with their friends/neighbors/colleagues/etc., and our volunteer teachers/ice makers for making these events so fun! We're especially grateful for the generous donation that allowed us to make the learn-to-curls free for high school students interested in the high school league."
+    },
+    {
+      "title": "House Rules",
+      "date": "2019-03-20",
+      "author": "Nicole Moore",
+      "image": "",
+      "body": "In order to make sure that we all have a good time and things go smoothly, please remember to keep the following house rules in mind during league play! (This advice transports to bonspiels as well.)\n\nMatches should begin by introducing yourself to all the members of the opposing team with a handshake and a wish of \"Good Curling!\"\n\n## Play safely\n\n- Don't chase stones moving too fast for you.\n- Don't sweep while moving backward.\n- If the stone is moving towards someone whose back is to it, warn them.\n- Tuck your chin to your chest to protect your head if you start to fall\n\n## Time management\n\nEach eight-end game must be finished in under two hours. No ends shall be started after 15 minutes before the end of the session (even if that means you don't get to play all eight ends).\n\nVice skips should email the score of their match to info@inwcurling.com after the match has concluded.\n\n(Excerpt. [Full house rules](https://inwcurling.com/house-rules) on the current site.)"
+    }
+  ],
+  "events": [
+    {
+      "title": "12th Annual Panhandle Bonspiel",
+      "start": "2026-04-24",
+      "end": "2026-04-25",
+      "time": "",
+      "venue": "Frontier Ice Arena",
+      "price": "",
+      "body": "Three game guarantee. Dinner Provided Friday & Saturday Night."
+    },
+    {
+      "title": "2026 Spring League",
+      "start": "2026-03-12",
+      "end": "2026-04-30",
+      "time": "Thursdays 6:45-10:45 PM",
+      "venue": "Frontier Ice Arena",
+      "price": "$500 per team",
+      "body": "Spring 2026 is currently full; register for the wait list on the Leagues page."
+    },
+    {
+      "title": "11th Annual Panhandle Bonspiel",
+      "start": "2025-04-25",
+      "end": "2025-04-26",
+      "time": "Apr 25 3:00 pm - Apr 26 5:00 pm",
+      "venue": "Frontier Ice Arena",
+      "price": "$340",
+      "body": ""
+    },
+    {
+      "title": "2025 Spring Curling League",
+      "start": "2025-03-13",
+      "end": "2025-05-01",
+      "time": "",
+      "venue": "Frontier Ice Arena",
+      "price": "$500",
+      "body": ""
+    },
+    {
+      "title": "9th Annual Panhandle Bonspiel & Camp Out",
+      "start": "2023-04-28",
+      "end": "2023-04-30",
+      "time": "Apr 28 5:00 pm - Apr 30 12:00 pm",
+      "venue": "Frontier Ice Arena",
+      "price": "$300",
+      "body": "Four games guaranteed. Dinner Provided Friday & Saturday Night."
+    }
+  ],
+  "schedule": [
+    {
+      "date": "2026-03-12",
+      "start": "18:45",
+      "end": "20:45",
+      "title": "Spring League, draw 1",
+      "kind": "league",
+      "sheet": "Frontier Ice Arena",
+      "notes": "Opening night; all fees collected before play",
+      "placeholder": false
+    },
+    {
+      "date": "2026-03-12",
+      "start": "20:45",
+      "end": "22:45",
+      "title": "Spring League, draw 2",
+      "kind": "league",
+      "sheet": "Frontier Ice Arena",
+      "notes": "Only if more than 8 teams",
+      "placeholder": false
+    },
+    {
+      "date": "2026-03-19",
+      "start": "18:45",
+      "end": "20:45",
+      "title": "Spring League, draw 1",
+      "kind": "league",
+      "sheet": "Frontier Ice Arena",
+      "notes": "",
+      "placeholder": false
+    },
+    {
+      "date": "2026-03-19",
+      "start": "20:45",
+      "end": "22:45",
+      "title": "Spring League, draw 2",
+      "kind": "league",
+      "sheet": "Frontier Ice Arena",
+      "notes": "Only if more than 8 teams",
+      "placeholder": false
+    },
+    {
+      "date": "2026-03-26",
+      "start": "18:45",
+      "end": "20:45",
+      "title": "Spring League, draw 1",
+      "kind": "league",
+      "sheet": "Frontier Ice Arena",
+      "notes": "",
+      "placeholder": false
+    },
+    {
+      "date": "2026-03-26",
+      "start": "20:45",
+      "end": "22:45",
+      "title": "Spring League, draw 2",
+      "kind": "league",
+      "sheet": "Frontier Ice Arena",
+      "notes": "Only if more than 8 teams",
+      "placeholder": false
+    },
+    {
+      "date": "2026-04-02",
+      "start": "18:45",
+      "end": "20:45",
+      "title": "Spring League, draw 1",
+      "kind": "league",
+      "sheet": "Frontier Ice Arena",
+      "notes": "",
+      "placeholder": false
+    },
+    {
+      "date": "2026-04-02",
+      "start": "20:45",
+      "end": "22:45",
+      "title": "Spring League, draw 2",
+      "kind": "league",
+      "sheet": "Frontier Ice Arena",
+      "notes": "Only if more than 8 teams",
+      "placeholder": false
+    },
+    {
+      "date": "2026-04-09",
+      "start": "18:45",
+      "end": "20:45",
+      "title": "Spring League, draw 1",
+      "kind": "league",
+      "sheet": "Frontier Ice Arena",
+      "notes": "",
+      "placeholder": false
+    },
+    {
+      "date": "2026-04-09",
+      "start": "20:45",
+      "end": "22:45",
+      "title": "Spring League, draw 2",
+      "kind": "league",
+      "sheet": "Frontier Ice Arena",
+      "notes": "Only if more than 8 teams",
+      "placeholder": false
+    },
+    {
+      "date": "2026-04-16",
+      "start": "18:45",
+      "end": "20:45",
+      "title": "Spring League, draw 1",
+      "kind": "league",
+      "sheet": "Frontier Ice Arena",
+      "notes": "",
+      "placeholder": false
+    },
+    {
+      "date": "2026-04-16",
+      "start": "20:45",
+      "end": "22:45",
+      "title": "Spring League, draw 2",
+      "kind": "league",
+      "sheet": "Frontier Ice Arena",
+      "notes": "Only if more than 8 teams",
+      "placeholder": false
+    },
+    {
+      "date": "2026-04-23",
+      "start": "18:45",
+      "end": "20:45",
+      "title": "Spring League, draw 1",
+      "kind": "league",
+      "sheet": "Frontier Ice Arena",
+      "notes": "",
+      "placeholder": false
+    },
+    {
+      "date": "2026-04-23",
+      "start": "20:45",
+      "end": "22:45",
+      "title": "Spring League, draw 2",
+      "kind": "league",
+      "sheet": "Frontier Ice Arena",
+      "notes": "Only if more than 8 teams",
+      "placeholder": false
+    },
+    {
+      "date": "2026-04-30",
+      "start": "18:45",
+      "end": "20:45",
+      "title": "Spring League, draw 1",
+      "kind": "league",
+      "sheet": "Frontier Ice Arena",
+      "notes": "",
+      "placeholder": false
+    },
+    {
+      "date": "2026-04-30",
+      "start": "20:45",
+      "end": "22:45",
+      "title": "Spring League, draw 2",
+      "kind": "league",
+      "sheet": "Frontier Ice Arena",
+      "notes": "Only if more than 8 teams",
+      "placeholder": false
+    },
+    {
+      "date": "2026-04-24",
+      "start": "",
+      "end": "",
+      "title": "12th Annual Panhandle Bonspiel, day 1",
+      "kind": "bonspiel",
+      "sheet": "Frontier Ice Arena",
+      "notes": "Draw times not posted yet. Dinner provided.",
+      "placeholder": false
+    },
+    {
+      "date": "2026-04-25",
+      "start": "",
+      "end": "",
+      "title": "12th Annual Panhandle Bonspiel, day 2",
+      "kind": "bonspiel",
+      "sheet": "Frontier Ice Arena",
+      "notes": "Draw times not posted yet. Dinner provided.",
+      "placeholder": false
+    }
+  ],
+  "rates": [
+    {
+      "item": "League fee, per team",
+      "price": "$500",
+      "notes": "2026 Spring League, 8 matches"
+    },
+    {
+      "item": "Annual membership, per individual",
+      "price": "$50",
+      "notes": "Added to the league fee"
+    },
+    {
+      "item": "Team of 4, each",
+      "price": "$125 + $50",
+      "notes": "League share plus membership"
+    },
+    {
+      "item": "Team of 3, each",
+      "price": "$167 + $50",
+      "notes": "League share plus membership"
+    },
+    {
+      "item": "Group event, 16 people, 2 hours",
+      "price": "$750",
+      "notes": "Learn to curl and a short game"
+    },
+    {
+      "item": "Group event, each additional hour",
+      "price": "$350",
+      "notes": ""
+    },
+    {
+      "item": "Group event, each additional sheet",
+      "price": "$200",
+      "notes": "Each sheet supports eight more people (32 people for 2 hours: $1150)"
+    },
+    {
+      "item": "11th Annual Panhandle Bonspiel (2025)",
+      "price": "$340",
+      "notes": "As listed on the events calendar; the 2026 fee isn't posted"
+    }
+  ],
+  "minutes": [
+    {
+      "label": "July 2025 - June 2026 meeting agendas",
+      "date": "",
+      "url": "https://docs.google.com/document/d/15xmLBzUmCLNLhZz2H90SV1SD996NJuqa46olBnlrWoQ/edit?usp=sharing"
+    },
+    {
+      "label": "Minutes",
+      "date": "2019-03-13",
+      "url": "http://inwcurling.com/wp-content/uploads/2019/03/INWCC-Meeting-Minutes-3-13-19.pdf"
+    },
+    {
+      "label": "Minutes",
+      "date": "2019-02-20",
+      "url": "http://inwcurling.com/wp-content/uploads/2019/03/INWCC-FebruaryMeetingMinutes.pdf"
+    }
+  ],
+  "press": [
+    {
+      "title": "From obscurity to fame: National curling championships this week in Cheney features stars",
+      "source": "The Spokesman-Review",
+      "url": "https://www.spokesman.com/stories/2020/feb/08/from-obscurity-to-fame-national-curling-championsh/"
+    },
+    {
+      "title": "WATCH: USA Curling Nationals to bring big money to Spokane this week",
+      "source": "KHQ",
+      "url": "https://www.khq.com/news/watch-usa-curling-nationals-to-bring-big-money-to-spokane/video_561a7220-4a1c-11ea-bd14-ef6f4a6aaab9.html"
+    },
+    {
+      "title": "Everything you need to know about the National Curling Championships at EWU",
+      "source": "KREM",
+      "url": "https://www.krem.com/article/sports/national-curling-championships-ewu-guide/293-1b117f20-7ef8-4b0f-813a-3bdae71cca2b"
+    },
+    {
+      "title": "What is curling? KREM's Joshua Robinson gives a crash course in the sport",
+      "source": "KREM",
+      "url": "https://www.krem.com/article/sports/up-with-krem-curling-101/293-ea9a0b5f-b478-4762-b7eb-8b838b854eb8"
+    },
+    {
+      "title": "Cheney set to host USA Curling National Championships for first time ever",
+      "source": "KXLY",
+      "url": "https://www.kxly.com/cheney-to-host-usa-curling-national-championships-for-first-time-ever/"
+    },
+    {
+      "title": "A League of Your Own: Stone Cold Sliders",
+      "source": "Inlander",
+      "url": "https://www.inlander.com/spokane/stone-cold-sliders/Content?oid=18201450"
+    }
+  ]
+}

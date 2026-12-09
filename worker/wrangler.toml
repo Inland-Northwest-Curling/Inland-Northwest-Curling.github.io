@@ -1,0 +1,16 @@
+# The site editor's Worker (Cloudflare Workers free tier: no KV, no paid features). Deploy: see ../SETUP.md.
+name = "inwcc-site-editor"
+main = "worker.js"
+compatibility_date = "2025-09-01"
+workers_dev = true
+
+# Not secret: which repository and branch the editor commits to, and the one site allowed to call it
+# (http://127.0.0.1 on any port is also allowed, for local testing; see worker.js).
+[vars]
+GITHUB_OWNER = "Inland-Northwest-Curling"
+GITHUB_REPO = "Inland-Northwest-Curling.github.io"
+GITHUB_BRANCH = "main"
+ALLOWED_ORIGIN = "https://inland-northwest-curling.github.io"
+
+# Secrets - set with `npx wrangler secret put <NAME>`, never written here or anywhere in the repository:
+#   GITHUB_APP_ID, GITHUB_APP_PRIVATE_KEY, GITHUB_INSTALLATION_ID, GOOGLE_CLIENT_ID

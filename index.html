@@ -74,6 +74,7 @@ p { margin: 0; }
 .btn.primary { background: var(--red); border-color: var(--red); color: var(--on-accent); }
 .btn.small { min-height: 32px; padding: .35rem .6rem; font-size: .85rem; }
 .btn.danger { color: var(--red); }
+.btn:disabled { opacity: .5; cursor: default; border-color: var(--line); }
 
 /* mockup banner */
 .banner { background: var(--warn-bg); color: var(--warn-ink); font-size: .88rem; }
@@ -180,8 +181,8 @@ footer.site .wrap { padding-block: 1.5rem calc(1.5rem + env(safe-area-inset-bott
 .social { display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
 
 /* ===== editor ===== */
-body.editing main [data-edit] { outline: 1px dashed color-mix(in oklab, var(--blue) 60%, transparent); outline-offset: 3px; border-radius: 2px; cursor: text; }
-body.editing main [data-edit]:focus { outline: 2px solid var(--blue); }
+body.can-edit main [data-edit] { outline: 1px dashed color-mix(in oklab, var(--blue) 60%, transparent); outline-offset: 3px; border-radius: 2px; cursor: text; }
+body.can-edit main [data-edit]:focus { outline: 2px solid var(--blue); }
 .drawer { position: fixed; z-index: 40; top: 0; right: 0; bottom: 0; width: min(460px, 100%); background: var(--surface); border-left: 1px solid var(--line);
   display: grid; grid-template-rows: auto auto 1fr auto; box-shadow: -12px 0 32px rgba(10, 20, 35, .18);
   padding-top: env(safe-area-inset-top, 0px); padding-right: env(safe-area-inset-right, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
@@ -271,7 +272,7 @@ a, button, summary, label { touch-action: manipulation; }
 </style>
 </head>
 <body>
-<div class="banner" role="note"><div class="wrap"><strong>Mockup.</strong> A redesign sketch of inwcurling.com. Edits are kept in this browser only; a real site would store them in a hosted CMS.</div></div>
+<div class="banner" role="note"><div class="wrap"><strong>Mockup.</strong> A redesign sketch of inwcurling.com. Club editors sign in with Google to edit; each Save is published to this site within a minute or two.</div></div>
 <header class="site">
   <div class="wrap bar">
     <a class="brand" href="#home" aria-label="Home">
@@ -291,127 +292,200 @@ a, button, summary, label { touch-action: manipulation; }
 <script>
 "use strict";
 /* ---------------------------------------------------------------------------
-   CONTENT: the whole site as one JSON object, as a headless CMS would serve it.
-   Text is taken from inwcurling.com (fetched 2026-12-06). Anything not on the
-   real site is marked "placeholder" in the text itself.
+   SETUP: the two values the editor needs (SETUP.md says where each comes from). Until both are filled in, the site
+   works for visitors as always and the editor says editing isn't set up yet.
+--------------------------------------------------------------------------- */
+const GOOGLE_CLIENT_ID = "PASTE-GOOGLE-CLIENT-ID.apps.googleusercontent.com";   // Google Cloud: OAuth client ID (Web)
+const EDITOR_API = "https://inwcc-site-editor.YOUR-SUBDOMAIN.workers.dev";      // the Worker's address (worker/)
+const EDITING_SET_UP = !/PASTE-|YOUR-/.test(GOOGLE_CLIENT_ID + EDITOR_API);
+
+/* ---------------------------------------------------------------------------
+   CONTENT: the whole site is one JSON object, content/site.json, loaded at start. Editors change it in the editor
+   and Save sends it to the Worker, which commits it to the repository (one commit per Save); GitHub Pages then
+   serves the new file to everyone. Images uploaded in the editor are committed to content/images/.
+   Text was taken from inwcurling.com (fetched 2026-12-06); anything not on the real site says "placeholder".
    Body text uses a tiny markup: blank line = new paragraph, "- " = list item,
    "## " = subheading, [text](url) = link, **bold**.
 --------------------------------------------------------------------------- */
-const ORIGINAL = {
-  site: {
-    name: "Inland Northwest Curling Club",
-    logoText: "INWCC",
-    tagline: "Advancing Curling in the Spokane and Coeur d'Alene Area",
-    colors: { red: "#c8202f", blue: "#1f5fa8" },
-    email: "info@inwcurling.com",
-    phone: "815-530-5669",
-    phoneNote: "Matt Almon (listed on the 2026 Spring League post)",
-    venue: { name: "Frontier Ice Arena", address: "3525 W Seltice Way, Coeur d'Alene" },
-    donateUrl: "https://checkout.square.site/pay/b990abdae873455b8ef45ecd18bff464",
-    social: [
-      { label: "Facebook", url: "https://www.facebook.com/INWCurling/" },
-      { label: "Instagram", url: "https://www.instagram.com/inlandnorthwestcurling/" },
-      { label: "Twitter", url: "https://twitter.com/inland_club" }
-    ],
-    about: "Inland Northwest Curling Club is an organization committed to teaching, promoting encouraging the good sportsmanship of curling to people of all ages and physical abilities. We are working to create programs for youth and adults to experience the great sport of curling. We host Learn to Curls, open and beginner leagues, as well as private events."
-  },
-  pages: [
-    { slug: "home", type: "home", title: "Home", nav: true, intro: "", sections: [] },
-    { slug: "leagues", type: "text", title: "Leagues", nav: true, intro: "Thursday nights at Frontier Ice Arena in Coeur d'Alene.", sections: [
-      { heading: "Registration", body: "**Spring 2026 is currently full.**\n\nYou can still register as an individual or team and be placed on a wait list. Just fill out the [Google Form](https://forms.gle/FTG3aCKZniVU8qpV6). If we can get more ice time we will open back up.\n\nDon't have a team or just want to sub? There's a spot for that on the form." },
-      { heading: "Schedule", body: "Starts March 12th, 2026 6:45-10:45 and will run for 8 weeks ending April 30th.\n\n- With 8 teams or fewer: all games from 6:45-8:45 PM\n- With more than 8 teams: some games from 8:45-10:45 PM, with occasional doubleheaders and possible bye weeks\n- Goal: every team plays 8 total matches\n\nTeam schedule will be linked here once registration closes." },
-      { heading: "Cost", body: "$500 per team, plus $50 annual membership per individual.\n\n- Team of 4: $125 each + $50 membership\n- Team of 3: $167 each + $50 membership\n\nAll fees will be collected on March 12 before play begins." },
-      { heading: "Standings", body: "Link will be posted here once the season starts." }
-    ] },
-    { slug: "schedule", type: "schedule", title: "Schedule", nav: true, intro: "League draws, bonspiels and other ice times. Spectators are welcome to come out any week during the season.", sections: [] },
-    { slug: "bonspiels", type: "text", title: "Bonspiels", nav: true, intro: "", sections: [
-      { heading: "12th Annual Panhandle Bonspiel", body: "**April 24 & 25th, 2026 @ Frontier Ice Arena**\n\n- Three game guarantee\n- Dinner Provided Friday & Saturday Night", image: "https://inwcurling.com/wp-content/uploads/2026/01/Flyer-Bonspiel-2026-683x1024.png" },
-      { heading: "What is a bonspiel?", body: "A bonspiel is a curling tournament and is sometimes shortened to spiel. The Panhandle, like many other bonspiels, is held over a weekend with games on Friday, Saturday (and maybe Sunday, depending on registration).\n\nBonspiels typically guarantee a minimum number of games that you'll get to play over the weekend (although it may be more depending on which games you win and lose). This is typically achieved by having multiple brackets (teams with no losses stay in the A bracket, with B and C (and sometimes D) brackets for teams with losses). The Panhandle has a three game guarantee.\n\nThe Panhandle is an open bonspiel, meaning that teams with any composition can play in it. If you're looking for a team for the Panhandle or any other bonspiel, the Inland NW Curlers group on Facebook would be a great way to find one!" }
-    ] },
-    { slug: "learn", type: "text", title: "Learning to Curl", nav: true, intro: "", sections: [
-      { heading: "Learn to Curls", body: "During our curling season, we try to get a few learn to curl events together to share the sport of curling with the public.\n\nCurrently we do not have any ice time scheduled other than our season and Bonspiel. I promise we are trying our best to provide opportunities." },
-      { heading: "Group Events", body: "We can host your group from 16-32 people for a two hour session where you will learn to curl and get some time playing a short game. Rates are $750 for a group of 16 for two hours and $350 for each additional hour. If your group is bigger than 16, we charge an additional $200 per sheet of ice, each sheet can support eight more people. So if you had a group of 32 people for a two hour session, the price would be $1150.\n\nAvailability of group sessions are limited by ice time at Frontier Ice Arena, so as much advance notice as possible for us to coordinate times that can work with your group is recommended. For more information contact info@inwcurling.com." }
-    ] },
-    { slug: "rates", type: "rates", title: "Membership & Rates", nav: true, intro: "Fees as posted on the club's league and group-event pages.", sections: [] },
-    { slug: "events", type: "events", title: "Curling Events", nav: true, intro: "This is a list of Bonspiels, Learn to Curls, Training and other curling centric events in Inland Northwest area (including Pacific Northwest Curling Association, Montana, Idaho and British Columbia, CA).", sections: [] },
-    { slug: "news", type: "news", title: "News", nav: true, intro: "", sections: [] },
-    { slug: "minutes", type: "minutes", title: "Meeting Schedule and Minutes", nav: true, intro: "", sections: [] },
-    { slug: "contact", type: "contact", title: "Contact Us", nav: true, intro: "", sections: [] }
-  ],
-  news: [
-    { title: "Spring League is FULL", date: "2026-02-12", author: "Matt Almon", image: "", body: "Our spring league is currently FULL, you can still register as an individual or team and be placed on a wait list. Just fill out the Google Form found in the previous post. If we can get more ice time we will open back up." },
-    { title: "2026 Spring League", date: "2026-01-30", author: "Matt Almon", image: "", body: "## Spring League: March 12 to April 30\n\nSeason runs: Thursday, March 12 through April 30\n\n- With 8 teams or fewer: all games from 6:45-8:45 PM\n- With more than 8 teams: some games from 8:45-10:45 PM, with occasional doubleheaders and possible bye weeks\n- Goal: every team plays 8 total matches\n\nWe currently have six teams that expressed interest in the December survey, an awesome start! I'm looking forward to getting even more curlers out on the ice and involved with the club.\n\n## Registration & Cost\n\nPlease register using the [Google Form](https://forms.gle/FTG3aCKZniVU8qpV6) so everyone can acknowledge the participation and release of liability form. (Even if you filled out the earlier interest survey, please complete this form to secure your spot.)\n\nCost: $500 per team, plus $50 annual membership per individual\n\n- Team of 4: $125 each + $50 membership\n- Team of 3: $167 each + $50 membership\n\nPayment: All fees will be collected on March 12 before play begins." },
-    { title: "Letter from the President", date: "2022-10-30", author: "INWcurling", image: "", body: "For many of us, the curling community is so much more than a collection of teammates and opponents. It's a rambunctious extended family. I started curling in April 2014 with Windy City Curling during their first on ice season. I learned that everyone needed to help to make sure that the club was successful. This extended family reaches far beyond our individual clubs, with curlers making connections and cheering each other on at bonspiels across the country.\n\nMatthew D. Moore, President, Inland Northwest Curling Club\n\n(Excerpt. [Read the full letter](https://inwcurling.com/letter-from-the-president%ef%bf%bc) on the current site.)" },
-    { title: "Want to Learn to Curl?", date: "2022-02-01", author: "INWcurling", image: "", body: "We host learn to curls as often as we can get ice time for them. See the [Learning to Curl](#learn) page for the current ones scheduled." },
-    { title: "2021 Fall League Champions", date: "2021-12-05", author: "INWcurling", image: "https://inwcurling.com/wp-content/uploads/2021/12/IMG_3393-300x251.jpeg", body: "Congratulations to \"As the Stone Turns\" on their winners in the finals of our 2021 Fall League. The team of Kathy Garrett, Brian Larsen, Lauren Garrett and Matt Moore defeating \"Sheet Heads\" in a classic. We look forward to see everyone back on the ice in March when our Spring league starts." },
-    { title: "Fall League 2019 Champions", date: "2019-10-24", author: "Nicole Moore", image: "https://inwcurling.com/wp-content/uploads/2019/10/Curling-Champs.jpeg", body: "Congratulations to Two of us are Brian, Fall League 2019 Champions! Steve, Mandy, Brian, Bruce & Brian.\n\nTwo of us are Brian won all eight of their games during Fall League play, beating out Pitter Patter for the championship in the final week. Great curling!" },
-    { title: "7th Annual Panhandle Bonspiel in the Books", date: "2019-05-02", author: "Nicole Moore", image: "https://inwcurling.com/wp-content/uploads/2019/05/20190428_122216.jpg", body: "Many thanks to everyone who contributed to making the 7th Annual Panhandle Bonspiel a success! We were so glad to see both familiar and new faces on the ice, to watch and play in some great games, and for the generous donations to our auction (including one from Capone's).\n\n- A Bracket: Alison Hutchinson, Stan Reese, Janice Murphy, and Gord Wiess (Nelson, BC)\n- B Bracket: Matt Moore, Niki Moore, Kathy Garrett & Andrea Peet\n- C Bracket: the Cranbrook Seniors, Doug Nakano, Denis Kielly, Floyd Pocha, & David Farrel\n- D Bracket: Ryan Montang, Alie Montang, John Neary, & Meghann Kolb" },
-    { title: "Fun learn-to-curls in Spring 2019", date: "2019-04-02", author: "Nicole Moore", image: "https://inwcurling.com/wp-content/uploads/2019/04/fullsizeoutput_b26.jpeg", body: "Our club has hosted three learn-to-curls at (or very nearly at) capacity this spring! We had around 120 people join us on the ice!\n\nWe're grateful to our learners, everyone who shared our events with their friends/neighbors/colleagues/etc., and our volunteer teachers/ice makers for making these events so fun! We're especially grateful for the generous donation that allowed us to make the learn-to-curls free for high school students interested in the high school league." },
-    { title: "House Rules", date: "2019-03-20", author: "Nicole Moore", image: "", body: "In order to make sure that we all have a good time and things go smoothly, please remember to keep the following house rules in mind during league play! (This advice transports to bonspiels as well.)\n\nMatches should begin by introducing yourself to all the members of the opposing team with a handshake and a wish of \"Good Curling!\"\n\n## Play safely\n\n- Don't chase stones moving too fast for you.\n- Don't sweep while moving backward.\n- If the stone is moving towards someone whose back is to it, warn them.\n- Tuck your chin to your chest to protect your head if you start to fall\n\n## Time management\n\nEach eight-end game must be finished in under two hours. No ends shall be started after 15 minutes before the end of the session (even if that means you don't get to play all eight ends).\n\nVice skips should email the score of their match to info@inwcurling.com after the match has concluded.\n\n(Excerpt. [Full house rules](https://inwcurling.com/house-rules) on the current site.)" }
-  ],
-  events: [
-    { title: "12th Annual Panhandle Bonspiel", start: "2026-04-24", end: "2026-04-25", time: "", venue: "Frontier Ice Arena", price: "", body: "Three game guarantee. Dinner Provided Friday & Saturday Night." },
-    { title: "2026 Spring League", start: "2026-03-12", end: "2026-04-30", time: "Thursdays 6:45-10:45 PM", venue: "Frontier Ice Arena", price: "$500 per team", body: "Spring 2026 is currently full; register for the wait list on the Leagues page." },
-    { title: "11th Annual Panhandle Bonspiel", start: "2025-04-25", end: "2025-04-26", time: "Apr 25 3:00 pm - Apr 26 5:00 pm", venue: "Frontier Ice Arena", price: "$340", body: "" },
-    { title: "2025 Spring Curling League", start: "2025-03-13", end: "2025-05-01", time: "", venue: "Frontier Ice Arena", price: "$500", body: "" },
-    { title: "9th Annual Panhandle Bonspiel & Camp Out", start: "2023-04-28", end: "2023-04-30", time: "Apr 28 5:00 pm - Apr 30 12:00 pm", venue: "Frontier Ice Arena", price: "$300", body: "Four games guaranteed. Dinner Provided Friday & Saturday Night." }
-  ],
-  /* Schedule: the 2026 spring season as posted (Thursdays Mar 12 - Apr 30, two draws) and the bonspiel. */
-  schedule: [],
-  rates: [
-    { item: "League fee, per team", price: "$500", notes: "2026 Spring League, 8 matches" },
-    { item: "Annual membership, per individual", price: "$50", notes: "Added to the league fee" },
-    { item: "Team of 4, each", price: "$125 + $50", notes: "League share plus membership" },
-    { item: "Team of 3, each", price: "$167 + $50", notes: "League share plus membership" },
-    { item: "Group event, 16 people, 2 hours", price: "$750", notes: "Learn to curl and a short game" },
-    { item: "Group event, each additional hour", price: "$350", notes: "" },
-    { item: "Group event, each additional sheet", price: "$200", notes: "Each sheet supports eight more people (32 people for 2 hours: $1150)" },
-    { item: "11th Annual Panhandle Bonspiel (2025)", price: "$340", notes: "As listed on the events calendar; the 2026 fee isn't posted" }
-  ],
-  minutes: [
-    { label: "July 2025 - June 2026 meeting agendas", date: "", url: "https://docs.google.com/document/d/15xmLBzUmCLNLhZz2H90SV1SD996NJuqa46olBnlrWoQ/edit?usp=sharing" },
-    { label: "Minutes", date: "2019-03-13", url: "http://inwcurling.com/wp-content/uploads/2019/03/INWCC-Meeting-Minutes-3-13-19.pdf" },
-    { label: "Minutes", date: "2019-02-20", url: "http://inwcurling.com/wp-content/uploads/2019/03/INWCC-FebruaryMeetingMinutes.pdf" }
-  ],
-  press: [
-    { title: "From obscurity to fame: National curling championships this week in Cheney features stars", source: "The Spokesman-Review", url: "https://www.spokesman.com/stories/2020/feb/08/from-obscurity-to-fame-national-curling-championsh/" },
-    { title: "WATCH: USA Curling Nationals to bring big money to Spokane this week", source: "KHQ", url: "https://www.khq.com/news/watch-usa-curling-nationals-to-bring-big-money-to-spokane/video_561a7220-4a1c-11ea-bd14-ef6f4a6aaab9.html" },
-    { title: "Everything you need to know about the National Curling Championships at EWU", source: "KREM", url: "https://www.krem.com/article/sports/national-curling-championships-ewu-guide/293-1b117f20-7ef8-4b0f-813a-3bdae71cca2b" },
-    { title: "What is curling? KREM's Joshua Robinson gives a crash course in the sport", source: "KREM", url: "https://www.krem.com/article/sports/up-with-krem-curling-101/293-ea9a0b5f-b478-4762-b7eb-8b838b854eb8" },
-    { title: "Cheney set to host USA Curling National Championships for first time ever", source: "KXLY", url: "https://www.kxly.com/cheney-to-host-usa-curling-national-championships-for-first-time-ever/" },
-    { title: "A League of Your Own: Stone Cold Sliders", source: "Inlander", url: "https://www.inlander.com/spokane/stone-cold-sliders/Content?oid=18201450" }
-  ]
-};
-// The eight Thursdays of the 2026 spring season, each with its two posted draws.
-["03-12","03-19","03-26","04-02","04-09","04-16","04-23","04-30"].forEach((d, i) => {
-  ORIGINAL.schedule.push({ date: "2026-" + d, start: "18:45", end: "20:45", title: "Spring League, draw 1", kind: "league", sheet: "Frontier Ice Arena", notes: i === 0 ? "Opening night; all fees collected before play" : "", placeholder: false });
-  ORIGINAL.schedule.push({ date: "2026-" + d, start: "20:45", end: "22:45", title: "Spring League, draw 2", kind: "league", sheet: "Frontier Ice Arena", notes: "Only if more than 8 teams", placeholder: false });
-});
-ORIGINAL.schedule.push({ date: "2026-04-24", start: "", end: "", title: "12th Annual Panhandle Bonspiel, day 1", kind: "bonspiel", sheet: "Frontier Ice Arena", notes: "Draw times not posted yet. Dinner provided.", placeholder: false });
-ORIGINAL.schedule.push({ date: "2026-04-25", start: "", end: "", title: "12th Annual Panhandle Bonspiel, day 2", kind: "bonspiel", sheet: "Frontier Ice Arena", notes: "Draw times not posted yet. Dinner provided.", placeholder: false });
-
 const KINDS = { league: "League", bonspiel: "Bonspiel", learn: "Learn to curl", event: "Event", practice: "Practice ice", meeting: "Meeting" };
 const PAGE_TYPES = { text: "Text page", home: "Home", schedule: "Schedule", news: "News", events: "Events", rates: "Rates", minutes: "Minutes", contact: "Contact" };
-const STORE_KEY = "inwcc-cms-v1";
 const TODAY = new Date().toISOString().slice(0, 10);
 
 /* ---- state ---- */
 const clone = o => JSON.parse(JSON.stringify(o));
-let content = load();
-let editing = false, tab = "page", scheduleFilter = "all", pendingReset = false, exportOpen = false;
+let content = null;           // the site: content/site.json (for a signed-in editor, the version from the repository)
+let editing = false, tab = "page", scheduleFilter = "all", pendingDiscard = false, exportOpen = false;
 
-function load() {
-  try { const s = localStorage.getItem(STORE_KEY); if (s) return JSON.parse(s); } catch (e) {}
-  return clone(ORIGINAL);
+/* ---- saving: signed-in editors only ----
+   session: { token (Google ID token, about an hour), email, admin } once the Worker has accepted the sign-in.
+   baseSha: content/site.json's version (blob SHA) the edits started from; the Worker refuses a Save if the file has
+   moved on since (someone else saved), and the editor then offers to load the latest - nothing is overwritten.
+   Unsaved edits are kept in this browser as a draft (DRAFT_KEY) until saved, so a reload, an expired sign-in or a
+   lost connection loses nothing; the draft comes back only on the same version it was made on. */
+const DRAFT_KEY = "inwcc-draft-v1", TOKEN_KEY = "inwcc-google-token";
+let session = null, baseSha = "", dirty = false, edits = 0, busy = false;
+let editorsState = null;      // admins: { sha, list: [{ email, admin }], dirty }
+let conflict = "";            // "site" or "editors": that save was refused because the file changed meanwhile
+let staleDraft = null;        // a draft made on an older version: offered for download, then discarded
+let signInError = "";
+let saveStatus = "";
+const localImages = {};       // content/images/... uploaded this visit -> its local copy, shown until Pages has it
+const clock = () => new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+
+/* Visitors and editors alike start from the published file. no-cache: the browser asks Pages whether it changed,
+   so a save shows as soon as Pages serves it (sw.js fetches content from the network first, too). */
+async function loadPublished() {
+  const r = await fetch("content/site.json", { cache: "no-cache" });
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
 }
-let saveTimer = 0, saveStatus = "Changes save in this browser as you type.";
-function save() {
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(content)); saveStatus = "Saved in this browser at " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + "."; }
-    catch (e) { saveStatus = "Not saved: this browser blocks storage. Use Export to keep your changes."; }
-    const st = document.getElementById("saveStatus"); if (st) st.textContent = saveStatus;
-  }, 300);
+
+let draftTimer = 0;
+/* Called after every edit: the draft is written to this browser shortly after typing stops. */
+function markDirty() {
+  dirty = true; edits++;
+  clearTimeout(draftTimer); draftTimer = setTimeout(writeDraft, 300);
+  saveStatus = "Unsaved changes. Save publishes them to the site.";
+  updateFoot();
+}
+function writeDraft() {
+  clearTimeout(draftTimer);
+  if (!dirty || !session) return;
+  try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ email: session.email, baseSha, content })); }
+  catch (e) { saveStatus = "Unsaved changes (this browser can't keep a copy: save before closing)."; updateFoot(); }
+}
+function readDraft() { try { return JSON.parse(localStorage.getItem(DRAFT_KEY)); } catch (e) { return null; } }
+function clearDraft() { clearTimeout(draftTimer); try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
+
+/* One call to the Worker. Errors carry the HTTP status and the Worker's code (signin, not-editor, conflict...). */
+async function api(method, path, body, token = session && session.token) {
+  let res;
+  try {
+    res = await fetch(EDITOR_API + path, { method, headers: { Authorization: "Bearer " + token, ...(body ? { "Content-Type": "application/json" } : {}) },
+      body: body ? JSON.stringify(body) : undefined });
+  } catch (e) { throw Object.assign(new Error("Couldn't reach the save service. Check your connection; your changes are kept in this browser."), { status: 0 }); }
+  const out = await res.json().catch(() => ({}));
+  if (!res.ok) throw Object.assign(new Error(out.message || "The save service failed (" + res.status + ")."), { status: res.status, code: out.error });
+  return out;
+}
+/* A refused call: out of date -> the conflict card; signed out or no longer an editor -> back to sign-in (the draft
+   stays in this browser); anything else -> said in the status line. */
+function apiFailed(e, kind) {
+  if (e.status === 409) { conflict = kind; saveStatus = "Not saved: " + e.message; }
+  else if (e.code === "signin" || e.code === "not-editor") { writeDraft(); endSession(); signInError = e.message; }
+  else saveStatus = e.message;
+}
+
+/* Sign-in: Google's script is loaded only when the editor opens; its button hands back an ID token, which the Worker
+   checks (and the editors list) before anything is shown. */
+let gisLoad = null, gisReady = false;
+function loadGis() {
+  return gisLoad ||= new Promise((ok, fail) => {
+    const s = document.createElement("script"); s.src = "https://accounts.google.com/gsi/client"; s.async = true;
+    s.onload = ok; s.onerror = () => { gisLoad = null; fail(); }; document.head.append(s);
+  });
+}
+function showSignInButton() {
+  const box = document.getElementById("gsiButton"); if (!box) return;
+  loadGis().then(() => {
+    if (!gisReady) { google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: r => startSession(r.credential) }); gisReady = true; }
+    const el = document.getElementById("gsiButton");
+    if (el) google.accounts.id.renderButton(el, { theme: "outline", size: "large", text: "signin_with", shape: "rectangular" });
+  }, () => { signInError = "Google sign-in didn't load. Check your connection and try again."; renderDrawer(); });
+}
+const tokenExpiry = t => { try { return JSON.parse(atob(t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).exp * 1000; } catch (e) { return 0; } };
+async function startSession(token) {
+  signInError = ""; busy = true; renderDrawer();
+  try {
+    const s = await api("GET", "/session", null, token);
+    session = { token, email: s.email, admin: s.admin };
+    try { sessionStorage.setItem(TOKEN_KEY, token); } catch (e) {}
+    adopt(s);
+  } catch (e) { session = null; signInError = e.message; try { sessionStorage.removeItem(TOKEN_KEY); } catch (x) {} }
+  busy = false; renderAll();
+}
+/* Takes the repository's versions from /session: the site (and this browser's draft of it, if made on that same
+   version) and, for admins, the editors list. */
+function adopt(s) {
+  content = s.site.content; baseSha = s.site.sha; dirty = false; conflict = ""; staleDraft = null;
+  editorsState = s.editors ? { sha: s.editors.sha, list: s.editors.list.map(x => ({ email: x.email, admin: x.admin === true })), dirty: false } : null;
+  if (tab === "editors" && !editorsState) tab = "page";
+  saveStatus = "Signed in as " + session.email + (session.admin ? " (admin)" : "") + ". Up to date.";
+  const d = readDraft();
+  if (d && d.email === session.email) {
+    if (d.baseSha === baseSha) { content = d.content; dirty = true; saveStatus = "Restored the changes you hadn't saved yet. Save publishes them."; }
+    else staleDraft = d;
+  }
+}
+function endSession() {
+  session = null; editorsState = null; conflict = "";
+  try { sessionStorage.removeItem(TOKEN_KEY); } catch (e) {}
+}
+/* Loads the latest saved version: the site (dropping unsaved edits) or, after an editors-list conflict, only that list. */
+async function reloadLatest() {
+  busy = true; renderDrawer();
+  try {
+    const s = await api("GET", "/session");
+    if (conflict === "editors") { const e = s.editors; editorsState = e ? { sha: e.sha, list: e.list, dirty: false } : null; conflict = ""; saveStatus = "Loaded the latest editors list."; }
+    else { clearDraft(); adopt(s); }
+  } catch (e) { apiFailed(e, ""); }
+  busy = false; renderAll();
+}
+async function saveSite() {
+  writeDraft(); busy = true; saveStatus = "Saving..."; updateFoot();
+  const at = edits;
+  try {
+    const r = await api("PUT", "/site", { baseSha, content });
+    baseSha = r.sha; dirty = edits !== at;   // edits made while saving stay unsaved
+    if (dirty) writeDraft(); else clearDraft();
+    saveStatus = r.commit ? "Saved at " + clock() + ". The live site shows it in a minute or two." : "Nothing to save: the site already says this.";
+  } catch (e) { apiFailed(e, "site"); }
+  busy = false; renderDrawer();
+}
+async function saveEditors() {
+  busy = true; saveStatus = "Saving the editors list..."; updateFoot();
+  try {
+    const r = await api("PUT", "/editors", { baseSha: editorsState.sha, editors: editorsState.list });
+    editorsState.sha = r.sha; editorsState.dirty = false; saveStatus = "Editors list saved at " + clock() + ".";
+  } catch (e) { apiFailed(e, "editors"); }
+  busy = false; renderDrawer();
+}
+/* Image upload: shrunk in the browser to what the page can show (1600 px on the long side: an image is never shown
+   wider than the 1040 px column, and that covers a sharp half of it on a phone's 2-3x screen), then committed by the
+   Worker to content/images/. The field then holds that path; Save puts it on the page. GIFs go as they are
+   (they may be animated). */
+const IMAGE_MAX_SIDE = 1600;
+async function shrinkImage(file) {
+  if (file.type === "image/gif") return { blob: file, type: "image/gif" };
+  const bmp = await createImageBitmap(file);
+  const scale = Math.min(1, IMAGE_MAX_SIDE / Math.max(bmp.width, bmp.height));
+  if (scale === 1 && file.size < 1_500_000 && /^image\/(jpeg|png|webp)$/.test(file.type)) { bmp.close(); return { blob: file, type: file.type }; }
+  const c = document.createElement("canvas"); c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height); bmp.close();
+  const toBlob = type => new Promise(ok => c.toBlob(ok, type, 0.85));
+  let type = file.type === "image/png" ? "image/png" : "image/jpeg", blob = await toBlob(type);
+  if (type === "image/png" && blob.size > 2_000_000) { type = "image/jpeg"; blob = await toBlob(type); }
+  c.width = c.height = 0;   // lets the browser free the canvas's pixels now
+  return { blob, type };
+}
+async function uploadImage(file, path) {
+  busy = true; saveStatus = "Uploading the image..."; updateFoot();
+  try {
+    if (!/^image\//.test(file.type)) throw new Error("That file isn't an image.");
+    const { blob, type } = await shrinkImage(file);
+    const data = await new Promise((ok, fail) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = fail; r.readAsDataURL(blob); });
+    const out = await api("POST", "/image", { name: file.name, type, data });
+    localImages[out.path] = URL.createObjectURL(blob);
+    setPath(path, out.path); markDirty();
+    saveStatus = "Image uploaded. Save to put it on the page.";
+  } catch (e) { if (e.status !== undefined) apiFailed(e, ""); else saveStatus = e.message || "The image couldn't be read."; }
+  busy = false; renderAll();
+}
+const imgSrc = u => localImages[u] || u;
+function download(obj, name) {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" }));
+  const a = document.createElement("a"); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 function getPath(path) { return path.split(".").reduce((o, k) => o == null ? o : o[k], content); }
 function setPath(path, value) {
@@ -510,10 +584,10 @@ function setMore(open) {
   document.getElementById("moreBtn")?.setAttribute("aria-expanded", open);
 }
 function pageHead(p, pi) {
-  return `<div class="page-head">${ed(`pages.${pi}.title`, "h1", "", p.title)}${p.intro || editing ? ed(`pages.${pi}.intro`, "p", "intro", p.intro) : ""}</div>`;
+  return `<div class="page-head">${ed(`pages.${pi}.title`, "h1", "", p.title)}${p.intro || canEdit() ? ed(`pages.${pi}.intro`, "p", "intro", p.intro) : ""}</div>`;
 }
 function sectionsHtml(p, pi) {
-  return p.sections.map((s, si) => `<section class="sheet prose">${ed(`pages.${pi}.sections.${si}.heading`, "h2", "", s.heading)}${md(s.body)}${s.image ? `<img src="${esc(s.image)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</section>`).join("");
+  return p.sections.map((s, si) => `<section class="sheet prose">${ed(`pages.${pi}.sections.${si}.heading`, "h2", "", s.heading)}${md(s.body)}${s.image ? `<img src="${esc(imgSrc(s.image))}" alt="" loading="lazy" onerror="this.remove()">` : ""}</section>`).join("");
 }
 const R = {
   home(p, pi) {
@@ -575,7 +649,7 @@ const R = {
   news(p, pi) {
     return pageHead(p, pi) + `<div class="stack">${sortedBy(content.news, "date").map(({ e, i }) => `<article class="sheet post prose">
       ${ed(`news.${i}.title`, "h2", "", e.title)}<p class="post-meta">${esc(fmtDate(e.date))} · ${esc(e.author)}</p>
-      ${e.image ? `<img src="${esc(e.image)}" alt="" loading="lazy" onerror="this.remove()">` : ""}${md(e.body)}</article>`).join("")}</div>`;
+      ${e.image ? `<img src="${esc(imgSrc(e.image))}" alt="" loading="lazy" onerror="this.remove()">` : ""}${md(e.body)}</article>`).join("")}</div>`;
   },
   events(p, pi) {
     return pageHead(p, pi) + `<div class="stack">${sortedBy(content.events, "start").map(({ e, i }) => { const t = parseDate(e.start);
@@ -619,9 +693,15 @@ function renderMain() {
   if (pi < 0) { main.innerHTML = "<p>No pages. Open the editor and add one.</p>"; return; }
   const p = content.pages[pi];
   main.innerHTML = (R[p.type] || R.text)(p, pi);
-  if (editing) main.querySelectorAll("[data-edit]").forEach(el => { try { el.contentEditable = "plaintext-only"; } catch (e) {} if (el.contentEditable !== "plaintext-only") el.contentEditable = "true"; el.spellcheck = true; });
+  if (canEdit()) main.querySelectorAll("[data-edit]").forEach(el => { try { el.contentEditable = "plaintext-only"; } catch (e) {} if (el.contentEditable !== "plaintext-only") el.contentEditable = "true"; el.spellcheck = true; });
 }
-function renderAll() { renderChrome(); renderMain(); if (editing) renderDrawer(); }
+/* The page's text is editable in place only while an editor is signed in with the editor open. */
+const canEdit = () => editing && !!session;
+function renderAll() {
+  if (!content) return;
+  document.body.classList.toggle("can-edit", canEdit());
+  renderChrome(); renderMain(); if (editing) renderDrawer();
+}
 
 /* ---- the editor ---- */
 const f = (path, label, type = "text", extra = "") => {
@@ -633,9 +713,13 @@ const f = (path, label, type = "text", extra = "") => {
 const sel = (path, label, options) => { const v = getPath(path); const id = "f-" + path.replace(/\./g, "-");
   return `<div class="field"><label for="${id}">${label}</label><select id="${id}" data-bind="${path}">${Object.entries(options).map(([k, l]) => `<option value="${k}"${k === v ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></div>`; };
 const act = (a, label, args = "", cls = "") => `<button type="button" class="btn small ${cls}" data-act="${a}" ${args}>${label}</button>`;
+/* An image field: an address typed in, or Upload (shrunk in the browser, committed to content/images/ by the Worker). */
+const imageField = path => f(path, "Image address (optional)", "url") +
+  `<div class="row">${act("img-up", "Upload an image", `data-path="${path}"` + (busy ? " disabled" : ""))}<span class="hint">or paste an image's web address above.</span></div>`;
 const MARKUP_HINT = `<p class="hint">Blank line starts a new paragraph. Start a line with "- " for a list, "## " for a subheading. Links: [text](https://...). Bold: **text**.</p>`;
 
-const TABS = { page: "This page", pages: "Pages", schedule: "Schedule", news: "News", events: "Events", rates: "Rates", look: "Look & contact", data: "Save & export" };
+const TABS = { page: "This page", pages: "Pages", schedule: "Schedule", news: "News", events: "Events", rates: "Rates", look: "Look & contact", data: "Export" };
+const tabsShown = () => editorsState ? { ...TABS, editors: "Editors" } : TABS;   // Editors: admins only
 const EDITORS = {
   page() {
     const pi = content.pages.findIndex(p => p.slug === currentSlug()); const p = content.pages[pi];
@@ -646,7 +730,7 @@ const EDITORS = {
       ${coll ? `<p class="hint">This page lists entries from the <button type="button" class="btn small" data-tab="${coll}">${TABS[coll]}</button> tab.</p>` : ""}
       ${p.type !== "home" ? `<p class="label">Sections</p>${p.sections.map((s, si) => `<div class="card">
         ${f(`pages.${pi}.sections.${si}.heading`, "Heading")}${f(`pages.${pi}.sections.${si}.body`, "Text", "textarea", 'style="min-height:9rem"')}
-        ${f(`pages.${pi}.sections.${si}.image`, "Image address (optional)", "url")}
+        ${imageField(`pages.${pi}.sections.${si}.image`)}
         <div class="row">${act("sec-up", "Move up", `data-i="${si}"`)}${act("sec-down", "Move down", `data-i="${si}"`)}${act("sec-del", "Delete section", `data-i="${si}"`, "danger")}</div></div>`).join("")}
         ${act("sec-add", "Add section")}${MARKUP_HINT}` : ""}`;
   },
@@ -670,7 +754,7 @@ const EDITORS = {
   news() {
     return act("news-add", "Add post", "", "primary") + sortedBy(content.news, "date").map(({ e, i }) => `<details class="card"${i === openItem.news ? " open" : ""}><summary>${esc(e.title || "Untitled")} · ${esc(fmtDate(e.date))}</summary>
       ${f(`news.${i}.title`, "Title")}<div class="row">${f(`news.${i}.date`, "Date", "date")}${f(`news.${i}.author`, "Author")}</div>
-      ${f(`news.${i}.image`, "Image address (optional)", "url")}${f(`news.${i}.body`, "Text", "textarea", 'style="min-height:10rem"')}${MARKUP_HINT}
+      ${imageField(`news.${i}.image`)}${f(`news.${i}.body`, "Text", "textarea", 'style="min-height:10rem"')}${MARKUP_HINT}
       ${act("news-del", "Delete post", `data-i="${i}"`, "danger")}</details>`).join("");
   },
   events() {
@@ -696,28 +780,76 @@ const EDITORS = {
   },
   data() {
     const json = JSON.stringify(content, null, 2);
-    return `<div class="card"><p class="label">Export</p><p class="hint">The whole site is one JSON document. A hosted CMS would hold this; here you can copy or download it.</p>
+    return `<div class="card"><p class="label">Export</p><p class="hint">The whole site is one JSON document (content/site.json in the site's repository). Copy or download it to keep a copy of the version you're editing.</p>
         <div class="row">${act("exp-copy", "Copy JSON")}${act("exp-dl", "Download JSON")}${act("exp-show", exportOpen ? "Hide JSON" : "Show JSON")}</div>
         ${exportOpen ? `<textarea id="exportText" readonly style="min-height:16rem;font-family:var(--mono);font-size:12px">${esc(json)}</textarea>` : ""}
-        <p class="hint" id="expMsg" aria-live="polite"></p></div>
-      <div class="card"><p class="label">Start over</p><p class="hint">Puts every page, post, event, schedule entry and rate back to the original content, and clears what this browser saved.</p>
-        ${pendingReset ? `<div class="confirm"><strong>Reset everything to the original?</strong><span>Your changes will be lost unless you exported them.</span><div class="row">${act("reset-yes", "Yes, reset", "", "primary")}${act("reset-no", "Keep my changes")}</div></div>` : act("reset", "Reset to original", "", "danger")}</div>`;
+        <p class="hint" id="expMsg" aria-live="polite"></p></div>`;
+  },
+  /* Admins only: who may sign in and edit. Saved on its own (Save editors list), as one commit. */
+  editors() {
+    const s = editorsState;
+    return `<p class="hint">Each editor signs in with the Google account of their email. Admins can also change this list; at least one admin must remain.</p>
+      ${s.list.map((x, i) => `<div class="page-row"><div><div class="name">${esc(x.email)}</div><div class="kind">${x.admin ? "Admin" : "Editor"}${x.email === session.email ? " · you" : ""}</div></div>
+        <div class="row"><label class="row"><input type="checkbox" data-ed-admin="${i}" style="width:auto"${x.admin ? " checked" : ""}> Admin</label>${act("ed-del", "Remove", `data-i="${i}" aria-label="Remove ${esc(x.email)}"`, "danger")}</div></div>`).join("")}
+      <div class="card"><p class="label">Add an editor</p>
+        <div class="field"><label for="newEditorEmail">Google account email</label><input id="newEditorEmail" type="email" autocomplete="off" placeholder="name@gmail.com"></div>
+        <label class="row" for="newEditorAdmin"><input id="newEditorAdmin" type="checkbox" style="width:auto"> Admin (can change this list)</label>
+        <div>${act("ed-add", "Add")}</div></div>
+      ${editorsMsg ? `<p class="ph-note" role="alert">${esc(editorsMsg)}</p>` : ""}
+      <div>${act("ed-save", "Save editors list", s.dirty && !busy ? "" : "disabled", "primary")}</div>`;
   }
 };
+let editorsMsg = "";
+/* What needs deciding before going on: a save refused as out of date, a draft made on an older version, Discard. */
+function noticeHtml() {
+  if (conflict) return `<div class="confirm" role="alert"><strong>Someone else saved ${conflict === "editors" ? "the editors list" : "the site"} after you opened the editor.</strong>
+      <span>Your save was refused so their changes aren't overwritten. Load the latest version and make your changes again${conflict === "site" ? "; download yours first to keep a copy" : ""}.</span>
+      <div class="row">${conflict === "site" ? act("conflict-dl", "Download my changes") : ""}${act("reload", "Load the latest version", "", "primary")}</div></div>`;
+  if (staleDraft) return `<div class="confirm" role="alert"><strong>This browser kept changes you hadn't saved, but the site has changed since.</strong>
+      <span>They can't be saved over the newer version. Download them to copy anything you need, then discard them.</span>
+      <div class="row">${act("draft-dl", "Download them")}${act("draft-drop", "Discard them", "", "danger")}</div></div>`;
+  if (pendingDiscard) return `<div class="confirm"><strong>Discard your unsaved changes?</strong><span>The editor loads the latest saved version of the site.</span>
+      <div class="row">${act("discard-yes", "Discard", "", "primary")}${act("discard-no", "Keep editing")}</div></div>`;
+  return "";
+}
+function signInHtml() {
+  if (!EDITING_SET_UP) return `<p>Editing isn't switched on yet: the site's Google sign-in and its save service haven't been set up (SETUP.md in the site's repository says how).</p>`;
+  if (busy) return `<p>Signing in...</p>`;
+  return `<p>Sign in with the Google account the club added as an editor. Each Save is published to the site (it shows in a minute or two) and recorded with your email.</p>
+    <div id="gsiButton" style="min-height:44px"></div>
+    ${signInError ? `<p class="ph-note" role="alert">${esc(signInError)}</p>` : ""}
+    ${readDraft() ? `<p class="hint">This browser is keeping changes you haven't saved yet; sign in to save them.</p>` : ""}`;
+}
+/* The status line and the Save / Discard buttons, updated without redrawing the drawer (typing keeps its place). */
+function updateFoot() {
+  const st = document.getElementById("saveStatus"); if (st) st.textContent = saveStatus;
+  for (const id of ["saveBtn", "discardBtn"]) { const b = document.getElementById(id); if (b) b.disabled = !dirty || busy || !!conflict; }
+}
 const openItem = { schedule: -1, news: -1, events: -1 };
 function renderDrawer() {
   const d = document.getElementById("drawer");
   const scroll = d.querySelector(".drawer-body")?.scrollTop || 0;
-  d.innerHTML = `<div class="drawer-top"><strong>Edit site</strong>${act("close", "View site", "", "primary")}</div>
-    <div class="tabs" role="tablist">${Object.entries(TABS).map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${tab === k}">${l}</button>`).join("")}</div>
-    <div class="drawer-body" role="tabpanel">${EDITORS[tab]()}</div>
-    <div class="drawer-foot"><span class="status" id="saveStatus">${esc(saveStatus)}</span>${act("tab-data", "Export")}${act("tab-reset", "Reset to original", "", "danger")}</div>`;
+  const top = `<div class="drawer-top"><strong>Edit site</strong>${act("close", "View site", "", "primary")}</div>`;
+  if (!session) {
+    d.innerHTML = top + `<div class="drawer-body" style="grid-row:3">${signInHtml()}</div>`;
+    if (EDITING_SET_UP && !busy) showSignInButton();
+    return;
+  }
+  if (!tabsShown()[tab]) tab = "page";
+  const off = dirty && !busy && !conflict ? "" : " disabled";   // after a refused save, only Load the latest goes on
+  d.innerHTML = top + `<div class="tabs" role="tablist">${Object.entries(tabsShown()).map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${tab === k}">${l}</button>`).join("")}</div>
+    <div class="drawer-body" role="tabpanel">${noticeHtml()}${EDITORS[tab]()}</div>
+    <div class="drawer-foot"><span class="status" id="saveStatus" aria-live="polite">${esc(saveStatus)}</span>
+      ${act("save", "Save", 'id="saveBtn"' + off, "primary")}${act("discard", "Discard changes", 'id="discardBtn"' + off, "danger")}${act("signout", "Sign out")}</div>`;
   d.querySelector(".drawer-body").scrollTop = scroll;
 }
 function setEditing(on) {
   editing = on; document.body.classList.toggle("editing", on);
   document.getElementById("drawer").hidden = !on;
   document.getElementById("editToggle").textContent = on ? "Close editor" : "Edit site";
+  // Still signed in from earlier in this tab (the token lasts about an hour): straight in.
+  let t = ""; try { t = sessionStorage.getItem(TOKEN_KEY) || ""; } catch (e) {}
+  if (on && !session && !busy && EDITING_SET_UP && t && tokenExpiry(t) > Date.now() + 60_000) { startSession(t); return; }
   renderAll();
 }
 
@@ -726,15 +858,21 @@ let renderTimer = 0;
 const softRender = () => { clearTimeout(renderTimer); renderTimer = setTimeout(() => { renderChrome(); renderMain(); }, 150); };
 const drawer = document.getElementById("drawer");
 drawer.addEventListener("input", e => {
+  if (e.target.dataset.edAdmin != null) {   // Editors tab: an Admin box
+    const list = editorsState.list, x = list[+e.target.dataset.edAdmin];
+    if (!e.target.checked && list.filter(y => y.admin).length === 1) editorsMsg = "At least one editor must stay an admin.";
+    else { x.admin = e.target.checked; editorsState.dirty = true; editorsMsg = ""; }
+    renderDrawer(); return;
+  }
   const path = e.target.dataset.bind; if (!path) return;
   setPath(path, e.target.type === "checkbox" ? e.target.checked : e.target.value);
-  save(); softRender();
+  markDirty(); softRender();
 });
 drawer.addEventListener("change", e => { if (e.target.dataset.bind && /\.(date|start|end|kind)$/.test(e.target.dataset.bind)) renderDrawer(); });
 drawer.addEventListener("toggle", e => { const s = e.target.querySelector("[data-bind]"); if (e.target.open && s) { const [k, i] = s.dataset.bind.split("."); if (k in openItem) openItem[k] = +i; } }, true);
 document.getElementById("main").addEventListener("input", e => {
   const el = e.target.closest("[data-edit]"); if (!el) return;
-  const path = el.dataset.edit; setPath(path, el.innerText.replace(/\n+$/, "")); save();
+  const path = el.dataset.edit; setPath(path, el.innerText.replace(/\n+$/, "")); markDirty();
   const field = drawer.querySelector(`[data-bind="${path}"]`); if (field) field.value = getPath(path);
   if (path.startsWith("site.") || /^pages\.\d+\.title$/.test(path)) renderChrome();
 });
@@ -742,25 +880,24 @@ document.getElementById("main").addEventListener("keydown", e => { if (e.key ===
 document.getElementById("main").addEventListener("focusout", e => { if (e.target.closest && e.target.closest("[data-edit]")) setTimeout(() => { if (!document.activeElement.closest?.("#main [data-edit]")) renderMain(); }, 0); });
 document.getElementById("main").addEventListener("click", e => {
   const fb = e.target.closest("[data-filter]"); if (fb) { scheduleFilter = fb.dataset.filter; renderMain(); return; }
-  if (editing && e.target.closest("[data-edit]") && e.target.closest("a")) e.preventDefault();
+  if (canEdit() && e.target.closest("[data-edit]") && e.target.closest("a")) e.preventDefault();
 });
 document.addEventListener("submit", e => {
   if (e.target.id !== "contactForm") return; e.preventDefault();
   const ok = document.getElementById("cName").value.trim() && /\S+@\S+\.\S+/.test(document.getElementById("cEmail").value);
   document.getElementById("contactResult").textContent = ok ? "This mockup doesn't send messages. On the real site this would reach " + content.site.email + "." : "Add your name and a valid email address.";
 });
-document.getElementById("editToggle").addEventListener("click", () => setEditing(!editing));
+document.getElementById("editToggle").addEventListener("click", () => { if (content) setEditing(!editing); });
 document.getElementById("tabbar").addEventListener("click", e => { if (e.target.closest("#moreBtn")) setMore(!moreOpen); else if (moreOpen) setMore(false); });
 document.getElementById("more").addEventListener("click", e => { if (e.target.closest("[data-more-close], a")) setMore(false); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && moreOpen) setMore(false); });
-window.addEventListener("hashchange", () => { moreOpen = false; renderChrome(); renderMain(); if (editing && tab === "page") renderDrawer(); window.scrollTo(0, 0); });
+window.addEventListener("hashchange", () => { if (!content) return; moreOpen = false; renderChrome(); renderMain(); if (editing && tab === "page") renderDrawer(); window.scrollTo(0, 0); });
 
 const move = (arr, i, d) => { const j = i + d; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; };
 const curPage = () => content.pages.find(p => p.slug === currentSlug());
 const slugify = s => (s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "page");
 const ACTIONS = {
   close: () => setEditing(false),
-  "tab-data": () => { tab = "data"; }, "tab-reset": () => { tab = "data"; pendingReset = true; },
   "sec-add": () => curPage().sections.push({ heading: "New section", body: "" }),
   "sec-up": i => move(curPage().sections, i, -1), "sec-down": i => move(curPage().sections, i, 1),
   "sec-del": i => curPage().sections.splice(i, 1),
@@ -790,25 +927,53 @@ const ACTIONS = {
     navigator.clipboard.writeText(json).then(() => { msg().textContent = "Copied."; }, () => { exportOpen = true; renderDrawer(); const t = document.getElementById("exportText"); t.focus(); t.select(); msg().textContent = "Copying was blocked. The JSON is selected below; copy it from there."; });
     return "keep";
   },
-  "exp-dl": () => {
-    const url = URL.createObjectURL(new Blob([JSON.stringify(content, null, 2)], { type: "application/json" }));
-    const a = document.createElement("a"); a.href = url; a.download = "inwcc-site-content.json"; document.body.append(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    document.getElementById("expMsg").textContent = "Download started. If nothing downloads here, use Copy JSON."; return "keep";
+  "exp-dl": () => { download(content, "inwcc-site-content.json"); document.getElementById("expMsg").textContent = "Download started. If nothing downloads here, use Copy JSON."; return "keep"; },
+  save: () => { saveSite(); return "keep"; },
+  discard: () => { pendingDiscard = true; }, "discard-no": () => { pendingDiscard = false; },
+  "discard-yes": () => { pendingDiscard = false; reloadLatest(); return "keep"; },
+  reload: () => { reloadLatest(); return "keep"; },
+  "conflict-dl": () => { download(content, "inwcc-my-changes.json"); return "keep"; },
+  "draft-dl": () => { download(staleDraft.content, "inwcc-unsaved-changes.json"); return "keep"; },
+  "draft-drop": () => { staleDraft = null; clearDraft(); },
+  signout: () => {
+    writeDraft(); endSession(); dirty = false; signInError = "";
+    if (window.google) google.accounts.id.disableAutoSelect();
+    loadPublished().then(c => { content = c; renderAll(); }, () => {});
   },
-  reset: () => { pendingReset = true; }, "reset-no": () => { pendingReset = false; },
-  "reset-yes": () => { content = clone(ORIGINAL); pendingReset = false; try { localStorage.removeItem(STORE_KEY); saveStatus = "Reset to the original content."; } catch (e) { saveStatus = "Reset. (This browser blocks storage.)"; } }
+  "img-up": (i, b) => {
+    const input = document.createElement("input"); input.type = "file"; input.accept = "image/*";
+    input.onchange = () => { if (input.files[0]) uploadImage(input.files[0], b.dataset.path); };
+    input.click(); return "keep";
+  },
+  "ed-add": () => {
+    const email = document.getElementById("newEditorEmail").value.trim().toLowerCase();
+    if (!/^[^@\s"<>]+@[^@\s"<>]+\.[^@\s"<>]+$/.test(email)) { editorsMsg = "Type the editor's Google account email."; return; }
+    if (editorsState.list.some(x => x.email === email)) { editorsMsg = email + " is already an editor."; return; }
+    editorsState.list.push({ email, admin: document.getElementById("newEditorAdmin").checked }); editorsState.dirty = true; editorsMsg = "";
+  },
+  "ed-del": i => {
+    const list = editorsState.list;
+    if (list[i].admin && list.filter(y => y.admin).length === 1) { editorsMsg = "At least one editor must stay an admin."; return; }
+    list.splice(i, 1); editorsState.dirty = true; editorsMsg = "";
+  },
+  "ed-save": () => { saveEditors(); return "keep"; }
 };
 drawer.addEventListener("click", e => {
-  const tb = e.target.closest("[data-tab]"); if (tb) { tab = tb.dataset.tab; pendingReset = false; renderDrawer(); return; }
-  const b = e.target.closest("[data-act]"); if (!b) return;
-  const r = ACTIONS[b.dataset.act](b.dataset.i != null ? +b.dataset.i : undefined);
+  const tb = e.target.closest("[data-tab]"); if (tb) { tab = tb.dataset.tab; pendingDiscard = false; renderDrawer(); return; }
+  const b = e.target.closest("[data-act]"); if (!b || b.disabled) return;
+  const r = ACTIONS[b.dataset.act](b.dataset.i != null ? +b.dataset.i : undefined, b);
   if (r === "keep") return;
-  if (!/^(close|reset|reset-no|reset-yes|exp-show|tab-data|tab-reset)$/.test(b.dataset.act)) save();
+  if (/^(sec|pg|sch|news|ev|rate)-/.test(b.dataset.act) && b.dataset.act !== "pg-go") markDirty();   // the site's content changed
   if (editing) renderAll();
 });
 
-renderAll();
+/* Start: the published content, then the page. */
+(async () => {
+  try { localStorage.removeItem("inwcc-cms-v1"); } catch (e) {}   // where the mockup kept browser-only edits: retired
+  try { content = await loadPublished(); }
+  catch (e) { document.getElementById("main").innerHTML = `<p class="sheet">The club's pages couldn't be loaded. Check your connection and reload.</p>`; return; }
+  renderAll();
+})();
 /* Offline: sw.js keeps the page, its icons and fonts, so the home-screen app opens without a connection (only over http(s)). */
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
