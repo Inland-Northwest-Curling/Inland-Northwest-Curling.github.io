@@ -7,8 +7,8 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <!-- Installable web app: the manifest (Android / desktop Chrome), the apple-* metas and touch icon (iOS home screen). The status bar takes the header's color. -->
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#13202f" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" id="themeLight" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" id="themeDark" content="#13202f" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -17,7 +17,8 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=Saira+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap">
+<!-- The theme's three fonts; renderChrome sets this address from Look's choices (FONT_LIST). -->
+<link rel="stylesheet" id="themeFonts" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Saira+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
 <style>
 /* Layout: one column of sheets of ice; a sticky header, a scrolling nav strip, the page; the editor is a drawer on the right, beside the page (a full-screen sheet on a phone). */
 :root {
@@ -38,6 +39,8 @@
   --body: "Source Sans 3", "Segoe UI", system-ui, -apple-system, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --radius: 6px;
+  --text-scale: 1;        /* Look's text size: every rem size follows it */
+  --logo-h: 40px;
   --gutter-l: max(16px, env(safe-area-inset-left, 0px));
   --gutter-r: max(16px, env(safe-area-inset-right, 0px));
 }
@@ -55,8 +58,8 @@
 }
 [hidden] { display: none !important; }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--ice); color: var(--ink); font: 400 17px/1.55 var(--body); overflow-x: hidden; }
+html { -webkit-text-size-adjust: 100%; font-size: calc(var(--text-scale) * 100%); }
+body { margin: 0; background: var(--ice); color: var(--ink); font: 400 1.0625rem/1.55 var(--body); overflow-x: hidden; }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--surface); }
 a { color: var(--blue); text-underline-offset: 2px; }
 img { max-width: 100%; height: auto; }
@@ -86,6 +89,7 @@ header.site { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20;
 .brand { display: flex; align-items: center; gap: .65rem; text-decoration: none; color: var(--ink); min-width: 0; flex: 1; }
 .house { width: 40px; height: 40px; border-radius: 50%; flex: none; position: relative;
   background: radial-gradient(circle, var(--surface) 0 12%, var(--red) 12.5% 33%, var(--surface) 33.5% 54%, var(--blue) 54.5% 100%); }
+.logo { height: var(--logo-h); width: auto; max-width: 200px; object-fit: contain; flex: none; }
 .brand-text { min-width: 0; }
 .brand-name { font: 700 1.25rem/1 var(--display); letter-spacing: .02em; display: block; }
 .brand-sub { font-size: .8rem; color: var(--muted); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -280,7 +284,7 @@ a, button, summary, label { touch-action: manipulation; }
 <header class="site">
   <div class="wrap bar">
     <a class="brand" href="#home" aria-label="Home">
-      <span class="house" aria-hidden="true"></span>
+      <span class="house" id="brandRings" aria-hidden="true"></span><img class="logo" id="brandLogo" alt="" hidden>
       <span class="brand-text"><span class="brand-name" id="brandName"></span><span class="brand-sub" id="brandSub"></span></span>
     </a>
     <button class="btn small" id="editToggle" type="button" hidden>Edit site</button>
@@ -549,10 +553,52 @@ function currentSlug() {
   const h = location.hash.slice(1);
   return content.pages.some(p => p.slug === h) ? h : (content.pages[0] || {}).slug;
 }
+/* ---- the theme (Look): site.theme ----
+   Its colors, fonts and sizes become one style element after the stylesheet, on the stylesheet's own selectors, so
+   they replace its defaults (the same values, shown until the content loads). Light and dark each have their own
+   colors; the two accents are shared, dark mode lightening them (the stylesheet's --red / --blue). darkMode: "auto"
+   follows the device, "light" or "dark" always that one. */
+const THEME_DEFAULT = {"accent": "#c8202f", "second": "#1f5fa8", "light": {"background": "#f2f6f9", "surface": "#ffffff", "text": "#13233a", "muted": "#56677c", "line": "#d5e0e9", "highlight": "#e6eef4", "onAccent": "#ffffff", "noticeBg": "#fff4d6", "noticeText": "#6b4b00"}, "dark": {"background": "#0c1520", "surface": "#13202f", "text": "#e5edf5", "muted": "#98a9bd", "line": "#243548", "highlight": "#182839", "onAccent": "#0c1520", "noticeBg": "#3a2e0e", "noticeText": "#f5dc9a"}, "darkMode": "auto", "fonts": {"headings": "Saira Condensed", "body": "Source Sans 3", "numbers": "IBM Plex Mono"}, "textSize": "100", "corners": "6", "logoHeight": "40"};   // the club's original look: Reset the look
+const COLOR_VARS = { background: "--ice", surface: "--surface", text: "--ink", muted: "--muted", line: "--line", highlight: "--pebble", onAccent: "--on-accent", noticeBg: "--warn-bg", noticeText: "--warn-ink" };
+const COLOR_NAMES = { background: "Page background", surface: "Cards and header", text: "Text", muted: "Quiet text", line: "Lines and borders", highlight: "Highlights", onAccent: "Text on accent buttons", noticeBg: "Notice background", noticeText: "Notice text" };
+/* The fonts Look offers (Google Fonts): each its kind (the fallback while it loads) and the weights the site uses
+   that it has - a missing weight is drawn from the nearest. */
+const FALLBACK = { sans: "system-ui, sans-serif", condensed: '"Arial Narrow", sans-serif', serif: "Georgia, serif", mono: "ui-monospace, Menlo, monospace" };
+const FONT_LIST = {
+  "Saira Condensed": ["condensed", "600;700"], "Barlow Condensed": ["condensed", "400;600;700"], "Oswald": ["condensed", "400;600;700"],
+  "Roboto Condensed": ["condensed", "400;600;700"], "Archivo Narrow": ["condensed", "400;600;700"], "Bebas Neue": ["condensed", ""],
+  "Source Sans 3": ["sans", "400;600;700"], "Inter": ["sans", "400;600;700"], "Open Sans": ["sans", "400;600;700"], "Roboto": ["sans", "400;600;700"],
+  "Lato": ["sans", "400;700"], "Montserrat": ["sans", "400;600;700"], "Nunito": ["sans", "400;600;700"], "Work Sans": ["sans", "400;600;700"], "Rubik": ["sans", "400;600;700"],
+  "Merriweather": ["serif", "400;700"], "Playfair Display": ["serif", "400;600;700"], "Libre Baskerville": ["serif", "400;700"], "Arvo": ["serif", "400;700"],
+  "IBM Plex Mono": ["mono", "400;500;600;700"], "Roboto Mono": ["mono", "400;500;600;700"], "JetBrains Mono": ["mono", "400;500;600;700"], "Space Mono": ["mono", "400;700"]
+};
+const fontStack = name => `"${name}", ${FALLBACK[(FONT_LIST[name] || ["sans"])[0]]}`;
+function applyTheme(t) {
+  const vars = c => Object.entries(COLOR_VARS).map(([k, v]) => `${v}: ${c[k]};`).join(" ");
+  const L = vars(t.light) + " --red: var(--brand-red); --blue: var(--brand-blue); color-scheme: light;";
+  const D = vars(t.dark) + " --red: color-mix(in oklab, var(--brand-red) 72%, white); --blue: color-mix(in oklab, var(--brand-blue) 65%, white); color-scheme: dark;";
+  const base = `--brand-red: ${t.accent}; --brand-blue: ${t.second}; --display: ${fontStack(t.fonts.headings)}; --body: ${fontStack(t.fonts.body)}; ` +
+    `--mono: ${fontStack(t.fonts.numbers)}; --radius: ${+t.corners}px; --text-scale: ${+t.textSize / 100}; --logo-h: ${+t.logoHeight}px;`;
+  const night = `@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { ${t.darkMode === "light" ? L : D} } }`;
+  const css = t.darkMode === "dark" ? `:root { ${base} ${D} } ${night}`
+    : `:root { ${base} ${L} } ${night}` + (t.darkMode === "auto" ? ` :root[data-theme="dark"] { ${D} }` : "");
+  let el = document.getElementById("themeStyle");
+  if (!el) { el = document.createElement("style"); el.id = "themeStyle"; document.head.append(el); }
+  if (el.textContent !== css) el.textContent = css;
+  // the phone's status bar takes the header's color
+  document.getElementById("themeLight").content = (t.darkMode === "dark" ? t.dark : t.light).surface;
+  document.getElementById("themeDark").content = (t.darkMode === "light" ? t.light : t.dark).surface;
+  const fams = [...new Set([t.fonts.headings, t.fonts.body, t.fonts.numbers])].map(n => "family=" + n.replace(/ /g, "+") + ((FONT_LIST[n] || [])[1] ? ":wght@" + FONT_LIST[n][1] : ""));
+  const href = "https://fonts.googleapis.com/css2?" + fams.join("&") + "&display=swap";
+  const link = document.getElementById("themeFonts"); if (link.href !== href) link.href = href;
+  const logo = document.getElementById("brandLogo");
+  if (t.logo) { const src = imgSrc(t.logo); if (logo.getAttribute("src") !== src) logo.src = src; }
+  logo.hidden = !t.logo; document.getElementById("brandRings").hidden = !!t.logo;
+}
+
 function renderChrome() {
   const s = content.site;
-  document.documentElement.style.setProperty("--brand-red", s.colors.red);
-  document.documentElement.style.setProperty("--brand-blue", s.colors.blue);
+  applyTheme(s.theme);
   document.getElementById("brandName").textContent = s.logoText;
   document.getElementById("brandSub").textContent = s.name;
   document.title = s.name;
@@ -733,26 +779,26 @@ const imageField = path => f(path, "Image address (optional)", "url") +
 const MARKUP_HINT = `<p class="hint">Blank line starts a new paragraph. Start a line with "- " for a list, "## " for a subheading. Links: [text](https://...). Bold: **text**.</p>`;
 
 /* The home page's own pieces (content.home): the buttons under the about text, then each card - shown or hidden,
-   its heading and text. The club name, tagline and about text are in Look & contact; the cards' entries come from
+   its heading and text. The club name, tagline and about text are in Look; the cards' entries come from
    their tabs (Schedule, News), the press links are edited here. */
 const homeEditor = () => {
   const h = content.home, card = (key, title, body) => `<div class="card"><p class="label">${title}</p>${f(`home.${key}.show`, "Show on the home page", "checkbox")}${body}</div>`;
-  return `<p class="hint">The club name, tagline and about text are in Look & contact.</p>
+  return `<p class="hint">The club name, tagline and about text are in Look.</p>
     <div class="card"><p class="label">Buttons</p><p class="hint">Under the about text; the first is highlighted. A link is a page (#schedule) or a web address.</p>
       ${h.buttons.map((b, i) => `<div class="row">${f(`home.buttons.${i}.label`, "Text")}${f(`home.buttons.${i}.link`, "Link")}</div>
         <div class="row">${act("home-btn-up", "Up", `data-i="${i}"`)}${act("home-btn-down", "Down", `data-i="${i}"`)}${act("home-btn-del", "Delete button", `data-i="${i}"`, "danger")}</div>`).join("")}
       <div>${act("home-btn-add", "Add button")}</div></div>
     ${card("nextIce", "Next ice time", `<p class="hint">The next entry from the Schedule tab.</p>`)}
-    ${card("venue", "Where we curl", `${f("home.venue.label", "Heading")}${f("home.venue.note", "Note under the address")}<p class="hint">The venue and address are in Look & contact.</p>`)}
+    ${card("venue", "Where we curl", `${f("home.venue.label", "Heading")}${f("home.venue.note", "Note under the address")}<p class="hint">The venue and address are in Contact.</p>`)}
     ${card("news", "Latest news", `${f("home.news.label", "Heading")}${f("home.news.count", "How many posts", "number", 'min="1" max="20"')}`)}
     ${card("press", "In the news", `${f("home.press.label", "Heading")}${f("home.press.count", "How many links", "number", 'min="1" max="20"')}
       ${content.press.map((x, i) => `<details class="card"><summary>${esc(x.title || "Untitled")}</summary>${f(`press.${i}.title`, "Title")}${f(`press.${i}.source`, "Source")}${f(`press.${i}.url`, "Link", "url")}
         <div class="row">${act("press-up", "Up", `data-i="${i}"`)}${act("press-down", "Down", `data-i="${i}"`)}${act("press-del", "Delete link", `data-i="${i}"`, "danger")}</div></details>`).join("")}
       <div>${act("press-add", "Add link")}</div>`)}
-    ${card("support", "Support the club", `${f("home.support.label", "Heading")}${f("home.support.text", "Text", "textarea", 'style="min-height:4rem"')}${f("home.support.button", "Button text")}<p class="hint">The button goes to the Donate link in Look & contact.</p>`)}`;
+    ${card("support", "Support the club", `${f("home.support.label", "Heading")}${f("home.support.text", "Text", "textarea", 'style="min-height:4rem"')}${f("home.support.button", "Button text")}<p class="hint">The button goes to the Donate link in Contact.</p>`)}`;
 };
 
-const TABS = { page: "This page", pages: "Pages", schedule: "Schedule", news: "News", events: "Events", rates: "Rates", look: "Look & contact", data: "Export" };
+const TABS = { page: "This page", pages: "Pages", schedule: "Schedule", news: "News", events: "Events", rates: "Rates", look: "Look", contact: "Contact", data: "Export" };
 const tabsShown = () => editorsState ? { ...TABS, editors: "Editors" } : TABS;   // Editors: admins only
 const EDITORS = {
   page() {
@@ -804,12 +850,27 @@ const EDITORS = {
       </tbody></table></div>${act("rate-add", "Add row", "", "primary")}`;
   },
   look() {
+    const t = content.site.theme, T = "site.theme.";
+    const color = (path, label) => { const id = "f-" + path.replace(/\./g, "-");
+      return `<div class="field"><label for="${id}">${label}</label><input id="${id}" class="swatch" type="color" data-bind="${path}" value="${esc(getPath(path))}"></div>`; };
+    const fonts = Object.fromEntries(Object.entries(FONT_LIST).map(([n, [k]]) => [n, `${n} (${k})`]));
+    const palette = mode => `<div class="row">${Object.entries(COLOR_NAMES).map(([k, l]) => color(`${T}${mode}.${k}`, l)).join("")}</div>`;
     return `<div class="card"><p class="label">Club</p>${f("site.logoText", "Logo text")}${f("site.name", "Club name")}${f("site.tagline", "Tagline")}${f("site.about", "About the club", "textarea")}</div>
-      <div class="card"><p class="label">Colors</p><div class="row">
-        <div class="field"><label for="f-site-colors-red">Accent (the button)</label><input id="f-site-colors-red" class="swatch" type="color" data-bind="site.colors.red" value="${esc(content.site.colors.red)}"></div>
-        <div class="field"><label for="f-site-colors-blue">Second color (the rings)</label><input id="f-site-colors-blue" class="swatch" type="color" data-bind="site.colors.blue" value="${esc(content.site.colors.blue)}"></div></div>
+      <div class="card"><p class="label">Logo</p><p class="hint">Shown left of the logo text in place of the rings. A wide or square image with a see-through background works best.</p>
+        ${imageField(T + "logo")}${t.logo ? act("logo-del", "Remove logo (back to the rings)", "", "danger") : ""}
+        ${sel(T + "logoHeight", "Logo size", { 32: "Small", 40: "Medium", 48: "Large", 56: "Larger", 64: "Largest" })}</div>
+      <div class="card"><p class="label">Accent colors</p><div class="row">${color(T + "accent", "Accent (buttons, the house's center)")}${color(T + "second", "Second color (dates, the rings)")}</div>
         <p class="hint">Dark mode lightens both automatically so they stay readable.</p></div>
-      <div class="card"><p class="label">Contact</p>${f("site.email", "Email", "email")}${f("site.phone", "Phone")}${f("site.phoneNote", "Phone note")}${f("site.venue.name", "Venue")}${f("site.venue.address", "Address")}${f("site.donateUrl", "Donate link", "url")}</div>
+      <div class="card"><p class="label">Light colors</p>${palette("light")}</div>
+      <div class="card"><p class="label">Dark mode</p>${sel(T + "darkMode", "When", { auto: "Follow the device's setting", light: "Never (always light)", dark: "Always dark" })}
+        ${t.darkMode === "light" ? "" : `<p class="label">Dark colors</p>${palette("dark")}`}</div>
+      <div class="card"><p class="label">Fonts</p>${sel(T + "fonts.headings", "Headings", fonts)}${sel(T + "fonts.body", "Text", fonts)}${sel(T + "fonts.numbers", "Times and prices", fonts)}
+        ${sel(T + "textSize", "Text size", { 85: "Smaller", 92: "Small", 100: "Normal", 110: "Large", 120: "Larger" })}</div>
+      <div class="card"><p class="label">Shape</p>${sel(T + "corners", "Corners", { 0: "Square", 3: "Slightly rounded", 6: "Rounded", 10: "More rounded", 16: "Round" })}</div>
+      <div class="card"><p class="label">Start over</p><p class="hint">Puts every color, font and size back to the club's original look (the logo stays).</p>${act("theme-reset", "Reset the look")}</div>`;
+  },
+  contact() {
+    return `<div class="card"><p class="label">Contact</p>${f("site.email", "Email", "email")}${f("site.phone", "Phone")}${f("site.phoneNote", "Phone note")}${f("site.venue.name", "Venue")}${f("site.venue.address", "Address")}${f("site.donateUrl", "Donate link", "url")}</div>
       <div class="card"><p class="label">Social links</p>${content.site.social.map((s, i) => `<div class="row">${f(`site.social.${i}.label`, "Name")}${f(`site.social.${i}.url`, "Link", "url")}</div>`).join("")}</div>`;
   },
   data() {
@@ -908,7 +969,7 @@ drawer.addEventListener("input", e => {
   setPath(path, e.target.type === "checkbox" ? e.target.checked : e.target.value);
   markDirty(); softRender();
 });
-drawer.addEventListener("change", e => { if (e.target.dataset.bind && /\.(date|start|end|kind)$/.test(e.target.dataset.bind)) renderDrawer(); });
+drawer.addEventListener("change", e => { if (e.target.dataset.bind && /\.(date|start|end|kind|darkMode)$/.test(e.target.dataset.bind)) renderDrawer(); });
 drawer.addEventListener("toggle", e => { const s = e.target.querySelector("[data-bind]"); if (e.target.open && s) { const [k, i] = s.dataset.bind.split("."); if (k in openItem) openItem[k] = +i; } }, true);
 document.getElementById("main").addEventListener("input", e => {
   const el = e.target.closest("[data-edit]"); if (!el) return;
@@ -938,6 +999,8 @@ const curPage = () => content.pages.find(p => p.slug === currentSlug());
 const slugify = s => (s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "page");
 const ACTIONS = {
   close: () => setEditing(false),
+  "logo-del": () => { content.site.theme.logo = ""; },
+  "theme-reset": () => { content.site.theme = { ...clone(THEME_DEFAULT), logo: content.site.theme.logo }; },
   "home-btn-add": () => content.home.buttons.push({ label: "New button", link: "#home" }),
   "home-btn-up": i => move(content.home.buttons, i, -1), "home-btn-down": i => move(content.home.buttons, i, 1),
   "home-btn-del": i => content.home.buttons.splice(i, 1),
@@ -1010,7 +1073,7 @@ drawer.addEventListener("click", e => {
   const b = e.target.closest("[data-act]"); if (!b || b.disabled) return;
   const r = ACTIONS[b.dataset.act](b.dataset.i != null ? +b.dataset.i : undefined, b);
   if (r === "keep") return;
-  if (/^(sec|pg|sch|news|ev|rate|home|press)-/.test(b.dataset.act) && b.dataset.act !== "pg-go") markDirty();   // the site's content changed
+  if (/^(sec|pg|sch|news|ev|rate|home|press|logo|theme)-/.test(b.dataset.act) && b.dataset.act !== "pg-go") markDirty();   // the site's content changed
   if (editing) renderAll();
 });
 

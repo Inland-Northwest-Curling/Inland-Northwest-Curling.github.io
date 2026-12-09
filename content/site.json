@@ -3,10 +3,6 @@
     "name": "Inland Northwest Curling Club",
     "logoText": "INWCC",
     "tagline": "Advancing Curling in the Spokane and Coeur d'Alene Area",
-    "colors": {
-      "red": "#c8202f",
-      "blue": "#1f5fa8"
-    },
     "email": "info@inwcurling.com",
     "phone": "815-530-5669",
     "phoneNote": "Matt Almon (listed on the 2026 Spring League post)",
@@ -29,7 +25,43 @@
         "url": "https://twitter.com/inland_club"
       }
     ],
-    "about": "Inland Northwest Curling Club is an organization committed to teaching, promoting encouraging the good sportsmanship of curling to people of all ages and physical abilities. We are working to create programs for youth and adults to experience the great sport of curling. We host Learn to Curls, open and beginner leagues, as well as private events."
+    "about": "Inland Northwest Curling Club is an organization committed to teaching, promoting encouraging the good sportsmanship of curling to people of all ages and physical abilities. We are working to create programs for youth and adults to experience the great sport of curling. We host Learn to Curls, open and beginner leagues, as well as private events.",
+    "theme": {
+      "accent": "#c8202f",
+      "second": "#1f5fa8",
+      "light": {
+        "background": "#f2f6f9",
+        "surface": "#ffffff",
+        "text": "#13233a",
+        "muted": "#56677c",
+        "line": "#d5e0e9",
+        "highlight": "#e6eef4",
+        "onAccent": "#ffffff",
+        "noticeBg": "#fff4d6",
+        "noticeText": "#6b4b00"
+      },
+      "dark": {
+        "background": "#0c1520",
+        "surface": "#13202f",
+        "text": "#e5edf5",
+        "muted": "#98a9bd",
+        "line": "#243548",
+        "highlight": "#182839",
+        "onAccent": "#0c1520",
+        "noticeBg": "#3a2e0e",
+        "noticeText": "#f5dc9a"
+      },
+      "darkMode": "auto",
+      "fonts": {
+        "headings": "Saira Condensed",
+        "body": "Source Sans 3",
+        "numbers": "IBM Plex Mono"
+      },
+      "textSize": "100",
+      "corners": "6",
+      "logo": "",
+      "logoHeight": "40"
+    }
   },
   "home": {
     "buttons": [
