@@ -278,7 +278,7 @@
           "colWhat": "What",
           "colPrice": "Price",
           "colNotes": "Notes",
-          "note": ""
+          "note": "Questions about payment & fees contact: inwcctreasurer@gmail.com; Questions about Leagues, L2C, Events contact:"
         }
       ],
       "showTitle": true,
@@ -495,17 +495,22 @@
     {
       "item": "Group event, 16 people, 2 hours",
       "price": "$800",
-      "notes": "Learn to curl and a short game"
+      "notes": "Learn to curl and a short game; check Frontier Arena calendar for availability"
     },
     {
       "item": "Group event, each additional hour",
       "price": "$400",
-      "notes": ""
+      "notes": "Pending availability of the arena"
     },
     {
       "item": "Group event, each additional sheet",
       "price": "$300",
       "notes": "Each sheet supports eight more people (32 people for 2 hours: $1400)"
+    },
+    {
+      "item": "Learn to Curl",
+      "price": "$25",
+      "notes": "Next Feb. 27th 6:30-8:30pm"
     }
   ],
   "minutes": [
