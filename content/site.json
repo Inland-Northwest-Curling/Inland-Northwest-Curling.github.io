@@ -310,17 +310,10 @@
     {
       "slug": "schedule",
       "type": "page",
-      "title": "Schedule & Events",
+      "title": "Schedule for INWCC",
       "nav": true,
-      "intro": "League nights, bonspiels, Learn to Curls and other ice times. Spectators are welcome to come out any week during the season.",
+      "intro": "League nights, Bonspiels, Learn to Curls and other ice times. Spectators are welcome to come out any week during the season.",
       "sections": [
-        {
-          "type": "eventsList",
-          "show": true,
-          "width": "full",
-          "heading": "Events",
-          "intro": "Bonspiels, Learn to Curls, training and other curling events in the Inland Northwest area (including the Pacific Northwest Curling Association, Montana, Idaho and British Columbia)."
-        },
         {
           "type": "scheduleList",
           "show": true,
@@ -332,24 +325,6 @@
           "colNotes": "Notes",
           "heading": "Ice times",
           "past": "year"
-        },
-        {
-          "type": "text",
-          "show": true,
-          "width": "full",
-          "label": "",
-          "heading": "12th Annual Panhandle Bonspiel",
-          "body": "**April 24 & 25th, 2026 @ Frontier Ice Arena**\n\n- Three game guarantee\n- Dinner Provided Friday & Saturday Night",
-          "image": "https://inwcurling.com/wp-content/uploads/2026/01/Flyer-Bonspiel-2026-683x1024.png"
-        },
-        {
-          "type": "text",
-          "show": true,
-          "width": "full",
-          "label": "",
-          "heading": "What is a bonspiel?",
-          "body": "A bonspiel is a curling tournament and is sometimes shortened to spiel. The Panhandle, like many other bonspiels, is held over a weekend with games on Friday, Saturday (and maybe Sunday, depending on registration).\n\nBonspiels typically guarantee a minimum number of games that you'll get to play over the weekend (although it may be more depending on which games you win and lose). This is typically achieved by having multiple brackets (teams with no losses stay in the A bracket, with B and C (and sometimes D) brackets for teams with losses). The Panhandle has a three game guarantee.\n\nThe Panhandle is an open bonspiel, meaning that teams with any composition can play in it. If you're looking for a team for the Panhandle or any other bonspiel, the Inland NW Curlers group on Facebook would be a great way to find one!",
-          "image": ""
         }
       ],
       "showTitle": true,
