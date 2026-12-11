@@ -238,11 +238,20 @@
         {
           "type": "action",
           "show": true,
-          "width": "full",
+          "width": "half",
           "label": "World Bonspiels",
           "text": "Bonspiels across the World",
           "button": "Curl Anywhere",
           "link": "https://www.bonspiels.net/"
+        },
+        {
+          "type": "action",
+          "show": true,
+          "width": "half",
+          "label": "PNWCA",
+          "text": "The Pacific Northwest Curling Association",
+          "button": "Whats Local",
+          "link": "https://pnwcurling.org/"
         }
       ],
       "showTitle": true,
