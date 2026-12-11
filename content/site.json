@@ -498,6 +498,18 @@
       "fee": "",
       "link": "",
       "body": ""
+    },
+    {
+      "type": "other",
+      "where": "YaYa Brewing Company (Spokane Valley)",
+      "name": "INWCC Board Meeting",
+      "start": "2027-01-04",
+      "from": "17:00",
+      "to": "20:00",
+      "fee": "",
+      "link": "",
+      "note": "All club members welcome",
+      "body": ""
     }
   ],
   "schedule": [],
