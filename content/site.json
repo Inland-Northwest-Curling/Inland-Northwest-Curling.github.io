@@ -234,6 +234,15 @@
           "text": "Bonspiels across British Columbia",
           "button": "Curl BC",
           "link": "https://curlbc.ca/calendar/"
+        },
+        {
+          "type": "action",
+          "show": true,
+          "width": "full",
+          "label": "World Bonspiels",
+          "text": "Bonspiels across the World",
+          "button": "Curl Anywhere",
+          "link": "https://www.bonspiels.net/"
         }
       ],
       "showTitle": true,
