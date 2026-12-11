@@ -128,6 +128,11 @@
           "count": "5"
         },
         {
+          "type": "nextIce",
+          "show": true,
+          "width": "half"
+        },
+        {
           "type": "action",
           "show": true,
           "width": "full",
@@ -173,6 +178,22 @@
           "width": "half"
         }
       ]
+    },
+    {
+      "slug": "news",
+      "type": "page",
+      "title": "News",
+      "nav": true,
+      "intro": "",
+      "sections": [
+        {
+          "type": "newsList",
+          "show": true,
+          "width": "full"
+        }
+      ],
+      "showTitle": true,
+      "icon": "news"
     },
     {
       "slug": "leagues",
@@ -258,6 +279,35 @@
       "icon": "text"
     },
     {
+      "slug": "learn",
+      "type": "page",
+      "title": "Learning to Curls & Events",
+      "nav": true,
+      "intro": "We are subject to the availability of  Frontier Ice Arena. We do our best to offer as much as we can.",
+      "sections": [
+        {
+          "type": "text",
+          "show": true,
+          "width": "full",
+          "label": "",
+          "heading": "Learn to Curls",
+          "body": "During the year we work hard to get as much ice time for L2C and open curling as possible, but we can only offer times when they are offered to us. \n\nOur next opportunity is Saturday February 27th 8:30 - 10:30pm\n\n[RegistrationLink](https://forms.gle/ZCXVAKr9fQVjsD4GA)\n",
+          "image": ""
+        },
+        {
+          "type": "text",
+          "show": true,
+          "width": "full",
+          "label": "",
+          "heading": "Group Events",
+          "body": "We can host your group up to 32 people for a two hour session where you will learn to curl and get some time playing a short game. Rates are $800 for a group of 16 (two sheets of curling)  for two hours and $400 for each additional hour. If your group is bigger than 16, we charge an additional $300 per sheet of ice, each sheet can support eight more people. So if you had a group of 32 people for a two hour session, the price would be $1400.\n\nAvailability of group sessions are limited by ice time at Frontier Ice Arena, you can view their [calendar here](https://www.frontiericearena.org/). So as much advance notice as possible for us to coordinate times that can work with your group is recommended. \n\nFor more information contact inwcurling@gmail.com.",
+          "image": ""
+        }
+      ],
+      "showTitle": true,
+      "icon": "home"
+    },
+    {
       "slug": "schedule",
       "type": "page",
       "title": "Schedule & Events",
@@ -306,35 +356,6 @@
       "icon": "schedule"
     },
     {
-      "slug": "learn",
-      "type": "page",
-      "title": "Learning to Curls & Events",
-      "nav": true,
-      "intro": "We are subject to the availability of  Frontier Ice Arena. We do our best to offer as much as we can.",
-      "sections": [
-        {
-          "type": "text",
-          "show": true,
-          "width": "full",
-          "label": "",
-          "heading": "Learn to Curls",
-          "body": "During the year we work hard to get as much ice time for L2C and open curling as possible, but we can only offer times when they are offered to us. \n\nOur next opportunity is Saturday February 27th 8:30 - 10:30pm\n\n[RegistrationLink](https://forms.gle/ZCXVAKr9fQVjsD4GA)\n",
-          "image": ""
-        },
-        {
-          "type": "text",
-          "show": true,
-          "width": "full",
-          "label": "",
-          "heading": "Group Events",
-          "body": "We can host your group from 16-32 people for a two hour session where you will learn to curl and get some time playing a short game. Rates are $750 for a group of 16 for two hours and $350 for each additional hour. If your group is bigger than 16, we charge an additional $200 per sheet of ice, each sheet can support eight more people. So if you had a group of 32 people for a two hour session, the price would be $1150.\n\nAvailability of group sessions are limited by ice time at Frontier Ice Arena, so as much advance notice as possible for us to coordinate times that can work with your group is recommended. For more information contact info@inwcurling.com.",
-          "image": ""
-        }
-      ],
-      "showTitle": true,
-      "icon": "home"
-    },
-    {
       "slug": "rates",
       "type": "page",
       "title": "Membership & Rates",
@@ -353,22 +374,6 @@
       ],
       "showTitle": true,
       "icon": "rates"
-    },
-    {
-      "slug": "news",
-      "type": "page",
-      "title": "News",
-      "nav": true,
-      "intro": "",
-      "sections": [
-        {
-          "type": "newsList",
-          "show": true,
-          "width": "full"
-        }
-      ],
-      "showTitle": true,
-      "icon": "news"
     },
     {
       "slug": "contact",
@@ -522,6 +527,19 @@
       "time": "Apr 28 5:00 pm - Apr 30 12:00 pm",
       "note": "",
       "body": "Four games guaranteed. Dinner Provided Friday & Saturday Night."
+    },
+    {
+      "type": "learn",
+      "where": "Frontier Ice Arena",
+      "name": "Learn to Curl (Open Curling)",
+      "start": "2027-02-27",
+      "from": "20:03",
+      "to": "22:30",
+      "spots": "",
+      "fee": "$25",
+      "link": "https://docs.google.com/forms/d/1D3yobfOJt-DCOsrTqm7XGvtrot8mCnsKYA8KZirVvmc/edit",
+      "note": "",
+      "body": ""
     }
   ],
   "schedule": [],
