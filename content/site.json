@@ -59,7 +59,7 @@
       },
       "textSize": "100",
       "corners": "6",
-      "logo": "",
+      "logo": "content/images/2026-12-11-inwcc-66e39d.png",
       "logoHeight": "40"
     },
     "layout": {
@@ -118,7 +118,7 @@
           "show": true,
           "width": "half",
           "label": "Latest news",
-          "count": 3
+          "count": "5"
         },
         {
           "type": "press",
@@ -177,45 +177,54 @@
     {
       "slug": "leagues",
       "type": "page",
-      "title": "Leagues",
+      "title": "Leagues & Bonspiels",
       "nav": true,
-      "intro": "Thursday nights at Frontier Ice Arena in Coeur d'Alene.",
+      "intro": "Thursday nights at Frontier Ice Arena in Coeur d'Alene each Fall and Spring",
       "sections": [
         {
           "type": "text",
           "show": true,
-          "width": "full",
+          "width": "half",
           "label": "",
-          "heading": "Registration",
-          "body": "**Spring 2026 is currently full.**\n\nYou can still register as an individual or team and be placed on a wait list. Just fill out the [Google Form](https://forms.gle/FTG3aCKZniVU8qpV6). If we can get more ice time we will open back up.\n\nDon't have a team or just want to sub? There's a spot for that on the form.",
-          "image": ""
-        },
-        {
-          "type": "text",
-          "show": true,
-          "width": "full",
-          "label": "",
-          "heading": "Schedule",
-          "body": "Starts March 12th, 2026 6:45-10:45 and will run for 8 weeks ending April 30th.\n\n- With 8 teams or fewer: all games from 6:45-8:45 PM\n- With more than 8 teams: some games from 8:45-10:45 PM, with occasional doubleheaders and possible bye weeks\n- Goal: every team plays 8 total matches\n\nTeam schedule will be linked here once registration closes.",
-          "image": ""
-        },
-        {
-          "type": "text",
-          "show": true,
-          "width": "full",
-          "label": "",
-          "heading": "Cost",
-          "body": "$500 per team, plus $50 annual membership per individual.\n\n- Team of 4: $125 each + $50 membership\n- Team of 3: $167 each + $50 membership\n\nAll fees will be collected on March 12 before play begins.",
-          "image": ""
-        },
-        {
-          "type": "text",
-          "show": true,
-          "width": "full",
-          "label": "",
-          "heading": "Standings",
+          "heading": "Standings, Results & Schedule",
           "body": "Link will be posted here once the season starts.",
           "image": ""
+        },
+        {
+          "type": "text",
+          "show": true,
+          "width": "half",
+          "label": "",
+          "heading": "League Information & Registration",
+          "body": "** Our Spring 2027 is registration is now open**\n\nSeason Starts Thursday March 18th - May10th.\n\nLeague is limit to the 16 teams. This season will be divided into two 8 team divisions. One for more experienced curlers and the other for our newer curlers.\n\nEach division will play a 7 week round robin format. Week 8 (May 6th) will be the semifinals for each division. 1 verse 4, 2 verse 3, 5 verse 8, and 6 verse 7.\nMONDAY May 10th will be the finals with the winners of the semis playing each other or those who lost playing each other.\n\nREGISTRATION LINK",
+          "image": ""
+        },
+        {
+          "type": "text",
+          "show": true,
+          "width": "half",
+          "label": "",
+          "heading": "Format",
+          "body": "THURSDAY NIGHTS; Starts March 18th, 2027\n\n8 straight Thursdays plus MONDAY May 10th\nWeeks 1 - 7; March 18th - April 29th; round robin play.\nWeek 8; May 8th; semifinals\nWeek 9; MONDAY May 10th; Championship/Finals\n\nDraw times 6:45 or 8:45\nEach time will have at least 4 of each time slot\n",
+          "image": ""
+        },
+        {
+          "type": "text",
+          "show": true,
+          "width": "half",
+          "label": "",
+          "heading": "Cost",
+          "body": "$600 per team\n\n- Team of 4: $150 each\n- Team of 3: $200 each\n- Possible individual membership $50\n\nAll payments must be paid in full before week one .",
+          "image": ""
+        },
+        {
+          "type": "action",
+          "show": true,
+          "width": "full",
+          "label": "BC Bonspiels",
+          "text": "Bonspiels across British Columbia",
+          "button": "Curl BC",
+          "link": "https://curlbc.ca/calendar/"
         }
       ],
       "showTitle": true,
