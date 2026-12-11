@@ -1,6 +1,6 @@
 {
   "site": {
-    "name": "Inland Northwest Curling Club",
+    "name": "History of Inland Northwest Curling Club",
     "logoText": "INWCC",
     "tagline": "Advancing Curling in the Spokane and Coeur d'Alene Area",
     "email": "inwcurling@gmail.com",
@@ -25,7 +25,7 @@
         "url": "https://twitter.com/inland_club"
       }
     ],
-    "about": "Inland Northwest Curling Club is an organization committed to teaching, promoting, and encouraging the good sportsmanship of curling to people of all ages and physical abilities. We are working to create programs for youth and adults to experience the great sport of curling. We host Learn to Curls, open and beginner leagues, as well as private events.",
+    "about": "INWCC",
     "theme": {
       "accent": "#c8202f",
       "second": "#1f5fa8",
@@ -132,11 +132,6 @@
           "count": "5"
         },
         {
-          "type": "nextIce",
-          "show": true,
-          "width": "half"
-        },
-        {
           "type": "action",
           "show": true,
           "width": "full",
@@ -180,6 +175,17 @@
           "type": "minutesList",
           "show": true,
           "width": "half"
+        },
+        {
+          "type": "clubIntro",
+          "show": true,
+          "width": "full",
+          "buttons": [
+            {
+              "label": "Find out more",
+              "link": "#home"
+            }
+          ]
         }
       ]
     },
