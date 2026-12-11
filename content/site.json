@@ -220,7 +220,16 @@
         {
           "type": "action",
           "show": true,
-          "width": "full",
+          "width": "half",
+          "label": "US Bonspiels",
+          "text": "Bonspiels across the United States",
+          "button": "Curl US",
+          "link": "https://bonspiels.us/"
+        },
+        {
+          "type": "action",
+          "show": true,
+          "width": "half",
           "label": "BC Bonspiels",
           "text": "Bonspiels across British Columbia",
           "button": "Curl BC",
