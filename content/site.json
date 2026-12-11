@@ -474,8 +474,8 @@
   "rates": [
     {
       "item": "League fee, per team",
-      "price": "$500",
-      "notes": "2026 Spring League, 8 matches"
+      "price": "$600",
+      "notes": "2027 Spring League, 9 matches"
     },
     {
       "item": "Annual membership, per individual",
@@ -484,33 +484,28 @@
     },
     {
       "item": "Team of 4, each",
-      "price": "$125 + $50",
+      "price": "$150 + $50",
       "notes": "League share plus membership"
     },
     {
       "item": "Team of 3, each",
-      "price": "$167 + $50",
+      "price": "$200 + $50",
       "notes": "League share plus membership"
     },
     {
       "item": "Group event, 16 people, 2 hours",
-      "price": "$750",
+      "price": "$800",
       "notes": "Learn to curl and a short game"
     },
     {
       "item": "Group event, each additional hour",
-      "price": "$350",
+      "price": "$400",
       "notes": ""
     },
     {
       "item": "Group event, each additional sheet",
-      "price": "$200",
-      "notes": "Each sheet supports eight more people (32 people for 2 hours: $1150)"
-    },
-    {
-      "item": "11th Annual Panhandle Bonspiel (2025)",
-      "price": "$340",
-      "notes": "As listed on the events calendar; the 2026 fee isn't posted"
+      "price": "$300",
+      "notes": "Each sheet supports eight more people (32 people for 2 hours: $1400)"
     }
   ],
   "minutes": [
