@@ -308,9 +308,9 @@
     {
       "slug": "learn",
       "type": "page",
-      "title": "Learning to Curl",
+      "title": "Learning to Curls & Events",
       "nav": true,
-      "intro": "",
+      "intro": "We are subject to the availability of  Frontier Ice Arena. We do our best to offer as much as we can.",
       "sections": [
         {
           "type": "text",
@@ -318,7 +318,7 @@
           "width": "full",
           "label": "",
           "heading": "Learn to Curls",
-          "body": "During our curling season, we try to get a few learn to curl events together to share the sport of curling with the public.\n\nCurrently we do not have any ice time scheduled other than our season and Bonspiel. I promise we are trying our best to provide opportunities.",
+          "body": "During the year we work hard to get as much ice time for L2C and open curling as possible, but we can only offer times when they are offered to us. \n\nOur next opportunity is Saturday February 27th 8:30 - 10:30pm\n\nREGISTRATION LINK (https://forms.gle/ZCXVAKr9fQVjsD4GA)",
           "image": ""
         },
         {
@@ -332,7 +332,7 @@
         }
       ],
       "showTitle": true,
-      "icon": "text"
+      "icon": "home"
     },
     {
       "slug": "rates",
