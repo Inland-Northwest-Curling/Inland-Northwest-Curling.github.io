@@ -92,12 +92,16 @@
           "width": "full",
           "buttons": [
             {
-              "label": "Join a league",
+              "label": "Join a league (March 18th)",
               "link": "#leagues"
             },
             {
               "label": "Learn to Curl  (Feb. 27th)",
               "link": "#learn"
+            },
+            {
+              "label": "Panhandle Bonspield",
+              "link": "#leagues"
             }
           ]
         },
