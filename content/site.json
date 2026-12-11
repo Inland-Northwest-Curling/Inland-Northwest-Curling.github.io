@@ -540,6 +540,48 @@
       "link": "https://docs.google.com/forms/d/1D3yobfOJt-DCOsrTqm7XGvtrot8mCnsKYA8KZirVvmc/edit",
       "note": "",
       "body": ""
+    },
+    {
+      "type": "bonspiel",
+      "where": "Frontier Ice Arena",
+      "name": "13th Annual Panhandle Bonspiel",
+      "start": "2027-04-30",
+      "end": "2027-05-01",
+      "teams": "20",
+      "closes": "",
+      "draws": [],
+      "fee": "$360",
+      "link": "https://forms.gle/deyurWmbBmigzRhB8",
+      "time": "",
+      "note": "",
+      "body": ""
+    },
+    {
+      "type": "league",
+      "where": "Frontier Ice Arena",
+      "name": "2027 Spring Leauge",
+      "start": "2027-03-18",
+      "weeks": "9",
+      "draws": [
+        {
+          "from": "18:45",
+          "to": "20:45",
+          "note": ""
+        },
+        {
+          "from": "20:45",
+          "to": "22:45",
+          "note": ""
+        }
+      ],
+      "changes": {
+        "2027-05-13": {
+          "off": true
+        }
+      },
+      "fee": "$600",
+      "link": "https://forms.gle/DEEW2Br8cubGb6MVA",
+      "body": ""
     }
   ],
   "schedule": [],
