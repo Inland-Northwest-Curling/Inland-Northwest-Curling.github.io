@@ -159,6 +159,15 @@
           "image": ""
         },
         {
+          "type": "text",
+          "show": true,
+          "width": "half",
+          "label": "",
+          "heading": "Board Members",
+          "body": "President - Matt Almon \n                        inwcurling@gmail.com\nVice President - Brandon Glatz (inwleaerntocurl@gmail.com)\n",
+          "image": ""
+        },
+        {
           "type": "minutesList",
           "show": true,
           "width": "half"
