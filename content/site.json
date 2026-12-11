@@ -269,7 +269,7 @@
       "type": "page",
       "title": "Membership & Rates",
       "nav": true,
-      "intro": "Fees as posted on the club's league and group-event pages.",
+      "intro": "Fees as posted as of December 2026, subject to change season by season.",
       "sections": [
         {
           "type": "ratesTable",
@@ -278,7 +278,7 @@
           "colWhat": "What",
           "colPrice": "Price",
           "colNotes": "Notes",
-          "note": "Questions about fees or financial assistance:"
+          "note": ""
         }
       ],
       "showTitle": true,
