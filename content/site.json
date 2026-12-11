@@ -585,6 +585,29 @@
       "fee": "$600",
       "link": "https://forms.gle/DEEW2Br8cubGb6MVA",
       "body": ""
+    },
+    {
+      "type": "league",
+      "where": "Frontier Ice Arena",
+      "name": "2027 Spring Championship Week",
+      "start": "2027-05-10",
+      "weeks": "1",
+      "draws": [
+        {
+          "from": "18:45",
+          "to": "20:45",
+          "note": "Championship week EVERYONE curls"
+        },
+        {
+          "from": "20:45",
+          "to": "22:45",
+          "note": "Championship week EVERYONE curls"
+        }
+      ],
+      "changes": {},
+      "fee": "",
+      "link": "",
+      "body": ""
     }
   ],
   "schedule": [],
