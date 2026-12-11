@@ -25,7 +25,7 @@
         "url": "https://twitter.com/inland_club"
       }
     ],
-    "about": "Inland Northwest Curling Club is an organization committed to teaching, promoting encouraging the good sportsmanship of curling to people of all ages and physical abilities. We are working to create programs for youth and adults to experience the great sport of curling. We host Learn to Curls, open and beginner leagues, as well as private events.",
+    "about": "Inland Northwest Curling Club is an organization committed to teaching, promoting, and encouraging the good sportsmanship of curling to people of all ages and physical abilities. We are working to create programs for youth and adults to experience the great sport of curling. We host Learn to Curls, open and beginner leagues, as well as private events.",
     "theme": {
       "accent": "#c8202f",
       "second": "#1f5fa8",
@@ -92,16 +92,12 @@
           "width": "full",
           "buttons": [
             {
-              "label": "Join a league",
+              "label": "Join a league (registration opens  Jan 11th)",
               "link": "#leagues"
             },
             {
-              "label": "Learn to curl",
+              "label": "Learn to Curl  (Feb. 27th)",
               "link": "#learn"
-            },
-            {
-              "label": "See the schedule",
-              "link": "#schedule"
             }
           ]
         },
@@ -129,7 +125,7 @@
           "show": true,
           "width": "half",
           "label": "In the news",
-          "count": 4
+          "count": "5"
         },
         {
           "type": "action",
@@ -564,19 +560,34 @@
   ],
   "press": [
     {
+      "title": "Meet four regional clubs built around athletic pursuits that may be a little unexpected",
+      "source": "Inlander",
+      "url": "https://www.inlander.com/annualmanual/meet-four-regional-clubs-built-around-athletic-pursuits-that-may-be-a-little-unexpected/article_383b25d1-eee4-4289-a221-bad8decc5cda.html"
+    },
+    {
+      "title": "Creative Curling",
+      "source": "Nspire Magazine",
+      "url": "https://mail.google.com/mail/u/0/?tab=rm&ogbl#inbox/FMfcgzQjhSrwrfZmKGmtVnHlgPQDkmQg"
+    },
+    {
+      "title": "The Inland Northwest Curling Club welcomes players of all skill levels out onto the ice",
+      "source": "Inlander",
+      "url": "https://www.inlander.com/culture/the-inland-northwest-curling-club-welcomes-players-of-all-skill-levels-out-onto-the-ice/article_dab00918-7544-56d7-98a7-26e2dc9ebcf4.html"
+    },
+    {
       "title": "From obscurity to fame: National curling championships this week in Cheney features stars",
       "source": "The Spokesman-Review",
       "url": "https://www.spokesman.com/stories/2020/feb/08/from-obscurity-to-fame-national-curling-championsh/"
     },
     {
-      "title": "WATCH: USA Curling Nationals to bring big money to Spokane this week",
-      "source": "KHQ",
-      "url": "https://www.khq.com/news/watch-usa-curling-nationals-to-bring-big-money-to-spokane/video_561a7220-4a1c-11ea-bd14-ef6f4a6aaab9.html"
-    },
-    {
       "title": "Everything you need to know about the National Curling Championships at EWU",
       "source": "KREM",
       "url": "https://www.krem.com/article/sports/national-curling-championships-ewu-guide/293-1b117f20-7ef8-4b0f-813a-3bdae71cca2b"
+    },
+    {
+      "title": "Spokane named host city for 2020 USA Curling National Championships",
+      "source": "KHQ",
+      "url": "https://www.khq.com/news/spokane-named-host-city-for-2020-usa-curling-national-championships/article_5e7811fe-5646-57bf-abfa-4d803c73a514.html"
     },
     {
       "title": "What is curling? KREM's Joshua Robinson gives a crash course in the sport",
@@ -589,9 +600,9 @@
       "url": "https://www.kxly.com/cheney-to-host-usa-curling-national-championships-for-first-time-ever/"
     },
     {
-      "title": "A League of Your Own: Stone Cold Sliders",
-      "source": "Inlander",
-      "url": "https://www.inlander.com/spokane/stone-cold-sliders/Content?oid=18201450"
+      "title": "Curling club gains steam in second session",
+      "source": "KXLY",
+      "url": "https://www.kxly.com/news/local-news/spokane/curling-club-gains-steam-in-second-session/article_9122b4ad-2648-5d11-921f-c1de8e13581d.html"
     }
   ]
 }
