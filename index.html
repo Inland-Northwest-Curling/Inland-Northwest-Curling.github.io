@@ -183,6 +183,17 @@ main { padding-block: 1.75rem 3rem; }
 .action .btn { margin-top: .8rem; }
 .sheet.text { display: grid; gap: .8rem; align-content: start; }
 .text img { margin-top: .8rem; border-radius: var(--radius); max-width: 100%; height: auto; }
+/* An image with its caption (figureHtml): the image across its column at its own proportions, the caption under it.
+   The Image section has no card round it; Image with text puts the image beside the text once its card has the room
+   (560px: a full-width section on a tablet or computer), else stacked - image, then text. */
+.pic { margin: 0; display: grid; gap: .45rem; align-content: start; }
+.pic img { display: block; border-radius: var(--radius); }
+.pic figcaption { font-size: .9rem; color: var(--muted); }
+.pic-empty { border: 1px dashed var(--line); border-radius: var(--radius); padding: 2rem 1rem; text-align: center; color: var(--muted); font-size: .9rem; }
+.imageText { container-type: inline-size; }
+.imageText .side { display: grid; gap: 1.1rem; }
+.imageText .side-text { display: grid; gap: .8rem; align-content: start; min-width: 0; }
+@container (min-width: 560px) { .imageText .side { grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: start; } }
 .nextIce .when { font: 700 2rem/1 var(--display); color: var(--blue); }
 .list-plain { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
 .list-plain li { display: grid; gap: .1rem; }
@@ -860,8 +871,8 @@ function pageHead(p, pi) {
    (bare: the club intro, the lists). */
 function sectionsHtml(p, pi) {
   return `<div class="grid2 secs">${p.sections.map((x, si) => { const t = SECTION_TYPES[x.type]; if (!t || !x.show) return "";
-    const path = `pages.${pi}.sections.${si}`;
-    return `<section class="${t.bare ? "" : "sheet "}${x.type}"${x.width === "full" ? ' style="grid-column:1/-1"' : ""}>${t.html(x, path)}${t.add && canEdit() ? `<div class="live-row">${addButton(t, path, true)}</div>` : ""}</section>`; }).join("")}</div>`;
+    const path = `pages.${pi}.sections.${si}`, inner = t.html(x, path); if (!inner) return "";   // (an Image with none yet)
+    return `<section class="${t.bare ? "" : "sheet "}${x.type}"${x.width === "full" ? ' style="grid-column:1/-1"' : ""}>${inner}${t.add && canEdit() ? `<div class="live-row">${addButton(t, path, true)}</div>` : ""}</section>`; }).join("")}</div>`;
 }
 function renderMain() {
   const slug = currentSlug();
@@ -900,8 +911,20 @@ const TRASH = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" strok
 const itemRow = (k, i, path, fields, del, delName) => `<div class="item drag" ${dragItem(k, i, path)}>${GRIP}<div class="item-fields">${fields}</div>${act(del, TRASH, `${path ? `data-path="${path}" ` : ""}data-i="${i}" title="${delName}" aria-label="${delName}"`, "danger")}</div>`;
 const dragItem = (k, i, path = "") => `data-move="${k}"${path ? ` data-path="${path}"` : ""} data-i="${i}"`;
 /* An image field: an address typed in, or Upload (shrunk in the browser, committed to content/images/ by the Worker). */
-const imageField = path => f(path, "Image address (optional)", "url") +
+const imageField = (path, label = "Image address (optional)") => f(path, label, "url") +
   `<div class="row">${act("img-up", "Upload an image", `data-path="${path}"` + (busy ? " disabled" : ""))}<span class="hint">or paste an image's web address above.</span></div>`;
+/* An image as a section shows it - one way for all of them (Image, Image with text, a text section's, a news post's).
+   capPath: the caption's place in the content, given by sections that have a caption: it shows under the image and is
+   typed into on the page while editing (empty, then, so there's somewhere to type); alt is the caption (empty when
+   there's none). Without capPath, just the image, as before. With no image, nothing - or, while editing a section
+   that has a caption, a dashed box saying where to add one. The image is the uploaded file itself (1600 px at most),
+   scaled to its column. */
+const figureHtml = (src, caption, capPath) => {
+  const img = src ? `<img src="${esc(imgSrc(src))}" alt="${esc(capPath ? caption || "" : "")}" loading="lazy" onerror="this.remove()">` : "";
+  if (!capPath) return img;
+  if (!src && !canEdit()) return "";
+  return `<figure class="pic">${img || `<div class="pic-empty">No image yet: upload one in the editor.</div>`}${caption || canEdit() ? ed(capPath, "figcaption", "", caption) : ""}</figure>`;
+};
 const MARKUP_HINT = `<p class="hint">Blank line starts a new paragraph. Start a line with "- " for a list, "## " for a subheading. Links: [text](https://...). Bold: **text**.</p>`;
 
 /* The kinds of section a page is built from (page.sections): each one's name in
@@ -912,6 +935,9 @@ const MARKUP_HINT = `<p class="hint">Blank line starts a new paragraph. Start a 
 const linkAttrs = u => { const url = safeUrl(u); return `href="${esc(url)}"` + (url[0] === "#" ? "" : ' target="_blank" rel="noopener"'); };
 const goEvents = `<div>${act("cal-events", "Edit events (Events tab)")}</div>`;
 const listHint = what => `<p class="label">${what}</p>`;
+/* A text section's words - small heading, heading, text - drawn and edited one way, for Text and Image with text. */
+const textHtml = (x, path) => `${x.label ? `<p class="label">${esc(x.label)}</p>` : ""}${x.heading || canEdit() ? ed(path + ".heading", "h2", "", x.heading) : ""}<div class="prose">${md(x.body)}</div>`;
+const textFields = path => f(path + ".label", "Small heading (optional)") + f(path + ".heading", "Heading") + f(path + ".body", "Text", "textarea", 'style="min-height:7rem"') + MARKUP_HINT;
 const SECTION_TYPES = {
   clubIntro: { name: "Club intro", bare: true, make: { width: "full", buttons: [{ label: "Find out more", link: "#home" }] },
     html: x => { const s = content.site;
@@ -922,8 +948,14 @@ const SECTION_TYPES = {
         return itemRow("btn", i, path + ".buttons", f(`${path}.buttons.${i}.label`, "Button text") + f(`${path}.buttons.${i}.link`, "Link"), "btn-del", "Delete button"); }).join("")}` ,
     add: { act: "btn-add", label: "Add button", path: ".buttons" } },
   text: { name: "Text", make: { width: "full", label: "", heading: "New section", body: "", image: "" },
-    html: (x, path) => `${x.label ? `<p class="label">${esc(x.label)}</p>` : ""}${x.heading || canEdit() ? ed(path + ".heading", "h2", "", x.heading) : ""}<div class="prose">${md(x.body)}</div>${x.image ? `<img src="${esc(imgSrc(x.image))}" alt="" loading="lazy" onerror="this.remove()">` : ""}`,
-    fields: path => f(path + ".label", "Small heading (optional)") + f(path + ".heading", "Heading") + f(path + ".body", "Text", "textarea", 'style="min-height:7rem"') + MARKUP_HINT + imageField(path + ".image") },
+    html: (x, path) => textHtml(x, path) + figureHtml(x.image),
+    fields: path => textFields(path) + imageField(path + ".image") },
+  image: { name: "Image", make: { width: "full", image: "", caption: "" }, bare: true,
+    html: (x, path) => figureHtml(x.image, x.caption, path + ".caption"),
+    fields: path => imageField(path + ".image", "Image address") + f(path + ".caption", "Caption (optional)") },
+  imageText: { name: "Image with text", make: { width: "full", label: "", heading: "New section", body: "", image: "", caption: "" },
+    html: (x, path) => `<div class="side">${figureHtml(x.image, x.caption, path + ".caption")}<div class="side-text">${textHtml(x, path)}</div></div>`,
+    fields: path => textFields(path) + imageField(path + ".image", "Image address") + f(path + ".caption", "Image caption (optional)") },
   action: { name: "Text with a button", make: { width: "full", label: "", text: "", button: "Find out more", link: "#home" },
     html: x => `<p class="label">${esc(x.label)}</p><p style="margin:.4rem 0 0">${esc(x.text)}</p><a class="btn primary" ${linkAttrs(x.link || content.site.donateUrl)}>${esc(x.button)}</a>`,
     fields: path => f(path + ".label", "Heading") + f(path + ".text", "Text", "textarea", 'style="min-height:4rem"') + f(path + ".button", "Button text") +
@@ -977,7 +1009,7 @@ const SECTION_TYPES = {
   newsList: { name: "News posts", bare: true, make: { width: "full" },
     html: () => `<div class="stack">${sortedBy(content.news, "date").map(({ e, i }) => `<article class="sheet post prose">
       ${ed(`news.${i}.title`, "h2", "", e.title)}<p class="post-meta">${esc(fmtDate(e.date))} · ${esc(e.author)}</p>
-      ${e.image ? `<img src="${esc(imgSrc(e.image))}" alt="" loading="lazy" onerror="this.remove()">` : ""}${md(e.body)}</article>`).join("")}</div>`,
+      ${figureHtml(e.image)}${md(e.body)}</article>`).join("")}</div>`,
     fields: () => listHint("Posts") + `<p class="hint">Newest first.</p>` + sortedBy(content.news, "date").map(({ e, i }) => `<details class="card"${i === openItem.news ? " open" : ""}><summary>${esc(e.title || "Untitled")} · ${esc(fmtDate(e.date))}</summary>
       ${f(`news.${i}.title`, "Title")}<div class="row">${f(`news.${i}.date`, "Date", "date")}${f(`news.${i}.author`, "Author")}</div>
       ${imageField(`news.${i}.image`)}${f(`news.${i}.body`, "Text", "textarea", 'style="min-height:10rem"')}${MARKUP_HINT}
@@ -1039,7 +1071,7 @@ const sectionAdder = (base, id) => `<div class="field"><label for="${id}">Add a 
    hidden, width, its own), deleted at the bottom. Which are open is kept per section (openSections) across redraws. */
 const openSections = new WeakSet();
 const sectionsEditor = base => getPath(base).map((x, i) => { const t = SECTION_TYPES[x.type]; if (!t) return ""; const path = `${base}.${i}`, at = `data-path="${base}" data-i="${i}"`;
-  const title = x.heading || x.label || "";
+  const title = x.heading || x.label || x.caption || "";
   return `<details class="card drag sec" ${dragItem("s", i, base)}${openSections.has(x) ? " open" : ""}><summary>${GRIP}<span><strong>${t.name}</strong>${title ? ` <span class="hint">· ${esc(title)}</span>` : ""}${x.show ? "" : ' <span class="hint">· hidden</span>'}</span></summary>
     <div class="row">${f(path + ".show", "Show on the page", "checkbox")}${sel(path + ".width", "Width", { half: "Half (two side by side)", full: "Full" })}</div>
     ${t.fields(path)}
