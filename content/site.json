@@ -243,7 +243,7 @@
           "width": "half",
           "label": "",
           "heading": "Cost",
-          "body": "$600 per team\n\n- Team of 4: $150 each\n- Team of 3: $200 each\n- Possible individual membership $50\n\nAll payments must be paid in full before week one .",
+          "body": "$560 per team\n\n- Team of 4: $140 each\n- Team of 3: $187 each\n- Possible individual membership $50\n\nAll payments must be paid in full before week one .",
           "image": ""
         },
         {
@@ -524,7 +524,7 @@
   "rates": [
     {
       "item": "League fee, per team",
-      "price": "$600",
+      "price": "$560",
       "notes": "2027 Spring League, 9 matches"
     },
     {
@@ -534,12 +534,12 @@
     },
     {
       "item": "Team of 4, each",
-      "price": "$150 + $50",
+      "price": "$140 + $50",
       "notes": "League share plus membership"
     },
     {
       "item": "Team of 3, each",
-      "price": "$200 + $50",
+      "price": "$187 + $50",
       "notes": "League share plus membership"
     },
     {
