@@ -565,7 +565,7 @@
     {
       "item": "Group event, 16 people, 2 hours",
       "price": "$800",
-      "notes": "Learn to curl and a short game; check Frontier Arena calendar for availability"
+      "notes": "Learn to curl and a short game; check Frontier Arena calendar for availability (2 sheets of ice, 8 people per sheet)"
     },
     {
       "item": "Group event, each additional hour",
@@ -580,7 +580,12 @@
     {
       "item": "Learn to Curl",
       "price": "$25",
-      "notes": "Next Feb. 27th 6:30-8:30pm"
+      "notes": ""
+    },
+    {
+      "item": "Open Ice Curling",
+      "price": "$15",
+      "notes": "During a Learn to Curl, current members can join for practice time"
     }
   ],
   "minutes": [
