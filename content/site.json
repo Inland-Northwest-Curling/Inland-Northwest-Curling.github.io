@@ -216,17 +216,6 @@
           "type": "textButtons",
           "show": true,
           "width": "full",
-          "label": "",
-          "heading": "New section",
-          "size": "normal",
-          "body": "",
-          "buttons": [],
-          "card": true
-        },
-        {
-          "type": "textButtons",
-          "show": true,
-          "width": "full",
           "label": "History of Curling in the Spokane/CDA area",
           "heading": "History of Curling in the Spokane & CDA area",
           "size": "normal",
