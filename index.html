@@ -172,7 +172,7 @@ main { padding-block: 1.75rem 3rem; }
 .prose ul { margin: 0; padding-left: 1.2rem; display: grid; gap: .3rem; }
 .prose h3 { margin-top: .4rem; }
 
-/* TEXT STYLES: h2.large the page title's size; a Text, image and buttons section's buttons in a row */
+/* TEXT STYLES: h2.large the page title's size; a Text with buttons section's buttons in a row */
 h2.large { font-size: clamp(2.2rem, 7vw, 3.6rem); }
 .buttons { display: flex; flex-wrap: wrap; gap: .6rem; }
 .grid2 { display: grid; gap: 1.25rem; grid-template-columns: 1fr; }
@@ -180,7 +180,7 @@ h2.large { font-size: clamp(2.2rem, 7vw, 3.6rem); }
 .nextIce { display: grid; gap: .35rem; }
 .text { display: grid; gap: .8rem; align-content: start; container-type: inline-size; }
 /* An image with its caption (figureHtml): the image across its column at its own proportions, the caption under it.
-   A Text, image and buttons section with its image left or right puts it beside the text once the section has the room
+   An Image with text section with its image left or right puts it beside the text once the section has the room
    (560px: a full-width section on a tablet or computer), else stacked - image, then text. */
 .pic { margin: 0; display: grid; gap: .45rem; align-content: start; }
 .pic img { display: block; border-radius: var(--radius); }
@@ -884,12 +884,12 @@ function pageHead(p, pi) {
 }
 /* A page's sections (page.sections): each drawn by its type (SECTION_TYPES), hidden ones left out; full width takes
    the row, half pairs two side by side on a wide screen. A card (sheet) round each, except types that draw their own
-   (bare: the club intro, the lists). */
+   (bare: the lists, and a text section that isn't on a card). */
 function sectionsHtml(p, pi) {
   return `<div class="grid2 secs">${p.sections.map((x, si) => { const t = SECTION_TYPES[x.type]; if (!t || !x.show) return "";
     const path = `pages.${pi}.sections.${si}`, inner = t.html(x, path); if (!inner) return "";   // (an Image with none yet)
     const bare = typeof t.bare === "function" ? t.bare(x) : t.bare;
-    return `<section class="${bare ? "" : "sheet "}${x.type}"${x.width === "full" ? ' style="grid-column:1/-1"' : ""}>${inner}${t.add && canEdit() ? `<div class="live-row">${addButton(t, path, true)}</div>` : ""}</section>`; }).join("")}</div>`;
+    return `<section class="${bare ? "" : "sheet "}${t.cls || x.type}"${x.width === "full" ? ' style="grid-column:1/-1"' : ""}>${inner}${t.add && canEdit() ? `<div class="live-row">${addButton(t, path, true)}</div>` : ""}</section>`; }).join("")}</div>`;
 }
 function renderMain() {
   const slug = currentSlug();
@@ -935,7 +935,7 @@ const dragItem = (k, i, path = "") => `data-move="${k}"${path ? ` data-path="${p
 /* An image field: an address typed in, or Upload (shrunk in the browser, committed to content/images/ by the Worker). */
 const imageField = (path, label = "Image address (optional)") => f(path, label, "url") +
   `<div class="row">${act("img-up", "Upload an image", `data-path="${path}"` + (busy ? " disabled" : ""))}<span class="hint">or paste an image's web address above.</span></div>`;
-/* An image as a section shows it - one way for all of them (a Text, image and buttons section's, a news post's).
+/* An image as a section shows it - one way for all of them (an Image or Image with text section's, a news post's).
    capPath: the caption's place in the content, given by sections that have a caption: it shows under the image and is
    typed into on the page while editing (empty, then, so there's somewhere to type); alt is the caption (empty when
    there's none). Without capPath, just the image, as before. With no image, nothing - or, while editing a section
@@ -953,7 +953,8 @@ const MARKUP_HINT = `<p class="hint">Blank line starts a new paragraph. Start a 
    the editor, a new one's fields and width (make), how it's drawn (html: x the section, path its place in the content,
    for editing in place), its fields in the editor (fields(path)), bare if it draws its own card (or a function of the section), and add: its list's
    Add (action, label, the list's place under the section) - in the editor's bar, and on the page while editing; events(x): the events it shows (event sections); adds: "cards" when
-   it shows only the event types with a card. Each section holds its own words; the lists (events, posts, press links,
+   it shows only the event types with a card; cls: its section's class when not its type's key (the text family's
+   "text"); parts: a text section's parts (TEXT SECTIONS). Each section holds its own words; the lists (events, posts, press links,
    rates, minutes) are the club's, one each: every section showing one shows and edits the same (SHARED VALUES). */
 const linkAttrs = u => { const url = safeUrl(u); return `href="${esc(url)}"` + (url[0] === "#" ? "" : ' target="_blank" rel="noopener"'); };
 /* ---- SHARED VALUES: what a page shows that isn't kept in its own sections ----
@@ -1049,29 +1050,42 @@ const postEditor = i => { const e = content.news[i];
 const listHint = what => `<p class="label">${what}</p>`;
 /* TEXT STYLES: every section's words take one style per kind, wherever they show - a small heading p.label, a
    heading h2 (h2.large: the page title's size), text .prose (md), a caption figcaption - so a small heading looks the
-   same in a Text, image and buttons as in Next ice time. textHtml draws the Text, image and buttons section: headings, then the text and
-   buttons, the image under them or (left / right) beside them once the section has the room (560px, else stacked:
-   image, then text). While editing, an empty heading still shows, to be typed into. */
+   same in a Text section as in Next ice time.
+   TEXT SECTIONS: Text, Text with buttons, Image and Image with text are one family, drawn by textHtml and edited by
+   textFields from the parts each type has (TEXT_PARTS: words - small heading, heading Normal or Large, text; buttons
+   - a row, the first highlighted; image - with its caption, and in Image with text its place) plus On a card. Each
+   part is left out when empty. With words and an image, the headings go first, then the text with the image under it
+   or (left / right) beside it once the section has the room (560px, else stacked: image, then text). While editing,
+   an empty heading still shows, to be typed into, and an image part with no image yet a box saying where to add one. */
 function textHtml(x, path) {
-  const heads = `${x.label ? `<p class="label">${esc(x.label)}</p>` : ""}${x.heading || canEdit() ? ed(path + ".heading", "h2", x.size === "large" ? "large" : "", x.heading) : ""}`;
+  const parts = SECTION_TYPES[x.type].parts;
+  const heads = parts.includes("words") ? `${x.label ? `<p class="label">${esc(x.label)}</p>` : ""}${x.heading || canEdit() ? ed(path + ".heading", "h2", x.size === "large" ? "large" : "", x.heading) : ""}` : "";
   const words = `${x.body ? `<div class="prose">${md(x.body)}</div>` : ""}${x.buttons?.length ? `<div class="buttons">${x.buttons.map((b, i) => `<a class="btn${i ? "" : " primary"}" ${linkAttrs(b.link)}>${esc(b.label)}</a>`).join("")}</div>` : ""}`;
-  const pic = x.image ? figureHtml(x.image, x.caption, path + ".caption") : "";
-  return heads + (pic && x.imagePlace !== "below" ? `<div class="side${x.imagePlace === "right" ? " right" : ""}">${pic}<div class="side-text">${words}</div></div>` : words + pic);
+  const pic = parts.includes("image") ? figureHtml(x.image, x.caption, path + ".caption") : "";
+  return heads + (pic && parts.includes("words") && x.imagePlace !== "below" ? `<div class="side${x.imagePlace === "right" ? " right" : ""}">${pic}<div class="side-text">${words}</div></div>` : words + pic);
 }
-const textFields = path => f(path + ".label", "Small heading (optional)") + `<div class="row">${f(path + ".heading", "Heading (optional)")}${sel(path + ".size", "Heading size", { normal: "Normal", large: "Large" })}</div>` +
-  f(path + ".body", "Text", "textarea", 'style="min-height:7rem"') + MARKUP_HINT +
-  `<p class="label">Buttons</p><p class="hint">The first is highlighted. A link is a page (#schedule) or a web address.</p>` +
-  getPath(path + ".buttons").map((b, i) => itemRow("btn", i, path + ".buttons", f(`${path}.buttons.${i}.label`, "Button text") + f(`${path}.buttons.${i}.link`, "Link"), "btn-del", "Delete button")).join("") +
-  `<div>${act("btn-add", "Add button", `data-path="${path}.buttons"`)}</div>` +
-  `<p class="label">Image</p>` + imageField(path + ".image") + f(path + ".caption", "Caption (optional)") +
-  sel(path + ".imagePlace", "Where the image goes", { below: "Below the text", left: "Left of the text (headings across the top)", right: "Right of the text (headings across the top)" }) +
-  f(path + ".card", "On a card", "checkbox");
+/* Each part's fields, one way for every type that has it */
+const TEXT_PARTS = {
+  words: path => f(path + ".label", "Small heading (optional)") + `<div class="row">${f(path + ".heading", "Heading (optional)")}${sel(path + ".size", "Heading size", { normal: "Normal", large: "Large" })}</div>` +
+    f(path + ".body", "Text", "textarea", 'style="min-height:7rem"') + MARKUP_HINT,
+  buttons: path => `<p class="label">Buttons</p><p class="hint">The first is highlighted. A link is a page (#schedule) or a web address.</p>` +
+    getPath(path + ".buttons").map((b, i) => itemRow("btn", i, path + ".buttons", f(`${path}.buttons.${i}.label`, "Button text") + f(`${path}.buttons.${i}.link`, "Link"), "btn-del", "Delete button")).join("") +
+    `<div>${act("btn-add", "Add button", `data-path="${path}.buttons"`)}</div>`,
+  image: (path, parts) => `<p class="label">Image</p>` + imageField(path + ".image") + f(path + ".caption", "Caption (optional)") +
+    (parts.includes("words") ? sel(path + ".imagePlace", "Where the image goes", { below: "Below the text", left: "Left of the text (headings across the top)", right: "Right of the text (headings across the top)" }) : "")
+};
+const textFields = (path, parts) => parts.map(k => TEXT_PARTS[k](path, parts)).join("") + f(path + ".card", "On a card", "checkbox");
+/* A type of the family: its name, parts and a new one's fields (every one full width, on a card); its section has the
+   class text (the family's look, css TEXT STYLES) */
+const textType = (name, parts, make) => ({ name, parts, cls: "text", bare: x => !x.card, make: { width: "full", ...make, card: true },
+  html: textHtml, fields: path => textFields(path, parts) });
+const WORDS_MAKE = { label: "", heading: "New section", size: "normal", body: "" };
 const SECTION_TYPES = {
-  /* Text, image and buttons: a small heading, a heading (normal, or large: a page's opening), text, buttons (the first
-     highlighted), an image with its caption - below the text, or on its left or right with the text beside it (the
-     headings across the top) - on a card or plain on the page. Each part is left out when empty. textHtml draws it. */
-  text: { name: "Text, image and buttons", bare: x => !x.card, make: { width: "full", label: "", heading: "New section", size: "normal", body: "", buttons: [], image: "", caption: "", imagePlace: "below", card: true },
-    html: textHtml, fields: textFields },
+  text: textType("Text", ["words"], WORDS_MAKE),
+  textButtons: textType("Text with buttons", ["words", "buttons"], { ...WORDS_MAKE, buttons: [] }),
+  image: textType("Image", ["image"], { image: "", caption: "" }),
+  /* the image beside the text (right, as new) or below it; beside, the headings go across the top */
+  imageText: textType("Image with text", ["words", "image"], { ...WORDS_MAKE, image: "", caption: "", imagePlace: "right" }),
   nextIce: { name: "Next ice time", make: { width: "half", label: "Next on the ice", labelPast: "Most recent ice time", empty: "No ice times posted yet.", link: "Full schedule" },
     html: x => { const next = nextIce();
       return `<p class="label">${esc(next?.date >= TODAY ? x.label : x.labelPast)}</p>

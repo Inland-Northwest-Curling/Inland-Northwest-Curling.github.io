@@ -102,7 +102,7 @@
       "intro": "",
       "sections": [
         {
-          "type": "text",
+          "type": "textButtons",
           "show": true,
           "width": "full",
           "label": "Advancing Curling in the Spokane and Coeur d'Alene Area",
@@ -123,9 +123,6 @@
               "link": "https://forms.gle/qmvyBToNzYp4UV9y7"
             }
           ],
-          "image": "",
-          "caption": "",
-          "imagePlace": "below",
           "card": false
         },
         {
@@ -162,7 +159,7 @@
           "count": "5"
         },
         {
-          "type": "text",
+          "type": "textButtons",
           "show": true,
           "width": "full",
           "label": "Support the club",
@@ -175,9 +172,6 @@
               "link": "https://checkout.square.site/pay/b990abdae873455b8ef45ecd18bff464"
             }
           ],
-          "image": "",
-          "caption": "",
-          "imagePlace": "below",
           "card": true
         }
       ],
@@ -201,10 +195,6 @@
           "heading": "Mission Statement",
           "size": "normal",
           "body": "Inland Northwest Curling Club is an organization committed to teaching, promoting, and encouraging the good sportsmanship of curling to people of all ages and physical abilities. We are working to create programs for youth and adults to experience the great sport of curling. We host Learn to Curls, open and beginner leagues, as well as private events. Contact us to learn more about curling in the Spokane and Coeur d’ Alene area and the benefits of being a part of Inland Northwest Curling.",
-          "buttons": [],
-          "image": "",
-          "caption": "",
-          "imagePlace": "below",
           "card": true
         },
         {
@@ -215,10 +205,6 @@
           "heading": "Board Members",
           "size": "normal",
           "body": "President - Matt Almon (inwcurling@gmail.com)\nVice President - Brandon Glatz\nSecretary - OPEN \nTreasurer - Dan Smith (inwcctreasurer@gmail.com)\nAsst. Treasurer - Kathy Garrett\nOpen Advisor - Randy Boyd (bonspiels/events)\nOpen Advisor - Kent Suslavich",
-          "buttons": [],
-          "image": "",
-          "caption": "",
-          "imagePlace": "below",
           "card": true
         },
         {
@@ -227,7 +213,7 @@
           "width": "half"
         },
         {
-          "type": "text",
+          "type": "textButtons",
           "show": true,
           "width": "full",
           "label": "History of Curling in the Spokane/CDA area",
@@ -240,9 +226,6 @@
               "link": "https://docs.google.com/document/d/1HCxFIuwk0AoToSv2ScBdbgl6GoWwfEBfqEy_cvW_Ysg/edit?usp=sharing"
             }
           ],
-          "image": "",
-          "caption": "",
-          "imagePlace": "below",
           "card": true
         }
       ]
@@ -278,10 +261,6 @@
           "heading": "Standings, Results & Schedule",
           "size": "normal",
           "body": "Link will be posted here once the season starts.",
-          "buttons": [],
-          "image": "",
-          "caption": "",
-          "imagePlace": "below",
           "card": true
         },
         {
@@ -292,10 +271,6 @@
           "heading": "League Information & Registration",
           "size": "normal",
           "body": "** Our Spring 2027 is registration is now open**\n\nSeason Starts Thursday March 18th - May10th.\n\nLeague is limit to the 16 teams. This season will be divided into two 8 team divisions. One for more experienced curlers and the other for our newer curlers.\n\nEach division will play a 7 week round robin format. Week 8 (May 6th) will be the semifinals for each division. 1 verse 4, 2 verse 3, 5 verse 8, and 6 verse 7.\nMONDAY May 10th will be the finals with the winners of the semis playing each other or those who lost playing each other.\n\n[REGISTRATION LINK](https://forms.gle/CoEyG4RuzeWBmYMW9)",
-          "buttons": [],
-          "image": "",
-          "caption": "",
-          "imagePlace": "below",
           "card": true
         },
         {
@@ -306,10 +281,6 @@
           "heading": "Format",
           "size": "normal",
           "body": "THURSDAY NIGHTS; Starts March 18th, 2027\n\n8 straight Thursdays plus MONDAY May 10th\nWeeks 1 - 7; March 18th - April 29th; round robin play.\nWeek 8; May 8th; semifinals\nWeek 9; MONDAY May 10th; Championship/Finals\n\nDraw times 6:45 or 8:45\nEach time will have at least 4 of each time slot\n",
-          "buttons": [],
-          "image": "",
-          "caption": "",
-          "imagePlace": "below",
           "card": true
         },
         {
@@ -320,14 +291,10 @@
           "heading": "Cost",
           "size": "normal",
           "body": "$560 per team\n\n- Team of 4: $140 each\n- Team of 3: $187 each\n- Possible individual membership $50\n\nAll payments must be paid in full before week one .",
-          "buttons": [],
-          "image": "",
-          "caption": "",
-          "imagePlace": "below",
           "card": true
         },
         {
-          "type": "text",
+          "type": "textButtons",
           "show": true,
           "width": "half",
           "label": "US Bonspiels",
@@ -340,13 +307,10 @@
               "link": "https://bonspiels.us/"
             }
           ],
-          "image": "",
-          "caption": "",
-          "imagePlace": "below",
           "card": true
         },
         {
-          "type": "text",
+          "type": "textButtons",
           "show": true,
           "width": "half",
           "label": "BC Bonspiels",
@@ -359,13 +323,10 @@
               "link": "https://curlbc.ca/calendar/"
             }
           ],
-          "image": "",
-          "caption": "",
-          "imagePlace": "below",
           "card": true
         },
         {
-          "type": "text",
+          "type": "textButtons",
           "show": true,
           "width": "half",
           "label": "World Bonspiels",
@@ -378,13 +339,10 @@
               "link": "https://www.bonspiels.net/"
             }
           ],
-          "image": "",
-          "caption": "",
-          "imagePlace": "below",
           "card": true
         },
         {
-          "type": "text",
+          "type": "textButtons",
           "show": true,
           "width": "half",
           "label": "PNWCA",
@@ -397,9 +355,6 @@
               "link": "https://pnwcurling.org/"
             }
           ],
-          "image": "",
-          "caption": "",
-          "imagePlace": "below",
           "card": true
         }
       ],
@@ -421,10 +376,6 @@
           "heading": "Learn to Curls",
           "size": "normal",
           "body": "During the year we work hard to get as much ice time for L2C and open curling as possible, but we can only offer times when they are offered to us. \n\nOur next opportunity is Saturday February 27th 8:30 - 10:30pm\n\n[RegistrationLink](https://forms.gle/ZCXVAKr9fQVjsD4GA)\n",
-          "buttons": [],
-          "image": "",
-          "caption": "",
-          "imagePlace": "below",
           "card": true
         },
         {
@@ -435,10 +386,6 @@
           "heading": "Group Events",
           "size": "normal",
           "body": "We can host your group up to 32 people for a two hour session where you will learn to curl and get some time playing a short game. Rates are $800 for a group of 16 (two sheets of curling)  for two hours and $400 for each additional hour. If your group is bigger than 16, we charge an additional $300 per sheet of ice, each sheet can support eight more people. So if you had a group of 32 people for a two hour session, the price would be $1400.\n\nAvailability of group sessions are limited by ice time at Frontier Ice Arena, you can view their [calendar here](https://www.frontiericearena.org/). So as much advance notice as possible for us to coordinate times that can work with your group is recommended. \n\nFor more information contact inwcurling@gmail.com.",
-          "buttons": [],
-          "image": "",
-          "caption": "",
-          "imagePlace": "below",
           "card": true
         }
       ],
@@ -537,14 +484,13 @@
       "intro": "This online store is open 24/7 and ships within 1-3 business days. This organization is not affiliated with INWCC.",
       "sections": [
         {
-          "type": "text",
+          "type": "imageText",
           "show": true,
           "width": "full",
           "label": "",
           "heading": "ONLINE STORE:  shop all there logos, past and present",
           "size": "normal",
           "body": "https://shop.game-one.com/idaho/coeur-d-alene/inland-northwest-curling-club",
-          "buttons": [],
           "image": "content/images/2026-12-18-screenshot-2026-12-18-at-11-00-26-am-0ac3f6.png",
           "caption": "",
           "imagePlace": "below",
@@ -569,10 +515,6 @@
           "heading": "New section",
           "size": "normal",
           "body": "",
-          "buttons": [],
-          "image": "",
-          "caption": "",
-          "imagePlace": "below",
           "card": true
         }
       ]
