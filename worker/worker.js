@@ -18,7 +18,7 @@
       the editor's name from the list, never an email;
    5. writes only inside content/ (commitFile refuses any other path), so editors can never change the site's code;
    6. refuses a save whose base version (the file's blob SHA when the editor loaded it) is no longer the current one:
-      409, and the page offers to reload - nothing is silently overwritten. The SHA is also handed to GitHub, which
+      409, and the page merges its edits with the latest and saves again - nothing is silently overwritten. The SHA is also handed to GitHub, which
       refuses the write itself if the file changed between the check and the commit.
 
    Endpoints (JSON; every one needs "Authorization: Bearer <Google ID token>"):

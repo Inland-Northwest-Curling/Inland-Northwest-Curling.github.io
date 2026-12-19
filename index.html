@@ -368,6 +368,13 @@ details.card:not([open]) { gap: 0; } /* a closed card is only its summary: no em
 .page-row .kind { font-size: .78rem; color: var(--muted); }
 .hint { font-size: .86rem; color: var(--muted); }
 .confirm { background: var(--warn-bg); color: var(--warn-ink); border-radius: var(--radius); padding: .7rem; display: grid; gap: .5rem; }
+/* the conflict screen (mergeHtml): a box per conflict, each choice a full-width row */
+.clash { border: 1px solid currentColor; border-radius: var(--radius); margin: 0; padding: .5rem .6rem .6rem; display: grid; gap: .4rem; min-width: 0; }
+.clash legend { font-weight: 600; font-size: .9rem; padding: 0 .3rem; overflow-wrap: anywhere; }
+.clash .pick { display: flex; gap: .5rem; align-items: flex-start; background: var(--surface); color: var(--ink); border-radius: var(--radius); padding: .5rem .6rem; cursor: pointer; min-height: 44px; }
+.clash .pick input { width: auto; margin-top: .2rem; flex: none; }
+.clash .pick > span { display: grid; gap: .15rem; min-width: 0; }
+.clash .val { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 9rem; overflow: auto; font-size: .92rem; }
 .swatch { width: 44px; height: 40px; padding: 2px; }
 @media (prefers-reduced-motion: no-preference) { .drawer { animation: slidein .18s ease-out; } @keyframes slidein { from { transform: translateX(24px); opacity: .6; } } }
 
@@ -450,6 +457,7 @@ a, button, summary, label { touch-action: manipulation; }
 --------------------------------------------------------------------------- */
 const GOOGLE_CLIENT_ID = "525571679045-kkos6glt0vlmd5c17sh3hsauac9a4q56.apps.googleusercontent.com";   // Google Cloud: OAuth client ID (Web)
 const EDITOR_API = "https://inwcc-editor.inwcurling.workers.dev";           // the Worker's address (worker/)
+const SITE_REPO = "Inland-Northwest-Curling/Inland-Northwest-Curling.github.io";   // public: a merge reads an old version and the last editor's name from GitHub
 const EDITING_SET_UP = !/PASTE-|YOUR-/.test(GOOGLE_CLIENT_ID + EDITOR_API);
 
 /* ---------------------------------------------------------------------------
@@ -470,17 +478,22 @@ let editing = false, tab = "page", scheduleFilter = "all", pendingDiscard = fals
 
 /* ---- saving: signed-in editors only ----
    session: { token (Google ID token, about an hour), name, id, admin } once the Worker has accepted the sign-in.
-   baseSha: content/site.json's version (blob SHA) the edits started from; the Worker refuses a Save if the file has
-   moved on since (someone else saved), and the editor then offers to load the latest - nothing is overwritten.
+   baseSha: content/site.json's version (blob SHA) the edits started from, baseText that version itself (JSON text:
+   the merge's "base"). The Worker refuses a Save if the file has moved on since (someone else saved); the editor then
+   fetches the latest, merges it with these edits (mergeSite: every change from both sides kept) and saves the result
+   against the latest version - asking only about spots both changed to different values (merging).
    Unsaved edits are kept in this browser as a draft (DRAFT_KEY) until saved, so a reload, an expired sign-in or a
-   lost connection loses nothing; the draft comes back only on the same version it was made on. */
+   lost connection loses nothing; a draft made on an older version is merged with the latest the same way when the
+   editor opens (that older version read from GitHub by its SHA, so the draft needn't keep a second copy of the site). */
 const DRAFT_KEY = "inwcc-draft-v1", TOKEN_KEY = "inwcc-google-token";
-let session = null, baseSha = "", dirty = false, edits = 0, busy = false;
+let session = null, baseSha = "", baseText = "", dirty = false, edits = 0, busy = false;
 let editorsState = null;      // admins: { sha, list, firstAdmin, dirty }. list: [{ name, id, admin }] as stored - no emails;
                               // an editor added here is { name, email, admin } until saved (the Worker turns the email into its id).
                               // firstAdmin: the Worker has a first admin (FIRST_ADMIN_EMAIL), so the list may have no admin.
-let conflict = "";            // "site" or "editors": that save was refused because the file changed meanwhile
-let staleDraft = null;        // a draft made on an older version: offered for download, then discarded
+let conflict = "";            // "editors": that list's save was refused because it changed meanwhile (the site merges instead)
+let staleDraft = null;        // a draft made on an older version whose merge couldn't start (its version not fetched): retried or discarded
+let merging = null;           // a merge waiting on the editor's picks: { theirs (the latest content), sha, name (who saved it, or ""),
+                              // conflicts (mergeSite's), choices ({ id: { pick, text } }), then ("save": saves once decided; "keep": a draft, left unsaved) }
 let signInError = "";
 let saveStatus = "";
 const localImages = {};       // content/images/... uploaded this visit -> its local copy, shown until Pages has it
@@ -532,18 +545,18 @@ function writeDraft() {
 function readDraft() { try { return JSON.parse(localStorage.getItem(DRAFT_KEY)); } catch (e) { return null; } }
 function clearDraft() { clearTimeout(draftTimer); try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
 
-/* One call to the Worker. Errors carry the HTTP status and the Worker's code (signin, not-editor, conflict...). */
+/* One call to the Worker (body: an object, or JSON text already made). Errors carry the HTTP status and the Worker's code (signin, not-editor, conflict...). */
 async function api(method, path, body, token = session && session.token) {
   let res;
   try {
     res = await fetch(EDITOR_API + path, { method, headers: { Authorization: "Bearer " + token, ...(body ? { "Content-Type": "application/json" } : {}) },
-      body: body ? JSON.stringify(body) : undefined });
+      body: body ? (typeof body === "string" ? body : JSON.stringify(body)) : undefined });   // a string: already JSON
   } catch (e) { throw Object.assign(new Error("Couldn't reach the save service. Check your connection; your changes are kept in this browser."), { status: 0 }); }
   const out = await res.json().catch(() => ({}));
   if (!res.ok) throw Object.assign(new Error(out.message || "The save service failed (" + res.status + ")."), { status: res.status, code: out.error });
   return out;
 }
-/* A refused call: out of date -> the conflict card; signed out or no longer an editor -> back to sign-in (the draft
+/* A refused call: out of date -> the conflict card (the editors list; a site save merges instead); signed out or no longer an editor -> back to sign-in (the draft
    stays in this browser); anything else -> said in the status line. */
 function apiFailed(e, kind) {
   if (e.status === 409) { conflict = kind; saveStatus = "Not saved: " + e.message; }
@@ -577,22 +590,34 @@ async function startSession(token) {
     try { sessionStorage.setItem(TOKEN_KEY, token); } catch (e) {}
     try { localStorage.setItem(EDITOR_DEVICE_KEY, "1"); } catch (e) {}
     showEditButton(true);
-    adopt(s);
+    await adopt(s);
   } catch (e) { session = null; signInError = e.message; try { sessionStorage.removeItem(TOKEN_KEY); } catch (x) {} }
   busy = false; renderAll();
 }
-/* Takes the repository's versions from /session: the site (and this browser's draft of it, if made on that same
-   version) and, for admins, the editors list. */
-function adopt(s) {
-  evView = "list"; undoStack.length = redoStack.length = 0; content = s.site.content; baseSha = s.site.sha; dirty = false; conflict = ""; staleDraft = null;
+/* Takes the repository's versions from /session: the site (and this browser's draft of it: as it is if made on that
+   same version, else merged with it) and, for admins, the editors list. */
+async function adopt(s) {
+  evView = "list"; undoStack.length = redoStack.length = 0; content = s.site.content; baseSha = s.site.sha; baseText = JSON.stringify(s.site.content);
+  dirty = false; conflict = ""; staleDraft = null; merging = null;
   editorsState = editorsFrom(s.editors);
   if (tab === "editors" && !editorsState) tab = "page";
   saveStatus = "";   // nothing to say (who's signed in shows under Edit site)
   const d = readDraft();
   if (d && d.id === session.id) {
     if (d.baseSha === baseSha) { content = d.content; dirty = true; saveStatus = "Restored your unsaved changes."; }
-    else staleDraft = d;
+    else await restoreDraft(d, s.site);
   }
+}
+/* A draft made on an older version: that version fetched (the merge's base), then the draft merged with the latest
+   (site: { sha, content }) and left unsaved. If the old version can't be fetched, the draft waits (staleDraft) for
+   Try again or Discard. */
+async function restoreDraft(d, site) {
+  try {
+    const old = await fetchVersion(d.baseSha);
+    content = d.content; baseSha = d.baseSha; baseText = old; dirty = true; staleDraft = null;
+    await mergeWith(site, "keep");
+    if (!merging) saveStatus = "Restored your unsaved changes, merged with the newer saved version. Save to publish them.";
+  } catch (e) { staleDraft = d; content = site.content; baseSha = site.sha; baseText = JSON.stringify(site.content); dirty = false; }
 }
 const editorsFrom = e => e ? { sha: e.sha, list: e.list, firstAdmin: !!e.firstAdmin, dirty: false } : null;
 /* Would removing, or un-ticking Admin on, entry i leave no admin? (The Worker's first admin counts as one.) */
@@ -609,20 +634,223 @@ async function reloadLatest() {
   try {
     const s = await api("GET", "/session");
     if (conflict === "editors") { editorsState = editorsFrom(s.editors); conflict = ""; saveStatus = "Loaded the latest editors list."; }
-    else { clearDraft(); adopt(s); }
+    else { clearDraft(); await adopt(s); }
   } catch (e) { apiFailed(e, ""); }
   busy = false; renderAll();
 }
+/* Save: sent against the version the edits started from. Refused because someone saved meanwhile (409): the latest
+   fetched and merged (mergeLatest), then saved against it - asking first only if both changed the same spot. */
 async function saveSite() {
   writeDraft(); busy = true; saveStatus = "Saving..."; updateFoot();
-  const at = edits;
+  try { await putSite(); }
+  catch (e) {
+    if (e.status !== 409) apiFailed(e, "site");
+    else try { await mergeLatest(); } catch (e2) { apiFailed(e2, "site"); }
+  }
+  busy = false; renderAll();
+}
+/* One PUT /site of the content as it is now; that text becomes the base. Throws the Worker's refusal. */
+async function putSite(merged = "") {
+  const at = edits, sent = JSON.stringify(content);
+  const r = await api("PUT", "/site", `{"baseSha":${JSON.stringify(baseSha)},"content":${sent}}`);
+  baseSha = r.sha; baseText = sent; dirty = edits !== at;   // edits made while saving stay unsaved
+  if (dirty) writeDraft(); else clearDraft();
+  saveStatus = r.commit ? `${merged}Saved at ${clock()}. The live site shows it in a minute or two.` : "Nothing to save: the site already says this.";
+}
+/* After a refused Save: the latest fetched and merged; with no conflicts, saved at once. Someone saving again in
+   between refuses that too: up to 3 rounds, then the editor is asked to press Save again. */
+async function mergeLatest() {
+  for (let round = 0; round < 3; round++) {
+    saveStatus = "Someone saved meanwhile: merging their changes with yours..."; updateFoot();
+    const s = await api("GET", "/session");
+    if (!await mergeWith(s.site, "save")) return;   // waiting on the editor's picks
+    try { await putSite("Merged with the newer saved version. "); return; }
+    catch (e) { if (e.status !== 409) throw e; }
+  }
+  saveStatus = "Others keep saving at the same moment: press Save again.";
+}
+/* The edits merged with site ({ sha, content }, the latest). No conflicts: the result taken as the unsaved content,
+   on the latest version, and true returned. Conflicts: merging set (the editor picks, then mergeApply), false. */
+async function mergeWith(site, then) {
+  const m = mergeSite(JSON.parse(baseText), content, site.content);
+  if (!m.conflicts.length) { takeMerge(m.content, site); return true; }
+  merging = { theirs: site.content, sha: site.sha, name: await lastEditor(), conflicts: m.conflicts, choices: {}, then };
+  saveStatus = then === "save" ? "Not saved yet: you both changed the same thing. Pick which to keep above." : "Your kept changes and a newer save both changed the same thing. Pick which to keep above.";
+  if (onPage) setOnPage(false);
+  return false;
+}
+/* The merged content becomes the edits, on top of the latest version. Undo and redo start over: their copies are from
+   before the merge, and undoing to one would take the other editor's changes back out at the next Save. */
+function takeMerge(merged, site) {
+  content = merged; baseSha = site.sha; baseText = JSON.stringify(site.content); merging = null;
+  undoStack.length = redoStack.length = 0; markDirty(); writeDraft();
+}
+/* The editor's picks taken: the merge made again with them (from the content as it is now - edits made while picking
+   count), any new conflict shown to pick too; else taken, and saved if it came from a Save. */
+async function mergeApply() {
+  const g = merging, m = mergeSite(JSON.parse(baseText), content, g.theirs, g.choices);
+  if (m.conflicts.some(c => !g.choices[c.id])) { g.conflicts = m.conflicts; renderDrawer(); return; }
+  takeMerge(m.content, { sha: g.sha, content: g.theirs });
+  if (g.then !== "save") { saveStatus = "Merged. Save to publish your changes."; renderAll(); return; }
+  busy = true; saveStatus = "Saving..."; renderAll();
+  try { await putSite("Merged. "); }
+  catch (e) { if (e.status !== 409) apiFailed(e, "site"); else try { await mergeLatest(); } catch (e2) { apiFailed(e2, "site"); } }
+  busy = false; renderAll();
+}
+/* Who saved the latest version, from its commit's "Edit by NAME: ..." (GitHub's public API, read only when there's
+   a conflict to show); "" when it can't be told, or it was this editor (on another device). */
+async function lastEditor() {
   try {
-    const r = await api("PUT", "/site", { baseSha, content });
-    baseSha = r.sha; dirty = edits !== at;   // edits made while saving stay unsaved
-    if (dirty) writeDraft(); else clearDraft();
-    saveStatus = r.commit ? "Saved at " + clock() + ". The live site shows it in a minute or two." : "Nothing to save: the site already says this.";
-  } catch (e) { apiFailed(e, "site"); }
-  busy = false; renderDrawer();
+    const r = await fetch(`https://api.github.com/repos/${SITE_REPO}/commits?path=content/site.json&per_page=1`, { cache: "no-store" });
+    const m = /^Edit by ([^:\n]+):/.exec((await r.json())[0].commit.message);
+    return m && m[1] !== session.name ? m[1] : "";
+  } catch (e) { return ""; }
+}
+/* An earlier version of content/site.json, by its blob SHA, as JSON text (GitHub's public API). Throws if not found. */
+async function fetchVersion(sha) {
+  const r = await fetch(`https://api.github.com/repos/${SITE_REPO}/git/blobs/${sha}`, { headers: { Accept: "application/vnd.github.raw+json" } });
+  if (!r.ok) throw new Error(r.status);
+  const text = await r.text(); JSON.parse(text); return text;
+}
+/* ---- MERGE: two editors' changes put together ----
+   mergeSite(base, mine, theirs, choices) -> { content, conflicts }
+   base: the site as this editor loaded it; mine: as it is in the editor now; theirs: the latest saved version (someone
+   saved in between). Every change either side made is kept; only a spot both sides changed, to different values, is
+   a conflict. The rule, part by part:
+   - the same on both sides, or changed on one side only: that side's.
+   - an object (the club details, a page, a section, an event): key by key, each by this same rule (a key added or
+     removed counts as a change).
+   - a list (pages, sections, buttons, events, news, galleries, photos, social links...): its items have no ids, so
+     each side's items are first paired with the loaded ones - an unchanged item by its content; an edited one by a
+     key it kept where that key is unique in the list (a page's address, a photo's image, a link's web address: slug,
+     image, url); else by its place between paired items (edited where it stood: one for one, or, with items also
+     added there, the one sharing the most fields, of the same section type); what's left unpaired was added (on that
+     side) or deleted. Then each item merges by this rule. An item deleted on one side is deleted, unless the other
+     side edited it: a conflict (deleted or edited). Items added on either side are all kept (one copy if both added
+     the very same), each after the item it followed on its own side. The order: a side that moved items wins; both
+     moving them differently is one conflict for the whole list.
+   choices: { [conflict id]: { pick: "mine" | "theirs" | "text", text } }; a conflict without one takes mine, so the
+   first call (no choices) lists the conflicts and a second, with every one decided, gives what's saved. Conflict ids
+   come from the place in the loaded version, so they stay the same between calls.
+   Each conflict: { id, at (steps from the top: a key, or { i, item } for a list's item - its place in the result and
+   the item as loaded, for naming it by what both editors knew), mine, theirs (undefined: deleted), kind: "value" | "item" | "list" }.
+   Pure: the inputs aren't changed; the result shares unchanged parts with mine and theirs. */
+const mergeSite = (() => {
+  const isObj = v => v !== null && typeof v === "object" && !Array.isArray(v);
+  const str = v => v === undefined ? "" : JSON.stringify(v);
+  const same = (a, b) => a === b || str(a) === str(b);
+  const DROP = Symbol("deleted");
+  const KEYS = ["slug", "image", "url"];
+  /* How alike two items are: the number of the loaded item's fields the other has unchanged; -1 when they can't be
+     the same item (not both objects, or sections / events of different types). */
+  const likeness = (b, s) => {
+    if (!isObj(b) || !isObj(s) || (b.type !== undefined && b.type !== s.type)) return -1;
+    let n = 0; for (const k in b) if (k !== "type" && same(b[k], s[k])) n++; return n;
+  };
+  /* Each item of side s paired with an item of the loaded list b: its index there, or -1 (added on that side). */
+  function pair(b, s) {
+    const p = new Array(s.length).fill(-1), used = new Array(b.length).fill(false);
+    const take = (j, i) => { p[j] = i; used[i] = true; };
+    // unchanged items, by their content
+    const free = new Map(); b.forEach((x, i) => { const k = str(x); (free.get(k) || free.set(k, []).get(k)).push(i); });
+    s.forEach((x, j) => { const q = free.get(str(x)); if (q && q.length) take(j, q.shift()); });
+    // edited items, by a key kept and unique on both sides
+    for (const K of KEYS) {
+      const count = list => { const m = new Map(); for (const x of list) if (isObj(x) && typeof x[K] === "string" && x[K]) m.set(x[K], (m.get(x[K]) || 0) + 1); return m; };
+      const nb = count(b), ns = count(s);
+      s.forEach((x, j) => {
+        if (p[j] >= 0 || !isObj(x) || nb.get(x[K]) !== 1 || ns.get(x[K]) !== 1) return;
+        const i = b.findIndex((y, i) => !used[i] && isObj(y) && y[K] === x[K]);
+        if (i >= 0 && likeness(b[i], x) >= 0) take(j, i);
+      });
+    }
+    // edited where they stood: each run of unpaired items between paired ones, against the loaded items between
+    // those same two
+    for (let j = 0; j < s.length;) {
+      if (p[j] >= 0) { j++; continue; }
+      let e = j; while (e < s.length && p[e] < 0) e++;
+      const lo = j ? p[j - 1] : -1, hi = e < s.length ? p[e] : b.length;
+      const gb = []; for (let i = lo + 1; i < hi; i++) if (!used[i]) gb.push(i);
+      const gs = []; for (let k = j; k < e; k++) gs.push(k);
+      if (gb.length && gb.length === gs.length && gs.every((k, n) => likeness(b[gb[n]], s[k]) >= 0 || (!isObj(b[gb[n]]) && !isObj(s[k]))))
+        gs.forEach((k, n) => take(k, gb[n]));
+      else if (gb.length && gs.length) {
+        // more added or deleted in the run: pair by the most fields in common (at least one), best first
+        const c = [];
+        for (const i of gb) for (const k of gs) { const l = likeness(b[i], s[k]); if (l > 0) c.push([l, i, k]); }
+        c.sort((x, y) => y[0] - x[0] || x[1] - y[1]);
+        for (const [, i, k] of c) if (!used[i] && p[k] < 0) take(k, i);
+      }
+      j = e;
+    }
+    return p;
+  }
+  return function mergeSite(base, mine, theirs, choices = {}) {
+    const conflicts = [];
+    const clash = (at, id, m, t, kind) => {
+      conflicts.push({ id, at, mine: m, theirs: t, kind });
+      const c = choices[id];
+      return !c || c.pick === "mine" ? m : c.pick === "theirs" ? t : c.text;
+    };
+    function merge(b, m, t, at, id) {
+      if (same(m, t)) return m;
+      if (same(b, m)) return t;
+      if (same(b, t)) return m;
+      if (isObj(m) && isObj(t)) {
+        const bb = isObj(b) ? b : {}, out = {};
+        for (const k of new Set([...Object.keys(m), ...Object.keys(t)])) {
+          const v = merge(bb[k], m[k], t[k], [...at, k], id + "/" + k);
+          if (v !== undefined) out[k] = v;
+        }
+        return out;
+      }
+      if (Array.isArray(m) && Array.isArray(t)) return mergeList(Array.isArray(b) ? b : [], m, t, at, id);
+      return clash(at, id, m, t, "value");
+    }
+    function mergeList(b, m, t, at, id) {
+      const pm = pair(b, m), pt = pair(b, t);
+      const inM = new Array(b.length).fill(-1), inT = new Array(b.length).fill(-1);
+      pm.forEach((i, j) => { if (i >= 0) inM[i] = j; }); pt.forEach((i, j) => { if (i >= 0) inT[i] = j; });
+      // the order: the loaded items both sides kept, as each side has them
+      const kept = p => p.filter(i => i >= 0 && inM[i] >= 0 && inT[i] >= 0);
+      const om = kept(pm), ot = kept(pt), moved = o => o.some((i, n) => n && i < o[n - 1]);
+      if (moved(om) && moved(ot) && !same(om, ot)) return clash(at, id, m, t, "list");
+      const [lead, pl, other, po] = moved(om) ? [m, pm, t, pt] : [t, pt, m, pm];
+      // the lead side's items in its order, then the other side's added (and those the lead deleted) after the item
+      // each followed on its own side
+      const seq = pl.map((i, j) => i >= 0 ? { i } : { add: lead[j] });
+      let prev = -1;
+      po.forEach((i, j) => {
+        const pos = i >= 0 ? seq.findIndex(e => e.i === i) : -1;
+        if (pos >= 0) { prev = pos; return; }
+        if (i < 0 && seq.some(e => e.add !== undefined && same(e.add, other[j]))) return;   // both added the very same
+        seq.splice(++prev, 0, i >= 0 ? { i } : { add: other[j] });
+      });
+      const out = [];
+      for (const e of seq) {
+        if (e.add !== undefined) { out.push(e.add); continue; }
+        const i = e.i, jm = inM[i], jt = inT[i], here = [...at, { i: out.length, item: b[i] }], hid = id + "/#" + i;
+        let v;
+        if (jm >= 0 && jt >= 0) v = merge(b[i], m[jm], t[jt], here, hid);
+        else if (jm < 0 && jt < 0) v = DROP;
+        else if (jm < 0) v = same(b[i], t[jt]) ? DROP : clash(here, hid, undefined, t[jt], "item");
+        else v = same(b[i], m[jm]) ? DROP : clash(here, hid, m[jm], undefined, "item");
+        if (v !== DROP && v !== undefined) out.push(v);
+      }
+      return out;
+    }
+    const content = merge(base, mine, theirs, [], "");
+    return { content, conflicts };
+  };
+})();
+//==== END MERGE ====
+
+/* Try again on a kept draft whose merge couldn't start: the latest fetched, then the draft merged with it. */
+async function draftRetry() {
+  busy = true; renderDrawer();
+  try { const s = await api("GET", "/session"); await restoreDraft(staleDraft, s.site); }
+  catch (e) { apiFailed(e, ""); }
+  busy = false; renderAll();
 }
 async function saveEditors() {
   busy = true; saveStatus = "Saving the editors list..."; updateFoot();
@@ -683,11 +911,6 @@ async function uploadImage(file, path) {
   busy = false; renderAll();
 }
 const imgSrc = u => localImages[u] || u;
-function download(obj, name) {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" }));
-  const a = document.createElement("a"); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
 function getPath(path) { return path.split(".").reduce((o, k) => o == null ? o : o[k], content); }
 function setPath(path, value) {
   const keys = path.split("."); const last = keys.pop();
@@ -1432,17 +1655,64 @@ function calendarHtml() {
     <p class="label">${esc(fmtDate(calDay, true))}</p>${dayRows || `<p class="hint">Nothing on this day.</p>`}
     <p class="label">Add on this day</p><div class="row">${Object.entries(EVENT_TYPES).map(([k, t]) => act("ev-new", esc(typeName(k)), `data-type="${k}" data-date="${calDay}"`)).join("")}</div>`;
 }
-/* What needs deciding before going on: a save refused as out of date, a draft made on an older version, Discard. */
+/* What needs deciding before going on: the editors list's save refused as out of date, Discard, a merge's conflicts,
+   a draft on an older version whose merge couldn't start. */
 function noticeHtml() {
-  if (conflict) return `<div class="confirm" role="alert"><strong>Someone else saved ${conflict === "editors" ? "the editors list" : "the site"} after you opened the editor.</strong>
-      <span>Your save was refused so their changes aren't overwritten. Load the latest version and make your changes again${conflict === "site" ? "; download yours first to keep a copy" : ""}.</span>
-      <div class="row">${conflict === "site" ? act("conflict-dl", "Download my changes") : ""}${act("reload", "Load the latest version", "", "primary")}</div></div>`;
-  if (staleDraft) return `<div class="confirm" role="alert"><strong>This browser kept changes you hadn't saved, but the site has changed since.</strong>
-      <span>They can't be saved over the newer version. Download them to copy anything you need, then discard them.</span>
-      <div class="row">${act("draft-dl", "Download them")}${act("draft-drop", "Discard them", "", "danger")}</div></div>`;
+  if (conflict) return `<div class="confirm" role="alert"><strong>Someone else saved the editors list after you opened the editor.</strong>
+      <span>Your save was refused so their changes aren't overwritten. Load the latest list and make your changes again.</span>
+      <div class="row">${act("reload", "Load the latest list", "", "primary")}</div></div>`;
   if (pendingDiscard) return `<div class="confirm"><strong>Discard your unsaved changes?</strong><span>The editor loads the latest saved version of the site.</span>
       <div class="row">${act("discard-yes", "Discard", "", "primary")}${act("discard-no", "Keep editing")}</div></div>`;
+  if (merging) return mergeHtml();
+  if (staleDraft) return `<div class="confirm" role="alert"><strong>This browser kept changes you hadn't saved, and the site has changed since.</strong>
+      <span>They're merged with the newer version once the version they were made on is read from GitHub, which didn't work just now.</span>
+      <div class="row">${act("draft-retry", "Try again", "", "primary")}${act("draft-drop", "Discard them", "", "danger")}</div></div>`;
   return "";
+}
+/* ---- the conflict screen: each spot both editors changed, in plain words - where (page, section, field), Yours and
+   theirs (named from the latest commit's "Edit by NAME", else "the saved version") - with Keep yours, Take theirs and,
+   for words, Edit the text (starting from yours). Save (or Use these, for a kept draft) once each is picked; Discard
+   drops all your changes. Fits 390px: each choice is a full-width row, long values wrap. */
+const FIELD_NAMES = { site: "Club details", pages: "Pages", news: "News", events: "Events", rates: "Rates", minutes: "Minutes", press: "In the news links",
+  schedule: "Schedule", social: "Social links", theme: "Look", layout: "Layout", words: "Event words", venue: "Venue", buttons: "Buttons",
+  galleries: "Galleries", photos: "Photos", draws: "Draws", weeks: "Weeks", changes: "Week changes", label: "Small heading", heading: "Heading",
+  body: "Text", title: "Title", slug: "Address", nav: "In the menu", show: "Shown", width: "Width", card: "On a card", size: "Heading size",
+  align: "Alignment", link: "Link", url: "Web address", image: "Image", caption: "Caption", imagePlace: "Image place", tab: "Tab name",
+  donateUrl: "Donate link", donateLabel: "Donate link's name", logoText: "Logo text", name: "Name", start: "Start", from: "From", to: "To",
+  end: "End", where: "Where", note: "Note", notes: "Notes", fee: "Fee", spots: "Spots", closes: "Sign-up closes", date: "Date", author: "Author",
+  item: "Item", price: "Price", source: "Source" };
+const fieldName = k => FIELD_NAMES[k] || (k.charAt(0).toUpperCase() + k.slice(1).replace(/([A-Z])/g, " $1").toLowerCase());
+const itemName = x => x && typeof x === "object" ? x.title || x.name || x.heading || x.label || x.tab || x.item || x.caption || "" : String(x ?? "");
+/* A conflict's place as words: Page "Leagues" > Section 3, Text "Format" > Heading. */
+function whereWords(at) {
+  const out = [];
+  at.forEach((st, n) => {
+    if (typeof st === "string") { if (typeof at[n + 1] !== "object") out.push(fieldName(st)); return; }
+    const list = at[n - 1], x = st.item, nm = itemName(x);
+    if (list === "pages") out.push(`Page "${nm || x.slug}"`);
+    else if (list === "sections") out.push(`Section ${st.i + 1}, ${SECTION_TYPES[x.type]?.name || "section"}${x.heading ? ` "${x.heading}"` : ""}`);
+    else out.push(`${fieldName(list)}: ${nm ? `"${nm}"` : "item " + (st.i + 1)}`);
+  });
+  return out.join(" › ");
+}
+/* A value as shown on the conflict screen. */
+function valueWords(v, kind) {
+  if (v === undefined) return kind === "value" ? "(removed)" : "(deleted)";
+  if (Array.isArray(v)) return `${v.length} item${v.length === 1 ? "" : "s"}${v.length ? ": " + v.map(x => itemName(x) || "(untitled)").join(", ") : ""}`;
+  if (v && typeof v === "object") return (kind === "item" ? "Kept, edited: " : "") + (itemName(v) || "(changed)");
+  return v === "" ? "(empty)" : typeof v === "boolean" ? (v ? "Yes" : "No") : String(v);
+}
+function mergeHtml() {
+  const g = merging, them = g.name ? g.name + "'s" : "The saved version", who = g.name || "Someone";
+  const todo = g.conflicts.filter(c => !g.choices[c.id]).length;
+  const rows = g.conflicts.map((c, n) => {
+    const ch = g.choices[c.id] || {}, words = [c.mine, c.theirs].some(v => typeof v === "string") && ![c.mine, c.theirs].some(v => v && typeof v === "object");
+    const opt = (pick, label, v) => `<label class="pick"><input type="radio" name="mg${n}" data-merge="${n}" value="${pick}"${ch.pick === pick ? " checked" : ""}><span><b>${label}</b>${v === null ? "" : `<span class="val">${esc(valueWords(v, c.kind))}</span>`}</span></label>`;
+    return `<fieldset class="clash"><legend>${esc(whereWords(c.at))}</legend>${opt("mine", "Keep yours", c.mine)}${opt("theirs", "Take " + (g.name ? them : "the saved version"), c.theirs)}${words ? opt("text", "Edit the text", null) + (ch.pick === "text" ? `<textarea data-merge-text="${n}" aria-label="The text to keep">${esc(ch.text)}</textarea>` : "") : ""}</fieldset>`;
+  }).join("");
+  return `<div class="confirm merge" role="alert"><strong>${esc(who)} saved changes while you were editing.</strong>
+    <span>Everything else is merged. ${g.conflicts.length === 1 ? "This was" : `These ${g.conflicts.length} were`} changed by both of you: pick what to keep${g.then === "save" ? ", then Save" : ""}.</span>
+    ${rows}<div class="row">${act("merge-apply", g.then === "save" ? "Save" : "Use these", todo ? "disabled" : "", "primary")}${act("discard", "Discard my changes", "", "danger")}</div></div>`;
 }
 function signInHtml() {
   if (!EDITING_SET_UP) return `<p>Editing isn't switched on yet: the site's Google sign-in and its save service haven't been set up (SETUP.md in the site's repository says how).</p>`;
@@ -1455,7 +1725,7 @@ function signInHtml() {
 /* The status line and the Save / Discard buttons, updated without redrawing the drawer (typing keeps its place). */
 function updateFoot() {
   const st = document.getElementById("saveStatus"); if (st) st.textContent = saveStatus;
-  for (const b of document.querySelectorAll('[data-act="save"], [data-act="discard"]')) b.disabled = !dirty || busy || !!conflict;
+  for (const b of document.querySelectorAll('[data-act="save"], [data-act="discard"]')) b.disabled = !dirty || busy || !!conflict || (!!merging && b.dataset.act === "save");
   for (const [a, st] of [["undo", undoStack], ["redo", redoStack]]) for (const b of document.querySelectorAll(`[data-act="${a}"]`)) b.disabled = !st.length || busy;
 }
 const openItem = { news: -1 };
@@ -1471,13 +1741,14 @@ function renderDrawer() {
   }
   if (!tabsShown()[tab]) tab = "page";
   idsUsed.clear();
-  const off = dirty && !busy && !conflict ? "" : " disabled";   // after a refused save, only Load the latest goes on
+  const off = dirty && !busy && !conflict ? "" : " disabled";   // after the editors list's refused save, only Load the latest goes on
+  const saveOff = merging ? " disabled" : off;                    // while picking a merge's conflicts, Save is the conflict screen's
   d.innerHTML = top + `<div class="tabs" role="tablist">${Object.entries(tabsShown()).map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${tab === k}">${l}</button>`).join("")}</div>
     <div class="drawer-body" role="tabpanel">${noticeHtml()}${EDITORS[tab]()}</div>
     ${ADD[tab] && ADD[tab]() ? `<div class="drawer-add">${ADD[tab]()}</div>` : ""}
     <div class="drawer-foot"><span class="status" id="saveStatus" aria-live="polite">${esc(saveStatus)}</span>
       ${act("undo", UNDO_ICON, 'id="undoBtn" title="Undo" aria-label="Undo"' + (undoStack.length && !busy ? "" : " disabled"))}${act("redo", REDO_ICON, 'id="redoBtn" title="Redo" aria-label="Redo"' + (redoStack.length && !busy ? "" : " disabled"))}
-      ${act("save", "Save", 'id="saveBtn"' + off, "primary")}${act("discard", "Discard changes", 'id="discardBtn"' + off, "danger")}${act("signout", "Sign out")}</div>`;
+      ${act("save", "Save", 'id="saveBtn"' + saveOff, "primary")}${act("discard", "Discard changes", 'id="discardBtn"' + off, "danger")}${act("signout", "Sign out")}</div>`;
   d.querySelector(".drawer-body").scrollTop = scroll;
 }
 /* ---- on the page (a phone): the editor's sheet fills the screen, so On page hides it and leaves the page itself to edit -
@@ -1512,6 +1783,12 @@ let renderTimer = 0;
 const softRender = () => { clearTimeout(renderTimer); renderTimer = setTimeout(() => { renderChrome(); renderMain(); }, 150); };
 const drawer = document.getElementById("drawer");
 drawer.addEventListener("input", e => {
+  if (e.target.dataset.merge != null) {   // the conflict screen: a pick (Edit the text starts from yours)
+    const c = merging.conflicts[+e.target.dataset.merge];
+    merging.choices[c.id] = { pick: e.target.value, text: typeof c.mine === "string" ? c.mine : typeof c.theirs === "string" ? c.theirs : "" };
+    renderDrawer(); return;
+  }
+  if (e.target.dataset.mergeText != null) { merging.choices[merging.conflicts[+e.target.dataset.mergeText].id].text = e.target.value; return; }
   if (e.target.dataset.edAdmin != null) {   // Editors tab: an Admin box
     const i = +e.target.dataset.edAdmin, x = editorsState.list[i];
     if (!e.target.checked && lastAdmin(i)) editorsMsg = "At least one editor must stay an admin.";
@@ -1616,8 +1893,8 @@ const ACTIONS = {
   discard: () => { pendingDiscard = true; }, "discard-no": () => { pendingDiscard = false; },
   "discard-yes": () => { pendingDiscard = false; reloadLatest(); return "keep"; },
   reload: () => { reloadLatest(); return "keep"; },
-  "conflict-dl": () => { download(content, "inwcc-my-changes.json"); return "keep"; },
-  "draft-dl": () => { download(staleDraft.content, "inwcc-unsaved-changes.json"); return "keep"; },
+  "merge-apply": () => { mergeApply(); return "keep"; },
+  "draft-retry": () => { draftRetry(); return "keep"; },
   "draft-drop": () => { staleDraft = null; clearDraft(); },
   signout: () => {
     writeDraft(); endSession(); dirty = false; signInError = "";

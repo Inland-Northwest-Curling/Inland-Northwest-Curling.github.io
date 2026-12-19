@@ -104,8 +104,10 @@ Commit and push. Open the site, **Edit site**, sign in: you're in as admin, and 
   (one function makes every commit, and refuses any other path). Only admins can write the editors list, and at
   least one admin must remain (the first admin counts). Content that would break the site (no pages, a malformed list...) is refused.
 - **No silent overwrites:** a Save carries the version the editor started from; if someone saved in between, the
-  Worker refuses (and GitHub refuses too, if it happens in the instant between check and commit). The editor offers
-  to download your changes and load the latest.
+  Worker refuses (and GitHub refuses too, if it happens in the instant between check and commit). The editor then
+  fetches the latest, merges both editors' changes and saves the result; it asks first only about a spot both changed
+  to different values (keep yours, take theirs, or edit the text). Unsaved changes kept in the browser are merged the
+  same way when the editor opens.
 - **Record:** one commit per Save, message `Edit by <name>: <what changed>`, the name from the editors list (the first
   admin, if not listed, by their Google first name). Image uploads are their own commit.
 - **Where from:** only the Pages site (and `http://127.0.0.1` on any port, for local testing) may call the Worker.
