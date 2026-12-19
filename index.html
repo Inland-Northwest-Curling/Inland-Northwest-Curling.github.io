@@ -189,6 +189,11 @@ h2.large { font-size: clamp(2.2rem, 7vw, 3.6rem); }
 .side { display: grid; gap: 1.1rem; }
 .side-text { display: grid; gap: .8rem; align-content: start; min-width: 0; }
 @container (min-width: 560px) { .side { grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: start; } .side.right > .pic { order: 1; } }
+/* PHOTO GALLERY: its tabs the schedule's filters' look (.filters), the photos in columns of 150px or more */
+.gallery { display: grid; gap: .8rem; align-content: start; }
+.gallery .filters { margin-bottom: 0; }
+.gallery-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); align-items: start; }
+.thumb { width: 56px; height: 56px; object-fit: cover; border-radius: var(--radius); flex: none; }
 .nextIce .when { font: 700 2rem/1 var(--display); color: var(--blue); }
 .list-plain { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
 .list-plain li { display: grid; gap: .1rem; }
@@ -637,15 +642,34 @@ async function shrinkImage(file) {
   c.width = c.height = 0;   // lets the browser free the canvas's pixels now
   return { blob, type };
 }
+/* One image shrunk and sent to the Worker (one commit); returns its place (content/images/...). */
+async function sendImage(file) {
+  if (!/^image\//.test(file.type)) throw new Error("That file isn't an image.");
+  const { blob, type } = await shrinkImage(file);
+  const data = await new Promise((ok, fail) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = fail; r.readAsDataURL(blob); });
+  const out = await api("POST", "/image", { name: file.name, type, data });
+  localImages[out.path] = URL.createObjectURL(blob);
+  return out.path;
+}
+/* A gallery's Add photos: each file in turn (one in memory at a time), added to the list at listPath as it arrives;
+   one undo step for them all. Stops at the first that fails, keeping those already added. */
+async function uploadPhotos(files, listPath) {
+  busy = true; let n = 0;
+  try {
+    for (const file of files) {
+      saveStatus = `Uploading photo ${n + 1} of ${files.length}...`; updateFoot();
+      const p = await sendImage(file);
+      if (!n) remember(""); getPath(listPath).push({ image: p, caption: "" }); n++; markDirty(); renderAll();
+    }
+    saveStatus = `${n} photo${n === 1 ? "" : "s"} uploaded. Save to publish them.`;
+  } catch (e) { if (e.status !== undefined) apiFailed(e, ""); else saveStatus = e.message || "The image couldn't be read."; }
+  busy = false; renderAll();
+}
 async function uploadImage(file, path) {
   busy = true; saveStatus = "Uploading the image..."; updateFoot();
   try {
-    if (!/^image\//.test(file.type)) throw new Error("That file isn't an image.");
-    const { blob, type } = await shrinkImage(file);
-    const data = await new Promise((ok, fail) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = fail; r.readAsDataURL(blob); });
-    const out = await api("POST", "/image", { name: file.name, type, data });
-    localImages[out.path] = URL.createObjectURL(blob);
-    remember(""); setPath(path, out.path); markDirty();
+    const p = await sendImage(file);
+    remember(""); setPath(path, p); markDirty();
     saveStatus = "Image uploaded. Save to publish it.";
   } catch (e) { if (e.status !== undefined) apiFailed(e, ""); else saveStatus = e.message || "The image couldn't be read."; }
   busy = false; renderAll();
@@ -1057,17 +1081,20 @@ const listHint = what => `<p class="label">${what}</p>`;
    part is left out when empty. With words and an image, the headings go first, then the text with the image under it
    or (left / right) beside it once the section has the room (560px, else stacked: image, then text). While editing,
    an empty heading still shows, to be typed into, and an image part with no image yet a box saying where to add one. */
+/* A section's small heading and heading (Normal or Large), drawn and edited one way wherever they show (the text
+   family, Photo gallery) */
+const headsHtml = (x, path) => `${x.label ? `<p class="label">${esc(x.label)}</p>` : ""}${x.heading || canEdit() ? ed(path + ".heading", "h2", x.size === "large" ? "large" : "", x.heading) : ""}`;
+const headFields = path => f(path + ".label", "Small heading (optional)") + `<div class="row">${f(path + ".heading", "Heading (optional)")}${sel(path + ".size", "Heading size", { normal: "Normal", large: "Large" })}</div>`;
 function textHtml(x, path) {
   const parts = SECTION_TYPES[x.type].parts;
-  const heads = parts.includes("words") ? `${x.label ? `<p class="label">${esc(x.label)}</p>` : ""}${x.heading || canEdit() ? ed(path + ".heading", "h2", x.size === "large" ? "large" : "", x.heading) : ""}` : "";
+  const heads = parts.includes("words") ? headsHtml(x, path) : "";
   const words = `${x.body ? `<div class="prose">${md(x.body)}</div>` : ""}${x.buttons?.length ? `<div class="buttons">${x.buttons.map((b, i) => `<a class="btn${i ? "" : " primary"}" ${linkAttrs(b.link)}>${esc(b.label)}</a>`).join("")}</div>` : ""}`;
   const pic = parts.includes("image") ? figureHtml(x.image, x.caption, path + ".caption") : "";
   return heads + (pic && parts.includes("words") && x.imagePlace !== "below" ? `<div class="side${x.imagePlace === "right" ? " right" : ""}">${pic}<div class="side-text">${words}</div></div>` : words + pic);
 }
 /* Each part's fields, one way for every type that has it */
 const TEXT_PARTS = {
-  words: path => f(path + ".label", "Small heading (optional)") + `<div class="row">${f(path + ".heading", "Heading (optional)")}${sel(path + ".size", "Heading size", { normal: "Normal", large: "Large" })}</div>` +
-    f(path + ".body", "Text", "textarea", 'style="min-height:7rem"') + MARKUP_HINT,
+  words: path => headFields(path) + f(path + ".body", "Text", "textarea", 'style="min-height:7rem"') + MARKUP_HINT,
   buttons: path => `<p class="label">Buttons</p><p class="hint">The first is highlighted. A link is a page (#schedule) or a web address.</p>` +
     getPath(path + ".buttons").map((b, i) => itemRow("btn", i, path + ".buttons", f(`${path}.buttons.${i}.label`, "Button text") + f(`${path}.buttons.${i}.link`, "Link"), "btn-del", "Delete button")).join("") +
     `<div>${act("btn-add", "Add button", `data-path="${path}.buttons"`)}</div>`,
@@ -1080,12 +1107,38 @@ const textFields = (path, parts) => parts.map(k => TEXT_PARTS[k](path, parts)).j
 const textType = (name, parts, make) => ({ name, parts, cls: "text", bare: x => !x.card, make: { width: "full", ...make, card: true },
   html: textHtml, fields: path => textFields(path, parts) });
 const WORDS_MAKE = { label: "", heading: "New section", size: "normal", body: "" };
+const galleryTab = new WeakMap();   // a gallery section -> the index of its open gallery (PHOTO GALLERY)
+function galleryHtml(x, path) {
+  const gs = x.galleries || [], g = Math.min(galleryTab.get(x) || 0, gs.length - 1), gal = gs[g], gp = `${path}.galleries.${g}`;
+  const tabs = gs.length > 1 ? `<div class="filters" role="tablist">${gs.map((y, j) => `<button class="btn small" type="button" role="tab" data-gtab="${path}" data-g="${j}" aria-selected="${j === g}" aria-pressed="${j === g}">${esc(y.tab || "Gallery " + (j + 1))}</button>`).join("")}</div>` : "";
+  const photos = gal ? gal.photos.map((ph, k) => figureHtml(ph.image, ph.caption, `${gp}.photos.${k}.caption`)).join("") : "";
+  return headsHtml(x, path) + tabs + (gal?.body ? `<div class="prose">${md(gal.body)}</div>` : "") +
+    (photos ? `<div class="gallery-grid">${photos}</div>` : canEdit() ? `<div class="pic-empty">No photos yet: Add photos in the editor.</div>` : "");
+}
+/* Its fields: the headings, then each gallery on a card (dragged to reorder, deleted): its tab's name, description
+   and photos (each a row - a small picture of it, its address or Upload, its caption - dragged, deleted), Add photos
+   (several at once, uploaded one after another), then Add gallery (the section's Add). */
+const galleryFields = path => headFields(path) + `<p class="label">Galleries</p><p class="hint">One tab each, in this order (tabs show when there are two or more).</p>` +
+  getPath(path + ".galleries").map((gal, g) => { const gp = `${path}.galleries.${g}`;
+    return `<div class="card drag gal" ${dragItem("gal", g, path + ".galleries")}><div class="row">${GRIP}<strong>${esc(gal.tab || "Gallery " + (g + 1))}</strong></div>
+      ${f(gp + ".tab", "Tab name")}${f(gp + ".body", "Description (optional)", "textarea", 'style="min-height:4rem"')}${MARKUP_HINT}
+      <p class="label">Photos (${gal.photos.length})</p>` +
+      gal.photos.map((ph, k) => itemRow("photo", k, gp + ".photos", (ph.image ? `<img class="thumb" src="${esc(imgSrc(ph.image))}" alt="" loading="lazy">` : "") + imageField(`${gp}.photos.${k}.image`, "Image address") + f(`${gp}.photos.${k}.caption`, "Caption (optional)"), "photo-del", "Delete photo")).join("") +
+      `<div class="row">${act("img-many", "Add photos", `data-path="${gp}.photos"` + (busy ? " disabled" : ""), "primary")}${act("gal-del", "Delete gallery", `data-path="${path}.galleries" data-i="${g}"`, "danger")}</div></div>`; }).join("") +
+  f(path + ".card", "On a card", "checkbox");
 const SECTION_TYPES = {
   text: textType("Text", ["words"], WORDS_MAKE),
   textButtons: textType("Text with buttons", ["words", "buttons"], { ...WORDS_MAKE, buttons: [] }),
   image: textType("Image", ["image"], { image: "", caption: "" }),
   /* the image beside the text (right, as new) or below it; beside, the headings go across the top */
   imageText: textType("Image with text", ["words", "image"], { ...WORDS_MAKE, image: "", caption: "", imagePlace: "right" }),
+  /* PHOTO GALLERY: a small heading and heading, then a row of tabs, one per gallery (galleries: { tab, body, photos:
+     [{ image, caption }] }), shown when there are two or more; under them the open gallery's description and its
+     photos in a grid (columns of 150px at least: two on a 390px phone), each whole, its caption under it when it has
+     one. The first gallery is open to begin with; which is open is kept per section (galleryTab) while the page is
+     open, not saved. Photos load lazily, the uploaded file (1600px at most) scaled to its column. */
+  gallery: { name: "Photo gallery", make: { width: "full", label: "", heading: "Photos", size: "normal", card: true, galleries: [{ tab: "Photos", body: "", photos: [] }] },
+    bare: x => !x.card, html: galleryHtml, fields: galleryFields, add: { act: "gal-add", label: "Add gallery", path: ".galleries" } },
   nextIce: { name: "Next ice time", make: { width: "half", label: "Next on the ice", labelPast: "Most recent ice time", empty: "No ice times posted yet.", link: "Full schedule" },
     html: x => { const next = nextIce();
       return `<p class="label">${esc(next?.date >= TODAY ? x.label : x.labelPast)}</p>
@@ -1474,6 +1527,7 @@ document.getElementById("main").addEventListener("keydown", e => { if (e.key ===
 document.getElementById("main").addEventListener("focusout", e => { if (e.target.closest && e.target.closest("[data-edit]")) setTimeout(() => { if (!document.activeElement.closest?.("#main [data-edit]")) renderMain(); }, 0); });
 document.getElementById("main").addEventListener("click", e => {
   const fb = e.target.closest("[data-filter]"); if (fb) { scheduleFilter = fb.dataset.filter; renderMain(); return; }
+  const gt = e.target.closest("[data-gtab]"); if (gt) { const x = getPath(gt.dataset.gtab); if (x) galleryTab.set(x, +gt.dataset.g); renderMain(); return; }   // a gallery's tab
   if (canEdit() && e.target.closest("[data-edit]") && e.target.closest("a")) e.preventDefault();
   const b = e.target.closest("[data-act][data-sec]");
   if (b && canEdit()) runAct(b);
@@ -1495,7 +1549,7 @@ window.addEventListener("hashchange", () => { setMenu(false); if (!content) retu
 
 const move = (arr, i, d) => { const j = i + d; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; };
 /* The lists items are dragged in (dragItem): key -> the list (b: the item, its data-path where the list has one). */
-const MOVES = { s: (b) => getPath(b.dataset.path), btn: (b) => getPath(b.dataset.path), draw: (b) => getPath(b.dataset.path), press: () => content.press, pg: () => content.pages, rate: () => content.rates, min: () => content.minutes, soc: () => content.site.social };
+const MOVES = { s: (b) => getPath(b.dataset.path), btn: (b) => getPath(b.dataset.path), draw: (b) => getPath(b.dataset.path), press: () => content.press, pg: () => content.pages, rate: () => content.rates, min: () => content.minutes, soc: () => content.site.social, gal: (b) => getPath(b.dataset.path), photo: (b) => getPath(b.dataset.path) };
 const curPage = () => content.pages.find(p => p.slug === currentSlug());
 const slugify = s => (s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "page");
 const ACTIONS = {
@@ -1506,6 +1560,9 @@ const ACTIONS = {
   "s-del": (i, b) => getPath(b.dataset.path).splice(i, 1),
   "btn-add": (i, b) => { const a = getPath(b.dataset.path); a.push({ label: "New button", link: "#home" }); addedPath = b.dataset.path + "." + (a.length - 1); },
   "btn-del": (i, b) => getPath(b.dataset.path).splice(i, 1),
+  "gal-add": (i, b) => { const a = getPath(b.dataset.path); a.push({ tab: "New gallery", body: "", photos: [] }); addedPath = b.dataset.path + "." + (a.length - 1); },
+  "gal-del": (i, b) => getPath(b.dataset.path).splice(i, 1),
+  "photo-del": (i, b) => getPath(b.dataset.path).splice(i, 1),
   "press-add": () => content.press.unshift({ title: "New link", source: "", url: "https://" }),
   "press-del": i => content.press.splice(i, 1),
   "pg-nav": i => { content.pages[i].nav = !content.pages[i].nav; },
@@ -1563,6 +1620,11 @@ const ACTIONS = {
     input.onchange = () => { if (input.files[0]) uploadImage(input.files[0], b.dataset.path); };
     input.click(); return "keep";
   },
+  "img-many": (i, b) => {   // a gallery's Add photos: several picked at once, uploaded one after another
+    const input = document.createElement("input"); input.type = "file"; input.accept = "image/*"; input.multiple = true;
+    input.onchange = () => { if (input.files.length) uploadPhotos([...input.files], b.dataset.path); };
+    input.click(); return "keep";
+  },
   "ed-add": () => {
     const name = document.getElementById("newEditorName").value.trim(), email = document.getElementById("newEditorEmail").value.trim().toLowerCase();
     if (!name) { editorsMsg = "Type the editor's name."; return; }
@@ -1587,7 +1649,7 @@ drawer.addEventListener("click", e => {
    flashes so it's clear which it is. */
 function runAct(b) {
   if (b.dataset.sec) { const sec = getPath(b.dataset.sec); if (sec) openSections.add(sec); tab = "page"; if (onPage) setOnPage(false); }   // (an Add that opens the Events tab moves on from there)
-  const changes = /^(pg|sch|news|ev|rate|s|btn|min|draw|press|logo|theme|soc)-/.test(b.dataset.act) && b.dataset.act !== "pg-go";   // it changes the site's content
+  const changes = /^(pg|sch|news|ev|rate|s|btn|min|draw|press|logo|theme|soc|gal|photo)-/.test(b.dataset.act) && b.dataset.act !== "pg-go";   // it changes the site's content
   if (changes) remember("");
   const r = ACTIONS[b.dataset.act](b.dataset.i != null ? +b.dataset.i : undefined, b);
   if (r === "keep") return;
