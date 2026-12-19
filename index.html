@@ -199,7 +199,7 @@ h2.large { font-size: clamp(2.2rem, 7vw, 3.6rem); }
 @container (min-width: 560px) { .side { grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: start; } .side.right > .pic { order: 1; } }
 /* PHOTO GALLERY: its tabs the schedule's filters' look (.filters), the photos in columns of 150px or more */
 .gallery { display: grid; gap: .8rem; align-content: start; }
-.gallery .filters { margin-bottom: 0; }
+.gallery .filters, .tab-row .filters { margin-bottom: 0; }   /* the grid's gap is the space under a page's tabs (TABS) */
 .gallery-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); align-items: start; }
 .thumb { width: 56px; height: 56px; object-fit: cover; border-radius: var(--radius); flex: none; }
 .nextIce .when { font: 700 2rem/1 var(--display); color: var(--blue); }
@@ -1028,7 +1028,8 @@ function eventSummary(e) {
    coming up soonest first then past latest first; scheduled - the ice times a schedule shows (its past setting: none,
    the last 12 months, or all). */
 const nextIce = () => { const occ = occurrences().filter(o => !o.off); return occ.find(o => o.date >= TODAY) || occ[occ.length - 1]; };
-const upcoming = x => content.events.map((e, i) => ({ e, i })).filter(({ e }) => EVENT_TYPES[e.type]?.card && eventEnd(e) >= TODAY).sort((a, b) => a.e.start < b.e.start ? -1 : 1).slice(0, +x.count || 0).map(({ i }) => i);
+const upcomingAll = () => content.events.map((e, i) => ({ e, i })).filter(({ e }) => EVENT_TYPES[e.type]?.card && eventEnd(e) >= TODAY).sort((a, b) => a.e.start < b.e.start ? -1 : 1);
+const upcoming = x => upTo(upcomingAll(), x).map(({ i }) => i);
 function eventCards() {
   const cards = content.events.map((e, i) => ({ e, i })).filter(({ e }) => EVENT_TYPES[e.type]?.card);
   const up = cards.filter(({ e }) => eventEnd(e) >= TODAY).sort((a, b) => a.e.start < b.e.start ? -1 : 1), past = cards.filter(({ e }) => eventEnd(e) < TODAY).sort((a, b) => a.e.start < b.e.start ? 1 : -1);
@@ -1041,8 +1042,11 @@ const ed = (path, tag, cls, text) => `<${tag}${cls ? ` class="${cls}"` : ""} dat
 function sortedBy(list, key) { return list.map((e, i) => ({ e, i })).sort((a, b) => String(b.e[key]).localeCompare(String(a.e[key]))); }
 
 /* ---- the site ---- */
+/* The address's hash: #slug, or #slug/tab - a tab opened on that page (TABS: #news/in-the-news), so a link can open
+   it and be shared. */
+const hashTab = () => location.hash.slice(1).split("/")[1] || "";
 function currentSlug() {
-  const h = location.hash.slice(1);
+  const h = location.hash.slice(1).split("/")[0];
   return content.pages.some(p => p.slug === h) ? h : (content.pages[0] || {}).slug;
 }
 /* ---- the theme (Look): site.theme ----
@@ -1140,11 +1144,31 @@ function pageHead(p, pi) {
 /* A page's sections (page.sections): each drawn by its type (SECTION_TYPES), hidden ones left out; full width takes
    the row, half pairs two side by side on a wide screen. A card (sheet) round each, except types that draw their own
    (bare: the lists, and a text section that isn't on a card). */
+/* TABS: shown sections next to each other that each have a tab name (any type's Tab name field) are one set of tabs -
+   a row of them (tabRow, as a gallery's) full width where the set starts, then only the open one: the one the address
+   names (#slug/tab, its name made an address: tabSlug), else the first. A tab clicked puts its name in the address
+   (shareable; no jump to the top). Reorder, add or remove tabs by moving, adding or deleting sections. */
+const tabSlug = n => String(n).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+function tabSets(sections) {
+  const open = new Map(), at = hashTab(), shown = sections.map(x => x.show && SECTION_TYPES[x.type] && x.tab);
+  for (let i = 0; i < sections.length;) {
+    if (!shown[i]) { i++; continue; }
+    let e = i; while (e < sections.length && shown[e]) e++;
+    const set = []; for (let k = i; k < e; k++) set.push(k);
+    const pick = set.find(k => tabSlug(sections[k].tab) === at) ?? i;
+    set.forEach(k => open.set(k, { set, pick }));
+    i = e;
+  }
+  return open;
+}
 function sectionsHtml(p, pi) {
+  const sets = tabSets(p.sections);
   return `<div class="grid2 secs">${p.sections.map((x, si) => { const t = SECTION_TYPES[x.type]; if (!t || !x.show) return "";
+    const ts = sets.get(si); if (ts && ts.pick !== si) return "";
+    const row = ts ? `<div class="tab-row" style="grid-column:1/-1">${tabRow(ts.set.map(k => p.sections[k].tab), ts.set.indexOf(si), j => `data-ptab="${esc(tabSlug(p.sections[ts.set[j]].tab))}"`)}</div>` : "";
     const path = `pages.${pi}.sections.${si}`, inner = t.html(x, path); if (!inner) return "";   // (an Image with none yet)
     const bare = typeof t.bare === "function" ? t.bare(x) : t.bare;
-    return `<section class="${bare ? "" : "sheet "}${t.cls || x.type}${x.align && x.align !== "left" ? " align-" + x.align : ""}"${x.width === "full" ? ' style="grid-column:1/-1"' : ""}>${inner}${t.add && canEdit() ? `<div class="live-row">${addButton(t, path, true)}</div>` : ""}</section>`; }).join("")}</div>`;
+    return row + `<section class="${bare ? "" : "sheet "}${t.cls || x.type}${x.align && x.align !== "left" ? " align-" + x.align : ""}"${x.width === "full" ? ' style="grid-column:1/-1"' : ""}>${inner}${t.add && canEdit() ? `<div class="live-row">${addButton(t, path, true)}</div>` : ""}</section>`; }).join("")}</div>`;
 }
 function renderMain() {
   const slug = currentSlug();
@@ -1303,6 +1327,18 @@ const postEditor = i => { const e = content.news[i];
       ${imageField(`news.${i}.image`)}${f(`news.${i}.body`, "Text", "textarea", 'style="min-height:10rem"')}${MARKUP_HINT}
       ${act("news-del", "Delete post", `data-i="${i}"`, "danger")}</details>`; };
 const listHint = what => `<p class="label">${what}</p>`;
+/* MORE: a list card's link to the rest - its words (more; empty: no link) and where it goes (moreLink: a page, or a
+   tab on one: #slug or #slug/tab) - shown only when the list has more than the card shows. count: how many the card
+   shows, empty for all (upTo). */
+const MORE_MAKE = { more: "More", moreLink: "" };   // a new card: the words ready, no link till a place is picked
+const upTo = (list, x) => x.count === "" || x.count == null ? list : list.slice(0, Math.max(0, +x.count || 0));
+const moreHtml = (x, total) => x.more && x.moreLink && x.count !== "" && x.count != null && total > (+x.count || 0) ? `<p class="list-more"><a href="${esc(x.moreLink)}">${esc(x.more)}</a></p>` : "";
+/* Every place a link can go on the site: each page, and each tab on it (TABS), as { "#slug" or "#slug/tab": words }. */
+const placeOptions = () => Object.fromEntries(content.pages.flatMap(p => [[`#${p.slug}`, p.title], ...p.sections.filter(x => x.tab).map(x => [`#${p.slug}/${tabSlug(x.tab)}`, `${p.title} › ${x.tab}`])]));
+const moreFields = (path, what) => { const v = getPath(path + ".moreLink") || "", places = placeOptions();
+  return `<div class="row">${f(path + ".count", `How many ${what} (empty: all)`, "number", 'min="1" max="50"')}${f(path + ".more", "Link to the rest (empty: none)")}</div>` +
+    sel(path + ".moreLink", "It goes to", { "": "Choose a page or tab", ...places, ...(v && !places[v] ? { [v]: v + " (not found)" } : {}) }) +
+    `<p class="hint">The link shows when there are more than the card shows.</p>`; };
 /* TEXT STYLES: every section's words take one style per kind, wherever they show - a small heading p.label, a
    heading h2 (h2.large: the page title's size), text .prose (md), a caption figcaption - so a small heading looks the
    same in a Text section as in Next ice time.
@@ -1339,10 +1375,13 @@ const textFields = (path, parts) => parts.map(k => TEXT_PARTS[k](path, parts)).j
 const textType = (name, parts, make) => ({ name, parts, cls: "text", bare: x => !x.card, make: { width: "full", ...make, card: true },
   html: textHtml, fields: path => textFields(path, parts) });
 const WORDS_MAKE = { label: "", heading: "New section", size: "normal", align: "left", body: "" };
+/* A row of tabs (a gallery's, the News page's): the schedule filters' look (.filters), wrapping on a phone; drawn only
+   with two or more. names: the tabs' words; open: the open one's index; attrs(j): what tells a click which tab it was. */
+const tabRow = (names, open, attrs) => names.length > 1 ? `<div class="filters" role="tablist">${names.map((n, j) => `<button class="btn small" type="button" role="tab" ${attrs(j)} aria-selected="${j === open}" aria-pressed="${j === open}">${esc(n)}</button>`).join("")}</div>` : "";
 const galleryTab = new WeakMap();   // a gallery section -> the index of its open gallery (PHOTO GALLERY)
 function galleryHtml(x, path) {
   const gs = x.galleries || [], g = Math.min(galleryTab.get(x) || 0, gs.length - 1), gal = gs[g], gp = `${path}.galleries.${g}`;
-  const tabs = gs.length > 1 ? `<div class="filters" role="tablist">${gs.map((y, j) => `<button class="btn small" type="button" role="tab" data-gtab="${path}" data-g="${j}" aria-selected="${j === g}" aria-pressed="${j === g}">${esc(y.tab || "Gallery " + (j + 1))}</button>`).join("")}</div>` : "";
+  const tabs = tabRow(gs.map((y, j) => y.tab || "Gallery " + (j + 1)), g, j => `data-gtab="${path}" data-g="${j}"`);
   const photos = gal ? gal.photos.map((ph, k) => figureHtml(ph.image, ph.caption, `${gp}.photos.${k}.caption`)).join("") : "";
   return headsHtml(x, path) + tabs + (gal?.body ? `<div class="prose">${md(gal.body)}</div>` : "") +
     (photos ? `<div class="gallery-grid">${photos}</div>` : canEdit() ? `<div class="pic-empty">No photos yet: Add photos in the editor.</div>` : "");
@@ -1385,19 +1424,21 @@ const SECTION_TYPES = {
     html: x => `<p class="label">${esc(x.label)}</p><h2>${esc(x.name)}</h2><p>${esc(x.address)}</p>
         <p><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.name + ", " + x.address)}" target="_blank" rel="noopener">${esc(x.mapLink)}</a></p>${x.note ? `<p class="note">${esc(x.note)}</p>` : ""}`,
     fields: path => f(path + ".label", "Small heading") + `<div class="row">${f(path + ".name", "Name")}${f(path + ".address", "Address")}</div>` + f(path + ".mapLink", "Map link's text") + f(path + ".note", "Note under the address") },
-  latestNews: { name: "Latest news", make: { width: "half", label: "Latest news", count: 3 },
-    html: x => `<p class="label">${esc(x.label)}</p><ul class="list-plain">${sortedBy(content.news, "date").slice(0, +x.count || 0).map(({ e }) => `<li><a href="#news">${esc(e.title)}</a><span class="meta">${esc(fmtDate(e.date))}</span></li>`).join("")}</ul>`,
-    fields: path => f(path + ".label", "Small heading") + f(path + ".count", "How many posts", "number", 'min="1" max="20"') + listHint("The newest posts") + also("news", path) +
-      sortedBy(content.news, "date").slice(0, +getPath(path + ".count") || 0).map(({ i }) => postEditor(i)).join("") },
-  upcomingEvents: { name: "Upcoming events", make: { width: "half", label: "Upcoming events", count: 3, empty: "No upcoming events." },
+  /* LIST CARDS (Latest news, Upcoming events, In the news): the first count items (empty: all), then More (moreFields)
+     when there are more than that. */
+  latestNews: { name: "Latest news", make: { width: "half", label: "Latest news", count: 3, ...MORE_MAKE },
+    html: x => `<p class="label">${esc(x.label)}</p><ul class="list-plain">${upTo(sortedBy(content.news, "date"), x).map(({ e }) => `<li><a href="#${esc(pageWith("newsList"))}">${esc(e.title)}</a><span class="meta">${esc(fmtDate(e.date))}</span></li>`).join("")}</ul>${moreHtml(x, content.news.length)}`,
+    fields: path => f(path + ".label", "Small heading") + moreFields(path, "posts") + listHint("The newest posts") + also("news", path) +
+      upTo(sortedBy(content.news, "date"), getPath(path)).map(({ i }) => postEditor(i)).join("") },
+  upcomingEvents: { name: "Upcoming events", make: { width: "half", label: "Upcoming events", count: 3, empty: "No upcoming events.", ...MORE_MAKE },
     html: x => { const list = upcoming(x).map(i => content.events[i]);
-      return `<p class="label">${esc(x.label)}</p>${list.length ? `<ul class="list-plain">${list.map(e => `<li><a href="#${esc(pageWith("eventsList"))}">${esc(e.name)}</a><span class="meta">${esc(eventSummary(e))}</span></li>`).join("")}</ul>` : `<p>${esc(x.empty)}</p>`}`; },
-    fields: path => f(path + ".label", "Small heading") + f(path + ".count", "How many events", "number", 'min="1" max="20"') + f(path + ".empty", "Text when none are coming up") + `<p class="hint">The next leagues, bonspiels, Learn to Curls and other events (not open ice or rentals).</p>` +
+      return `<p class="label">${esc(x.label)}</p>${list.length ? `<ul class="list-plain">${list.map(e => `<li><a href="#${esc(pageWith("eventsList"))}">${esc(e.name)}</a><span class="meta">${esc(eventSummary(e))}</span></li>`).join("")}</ul>` : `<p>${esc(x.empty)}</p>`}${moreHtml(x, upcomingAll().length)}`; },
+    fields: path => f(path + ".label", "Small heading") + moreFields(path, "events") + f(path + ".empty", "Text when none are coming up") + `<p class="hint">The next leagues, bonspiels, Learn to Curls and other events (not open ice or rentals).</p>` +
       wordFields(["timeTba"], path) + eventEditors(path), events: upcoming, adds: "cards",
     add: { act: "cal-picker", label: "Add event" } },
-  press: { name: "In the news", make: { width: "half", label: "In the news", count: 4 },
-    html: x => `<p class="label">${esc(x.label)}</p><ul class="list-plain">${content.press.slice(0, +x.count || 0).map(p => `<li><a href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener">${esc(p.title)}</a><span class="meta">${esc(p.source)}</span></li>`).join("")}</ul>`,
-    fields: path => f(path + ".label", "Small heading") + f(path + ".count", "How many links", "number", 'min="1" max="20"') + listHint("The links") + also("press", path) +
+  press: { name: "In the news", make: { width: "half", label: "In the news", count: 4, ...MORE_MAKE },
+    html: x => `${x.label ? `<p class="label">${esc(x.label)}</p>` : ""}<ul class="list-plain">${upTo(content.press, x).map(p => `<li><a href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener">${esc(p.title)}</a><span class="meta">${esc(p.source)}</span></li>`).join("")}</ul>${moreHtml(x, content.press.length)}`,
+    fields: path => f(path + ".label", "Small heading") + moreFields(path, "links") + listHint("The links") + also("press", path) +
       content.press.map((x, j) => itemRow("press", j, "", f(`press.${j}.title`, "Title") + f(`press.${j}.source`, "Source") + f(`press.${j}.url`, "Link", "url"), "press-del", "Delete link")).join(""),
     add: { act: "press-add", label: "Add link" } },
   scheduleList: { name: "Schedule", bare: true, make: { width: "full", heading: "", filters: true, past: "year", colTime: "Time", colWhat: "What", colWhere: "Where / sheet", colNotes: "Notes", allLabel: "All", pastTag: "past", todayTag: "today", empty: "Nothing on the schedule yet." },
@@ -1487,6 +1528,7 @@ const sectionsEditor = base => getPath(base).map((x, i) => { const t = SECTION_T
   const title = x.heading || x.label || x.caption || "";
   return `<details class="card drag sec" ${dragItem("s", i, base)}${openSections.has(x) ? " open" : ""}><summary>${GRIP}<span><strong>${t.name}</strong>${title ? ` <span class="hint">· ${esc(title)}</span>` : ""}${x.show ? "" : ' <span class="hint">· hidden</span>'}</span></summary>
     <div class="row">${f(path + ".show", "Show on the page", "checkbox")}${sel(path + ".width", "Width", { half: "Half (two side by side)", full: "Full" })}</div>
+    ${f(path + ".tab", "Tab name (optional)")}<p class="hint">Sections next to each other with a tab name show as tabs, one at a time.</p>
     ${t.fields(path)}
     <div class="row">${act("s-del", "Delete section", at, "danger")}</div></details>`; }).join("");
 
@@ -1680,7 +1722,7 @@ const FIELD_NAMES = { site: "Club details", pages: "Pages", news: "News", events
   align: "Alignment", link: "Link", url: "Web address", image: "Image", caption: "Caption", imagePlace: "Image place", tab: "Tab name",
   donateUrl: "Donate link", donateLabel: "Donate link's name", logoText: "Logo text", name: "Name", start: "Start", from: "From", to: "To",
   end: "End", where: "Where", note: "Note", notes: "Notes", fee: "Fee", spots: "Spots", closes: "Sign-up closes", date: "Date", author: "Author",
-  item: "Item", price: "Price", source: "Source" };
+  item: "Item", price: "Price", source: "Source", count: "How many", more: "More link", moreLink: "More link goes to" };
 const fieldName = k => FIELD_NAMES[k] || (k.charAt(0).toUpperCase() + k.slice(1).replace(/([A-Z])/g, " $1").toLowerCase());
 const itemName = x => x && typeof x === "object" ? x.title || x.name || x.heading || x.label || x.tab || x.item || x.caption || "" : String(x ?? "");
 /* A conflict's place as words: Page "Leagues" > Section 3, Text "Format" > Heading. */
@@ -1814,6 +1856,7 @@ document.getElementById("main").addEventListener("focusout", e => { if (e.target
 document.getElementById("main").addEventListener("click", e => {
   const fb = e.target.closest("[data-filter]"); if (fb) { scheduleFilter = fb.dataset.filter; renderMain(); return; }
   const gt = e.target.closest("[data-gtab]"); if (gt) { const x = getPath(gt.dataset.gtab); if (x) galleryTab.set(x, +gt.dataset.g); renderMain(); return; }   // a gallery's tab
+  const pt = e.target.closest("[data-ptab]"); if (pt) { history.replaceState(null, "", "#" + currentSlug() + "/" + pt.dataset.ptab); renderMain(); return; }   // a page's tab (TABS): in the address, no hashchange (no jump to the top)
   if (canEdit() && e.target.closest("[data-edit]") && e.target.closest("a")) e.preventDefault();
   const b = e.target.closest("[data-act][data-sec]");
   if (b && canEdit()) runAct(b);

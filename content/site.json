@@ -149,14 +149,18 @@
           "show": true,
           "width": "half",
           "label": "Latest news",
-          "count": "5"
+          "count": "5",
+          "more": "More",
+          "moreLink": "#news/club-letters"
         },
         {
           "type": "press",
           "show": true,
           "width": "half",
           "label": "In the news",
-          "count": "5"
+          "count": "5",
+          "more": "More",
+          "moreLink": "#news/in-the-news"
         },
         {
           "type": "textButtons",
@@ -248,7 +252,18 @@
         {
           "type": "newsList",
           "show": true,
-          "width": "full"
+          "width": "full",
+          "tab": "Club Letters"
+        },
+        {
+          "type": "press",
+          "show": true,
+          "width": "full",
+          "label": "",
+          "count": "",
+          "more": "More",
+          "moreLink": "",
+          "tab": "In The News"
         }
       ],
       "showTitle": true,
