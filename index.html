@@ -74,10 +74,13 @@ p { margin: 0; }
 .wrap { max-width: 1040px; margin: 0 auto; padding-left: var(--gutter-l); padding-right: var(--gutter-r); }
 .label { font: 600 .78rem/1.2 var(--body); text-transform: uppercase; letter-spacing: .09em; color: var(--muted); }
 .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
-.btn { font: 600 .95rem/1 var(--body); border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: .6rem .9rem; border-radius: var(--radius); cursor: pointer; min-height: 40px; display: inline-flex; align-items: center; gap: .4rem; text-decoration: none; }
+/* .btn: a button on the site (a Text with buttons row, an event's Sign up / Register, the contact form's Send) - every one
+   in the accent color (Look's accent), one look. .btn.small: a control (the editor's, the schedule's filters, a gallery's tabs) - plain
+   and smaller; .primary picks one control out (Save) in the accent color. */
+.btn { font: 600 .95rem/1 var(--body); border: 1px solid var(--red); background: var(--red); color: var(--on-accent); padding: .6rem .9rem; border-radius: var(--radius); cursor: pointer; min-height: 40px; display: inline-flex; align-items: center; gap: .4rem; text-decoration: none; }
 .btn:hover { border-color: var(--blue); }
+.btn.small { min-height: 32px; padding: .35rem .6rem; font-size: .85rem; background: var(--surface); border-color: var(--line); color: var(--ink); }
 .btn.primary { background: var(--red); border-color: var(--red); color: var(--on-accent); }
-.btn.small { min-height: 32px; padding: .35rem .6rem; font-size: .85rem; }
 .btn.danger { color: var(--red); }
 .btn:disabled { opacity: .5; cursor: default; border-color: var(--line); }
 
@@ -1082,7 +1085,7 @@ const listHint = what => `<p class="label">${what}</p>`;
    same in a Text section as in Next ice time.
    TEXT SECTIONS: Text, Text with buttons, Image and Image with text are one family, drawn by textHtml and edited by
    textFields from the parts each type has (TEXT_PARTS: words - small heading, heading Normal or Large, text; buttons
-   - a row, the first highlighted; image - with its caption, and in Image with text its place) plus On a card. Each
+   - a row, all in the accent color; image - with its caption, and in Image with text its place) plus On a card. Each
    part is left out when empty. With words and an image, the headings go first, then the text with the image under it
    or (left / right) beside it once the section has the room (560px, else stacked: image, then text). While editing,
    an empty heading still shows, to be typed into, and an image part with no image yet a box saying where to add one. */
@@ -1094,14 +1097,14 @@ const headFields = path => f(path + ".label", "Small heading (optional)") + `<di
 function textHtml(x, path) {
   const parts = SECTION_TYPES[x.type].parts;
   const heads = parts.includes("words") ? headsHtml(x, path) : "";
-  const words = `${x.body ? `<div class="prose">${md(x.body)}</div>` : ""}${x.buttons?.length ? `<div class="buttons">${x.buttons.map((b, i) => `<a class="btn${i ? "" : " primary"}" ${linkAttrs(b.link)}>${esc(b.label)}</a>`).join("")}</div>` : ""}`;
+  const words = `${x.body ? `<div class="prose">${md(x.body)}</div>` : ""}${x.buttons?.length ? `<div class="buttons">${x.buttons.map(b => `<a class="btn" ${linkAttrs(b.link)}>${esc(b.label)}</a>`).join("")}</div>` : ""}`;
   const pic = parts.includes("image") ? figureHtml(x.image, x.caption, path + ".caption") : "";
   return heads + (pic && parts.includes("words") && x.imagePlace !== "below" ? `<div class="side${x.imagePlace === "right" ? " right" : ""}">${pic}<div class="side-text">${words}</div></div>` : words + pic);
 }
 /* Each part's fields, one way for every type that has it */
 const TEXT_PARTS = {
   words: path => headFields(path) + f(path + ".body", "Text", "textarea", 'style="min-height:7rem"') + MARKUP_HINT,
-  buttons: path => `<p class="label">Buttons</p><p class="hint">The first is highlighted. A link is a page (#schedule) or a web address.</p>` +
+  buttons: path => `<p class="label">Buttons</p><p class="hint">A link is a page (#schedule) or a web address.</p>` +
     getPath(path + ".buttons").map((b, i) => itemRow("btn", i, path + ".buttons", f(`${path}.buttons.${i}.label`, "Button text") + f(`${path}.buttons.${i}.link`, "Link"), "btn-del", "Delete button")).join("") +
     `<div>${act("btn-add", "Add button", `data-path="${path}.buttons"`)}</div>`,
   image: (path, parts) => `<p class="label">Image</p>` + imageField(path + ".image") + f(path + ".caption", "Caption (optional)") +
@@ -1211,7 +1214,7 @@ const SECTION_TYPES = {
         <div class="prose" style="gap:.4rem"><span class="pill" style="--c:${ty.color};justify-self:start">${esc(typeName(e.type))}</span>${ed(`events.${i}.name`, "h2", "", e.name)}
           <div class="facts"><span>${esc(eventSummary(e))}</span>${e.time ? `<span>${esc(e.time)}</span>` : ""}${e.where ? `<span>${esc(e.where)}</span>` : ""}${e.fee ? `<span class="mono">${esc(e.fee)}</span>` : ""}${e.teams ? `<span>${esc(e.teams)} ${esc(x.teams)}</span>` : ""}${e.spots ? `<span>${esc(e.spots)} ${esc(x.spots)}</span>` : ""}${isPast ? `<span>${esc(x.pastLabel)}</span>` : ""}</div>
           ${md(e.body)}
-          ${e.link && !isPast ? `<p><a class="btn primary" ${linkAttrs(e.link)}>${esc(e.type === "league" || e.type === "learn" ? x.signUp : x.register)}</a>${e.closes ? ` <span class="note">${esc(x.closesBy)} ${esc(fmtDate(e.closes))}</span>` : ""}</p>` : ""}</div></article>`; }).join("") || `<p class="sheet">${esc(x.empty)}</p>`}</div>`; },
+          ${e.link && !isPast ? `<p><a class="btn" ${linkAttrs(e.link)}>${esc(e.type === "league" || e.type === "learn" ? x.signUp : x.register)}</a>${e.closes ? ` <span class="note">${esc(x.closesBy)} ${esc(fmtDate(e.closes))}</span>` : ""}</p>` : ""}</div></article>`; }).join("") || `<p class="sheet">${esc(x.empty)}</p>`}</div>`; },
     fields: path => f(path + ".heading", "Heading (optional)") + f(path + ".intro", "Intro (optional)", "textarea", 'style="min-height:4rem"') +
       `<div class="row">${f(path + ".signUp", "Sign-up button (leagues, Learn to Curl)")}${f(path + ".register", "Register button (the others)")}</div>` +
       `<div class="row">${f(path + ".closesBy", "Before the closing date")}${f(path + ".teams", "After the teams number")}${f(path + ".spots", "After the spots number")}</div>` +
@@ -1236,7 +1239,7 @@ const SECTION_TYPES = {
         <div class="field"><label for="cEmail">${esc(x.emailLabel)}</label><input id="cEmail" type="email" required autocomplete="email"></div>
         <div class="field"><label for="cSubject">${esc(x.subjectLabel)}</label><input id="cSubject"></div>
         <div class="field"><label for="cMsg">${esc(x.messageLabel)}</label><textarea id="cMsg"></textarea></div>
-        <button class="btn primary" type="submit">${esc(x.button)}</button>
+        <button class="btn" type="submit">${esc(x.button)}</button>
         <p class="note" id="contactResult" aria-live="polite"></p></form>`,
     fields: path => f(path + ".nameLabel", "Name label") + f(path + ".emailLabel", "Email label") + f(path + ".subjectLabel", "Subject label") + f(path + ".messageLabel", "Message label") + f(path + ".button", "Button text") + f(path + ".invalid", "Message when the name or email is missing") +
       f("site.email", "Messages go to (the club's email)", "email") + also("email", path) },
