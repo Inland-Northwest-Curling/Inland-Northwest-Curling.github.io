@@ -216,14 +216,33 @@
           "type": "textButtons",
           "show": true,
           "width": "full",
+          "label": "",
+          "heading": "New section",
+          "size": "normal",
+          "body": "",
+          "buttons": [],
+          "card": true
+        },
+        {
+          "type": "textButtons",
+          "show": true,
+          "width": "full",
           "label": "History of Curling in the Spokane/CDA area",
           "heading": "",
           "size": "normal",
           "body": "",
           "buttons": [
             {
+              "label": "INWCC ",
+              "link": "https://docs.google.com/document/d/1OZaf-Vpt5U-3gFxJJKwaTe_ID0B9DpF-npHr6glfoVQ/edit?usp=sharing"
+            },
+            {
               "label": "CDA",
               "link": "https://docs.google.com/document/d/1HCxFIuwk0AoToSv2ScBdbgl6GoWwfEBfqEy_cvW_Ysg/edit?usp=sharing"
+            },
+            {
+              "label": "Lilac City CC (Spokane)",
+              "link": "https://docs.google.com/document/d/1_kxYSW6CobEEEifn8uaOfirqNoXboTXEPABLMRdS4-E/edit?usp=sharing"
             }
           ],
           "card": true
