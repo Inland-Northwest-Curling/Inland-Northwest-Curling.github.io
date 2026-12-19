@@ -952,7 +952,10 @@ const SECTION_TYPES = {
     html: x => { const s = content.site;
       return `<div class="hero">${ed("site.tagline", "p", "tag", s.tagline)}${ed("site.name", "h1", "", s.name)}${ed("site.about", "p", "lede", s.about)}
         ${x.buttons.length ? `<div class="hero-actions">${x.buttons.map((b, i) => `<a class="btn${i ? "" : " primary"}" ${linkAttrs(b.link)}>${esc(b.label)}</a>`).join("")}</div>` : ""}</div>`; },
-    fields: path => `<p class="hint">The club's name, tagline and about text (Club tab), then these buttons; the first is highlighted. A link is a page (#schedule) or a web address.</p>
+    /* Its small heading, heading and text are the club's tagline, name and about: edited here too, the same values as
+       the Club tab's (either changes both), then its buttons */
+    fields: path => f("site.tagline", "Small heading (the club's tagline)") + f("site.name", "Heading (the club's name)") + f("site.about", "Text (about the club)", "textarea") +
+      `<p class="hint">These three are the club's details, also in the Club tab. Then the buttons; the first is highlighted. A link is a page (#schedule) or a web address.</p>
       ${getPath(path + ".buttons").map((b, i) => { const at = `data-path="${path}.buttons" data-i="${i}"`;
         return itemRow("btn", i, path + ".buttons", f(`${path}.buttons.${i}.label`, "Button text") + f(`${path}.buttons.${i}.link`, "Link"), "btn-del", "Delete button"); }).join("")}` ,
     add: { act: "btn-add", label: "Add button", path: ".buttons" } },
