@@ -693,9 +693,15 @@ const DAY_NAMES = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","
 function parseDate(d) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ""); return m ? new Date(+m[1], m[2] - 1, +m[3]) : null; }
 function fmtDate(d, withDay) { const t = parseDate(d); if (!t) return d || ""; return (withDay ? DAYS[t.getDay()] + ", " : "") + MONTHS[t.getMonth()] + " " + t.getDate() + ", " + t.getFullYear(); }
 function fmtTime(t) { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ""); if (!m) return ""; let h = +m[1]; const ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; return h + ":" + m[2] + " " + ap; }
-/* "6:45-8:45 PM": the first AM/PM is dropped when both times share it; no start: "Time TBA". */
+/* The fixed words the pages use wherever events show (site.words, edited in the Club tab): more (the tab bar's More),
+   types (each event type's name: its pill, the schedule's filters, the editor), timeTba (a time not set yet), noIce
+   (a league week switched off), noIceWeek (its note when it has none of its own), booked (a private rental's title
+   unless its name is shown), draw and day (a league's "name, draw 2", a bonspiel's "name, day 1"). */
+const words = () => content.site.words || {};
+const typeName = k => (words().types || {})[k] || "";
+/* "6:45-8:45 PM": the first AM/PM is dropped when both times share it; no start: words' timeTba ("Time TBA"). */
 function slotTime(from, to) {
-  if (!from) return "Time TBA";
+  if (!from) return words().timeTba || "";
   const a = fmtTime(from), b = fmtTime(to);
   if (!b) return a;
   return (a.slice(-2) === b.slice(-2) ? a.slice(0, -3) : a) + "-" + b;
@@ -711,18 +717,20 @@ const shortDate = d => { const t = parseDate(d); return t ? MONTHS[t.getMonth()]
    and closing date. The others are one date and time. All have a name, where, a fee, a link, a note on the schedule
    and an about text for their card (where they have one); time: the times as text, shown on the card when a past
    event's draws weren't kept. */
+/* Each type's color, whether it gets a card (events list, Upcoming events), its hint in the editor and its icon; its
+   name is the club's to word (typeName: site.words.types). */
 const EVENT_TYPES = {
-  league: { name: "League", color: "var(--blue)", card: true, hint: "Same night every week for a season. Draws repeat.",
+  league: { color: "var(--blue)", card: true, hint: "Same night every week for a season. Draws repeat.",
     icon: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 18h2"/>' },
-  bonspiel: { name: "Bonspiel", color: "var(--red)", card: true, hint: "A tournament over a few days, with its own draws.",
+  bonspiel: { color: "var(--red)", card: true, hint: "A tournament over a few days, with its own draws.",
     icon: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 6h3v2a3 3 0 0 1-3 3M7 6H4v2a3 3 0 0 0 3 3"/>' },
-  learn: { name: "Learn to Curl", color: "var(--t-green)", card: true, hint: "An intro session: sign-up link, spots.",
+  learn: { color: "var(--t-green)", card: true, hint: "An intro session: sign-up link, spots.",
     icon: '<circle cx="12" cy="7" r="3"/><path d="M5 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/>' },
-  open: { name: "Open ice", color: "var(--muted)", hint: "Practice or drop-in time on the sheets.",
+  open: { color: "var(--muted)", hint: "Practice or drop-in time on the sheets.",
     icon: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>' },
-  rental: { name: "Private rental", color: "var(--t-purple)", hint: "A group's booking: shows as Booked unless its name is shown.",
+  rental: { color: "var(--t-purple)", hint: "A group's booking: shows as Booked unless its name is shown.",
     icon: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>' },
-  other: { name: "Other", color: "var(--ink)", card: true, hint: "A meeting, social, anything else.",
+  other: { color: "var(--ink)", card: true, hint: "A meeting, social, anything else.",
     icon: '<path d="M12 5v14M5 12h14"/>' }
 };
 const typeIcon = (k, size = 20) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${EVENT_TYPES[k].icon}</svg>`;
@@ -744,15 +752,15 @@ function occurrences() {
     if (e.type === "league") {
       for (let w = 0; w < Math.min(+e.weeks || 0, 60); w++) {
         const date = addDays(e.start, 7 * w), ch = (e.changes || {})[date] || {};
-        if (ch.off) { out.push({ ...base, date, from: "", to: "", title: e.name, note: ch.note || "No ice this week", off: true }); continue; }
-        e.draws.forEach((d, k) => out.push({ ...base, date, from: d.from, to: d.to, title: e.draws.length > 1 ? `${e.name}, draw ${k + 1}` : e.name,
+        if (ch.off) { out.push({ ...base, date, from: "", to: "", title: e.name, note: ch.note || words().noIceWeek || "", off: true }); continue; }
+        e.draws.forEach((d, k) => out.push({ ...base, date, from: d.from, to: d.to, title: e.draws.length > 1 ? `${e.name}, ${words().draw} ${k + 1}` : e.name,
           note: [k === 0 ? ch.note : "", d.note].filter(Boolean).join(" · ") }));
       }
     } else if (e.type === "bonspiel") {
       if (e.draws.length) e.draws.forEach(d => out.push({ ...base, date: d.date, from: d.from, to: "", title: `${e.name} · ${d.label}`, note: "" }));
       else for (let date = e.start, n = 1; date && date <= (e.end || e.start) && n < 15; date = addDays(date, 1), n++)
-        out.push({ ...base, date, from: "", to: "", title: `${e.name}, day ${n}`, note: e.note || "" });
-    } else out.push({ ...base, date: e.start, from: e.from, to: e.to, title: e.type === "rental" && !e.showName ? "Booked" : e.name, note: e.note || "" });
+        out.push({ ...base, date, from: "", to: "", title: `${e.name}, ${words().day} ${n}`, note: e.note || "" });
+    } else out.push({ ...base, date: e.start, from: e.from, to: e.to, title: e.type === "rental" && !e.showName ? words().booked || "" : e.name, note: e.note || "" });
   });
   return out.filter(o => o.date).sort((a, b) => (a.date + (a.from || "99")).localeCompare(b.date + (b.from || "99")));
 }
@@ -829,8 +837,8 @@ function renderChrome() {
   renderTabbar(slug);
   document.getElementById("footer").innerHTML =
     `<div><strong>${esc(s.name)}</strong> · ${esc(s.venue.name)}, ${esc(s.venue.address)}</div>
-     <div class="social">${s.social.map(x => `<a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(x.label)}</a>`).join("")}<a href="${esc(safeUrl(s.donateUrl))}" target="_blank" rel="noopener">Donate</a></div>
-     <div>Copyright © ${new Date().getFullYear()} Inland Northwest Curling. All rights reserved.</div>`;
+     <div class="social">${s.social.map(x => `<a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(x.label)}</a>`).join("")}<a href="${esc(safeUrl(s.donateUrl))}" target="_blank" rel="noopener">${esc(s.donateLabel)}</a></div>
+     ${s.copyright ? `<div>${esc(s.copyright.replace(/\{year\}/g, new Date().getFullYear()))}</div>` : ""}`;   // the copyright line: {year} is this year
 }
 /* The phone's tab bar (shown under 760px by the CSS): the menu pages in the editor's order, five at most - with
    more than five, the first four and More, whose sheet lists the rest. More is lit when the page shown is among them.
@@ -853,7 +861,7 @@ function renderTabbar(slug) {
   const inBar = navPages.length > 5 ? navPages.slice(0, 4) : navPages, rest = navPages.slice(inBar.length);
   const link = p => `<a href="#${esc(p.slug)}"${p.slug === slug ? ' aria-current="page"' : ""}>${icon(p.icon)}<span>${esc(p.title)}</span></a>`;
   document.getElementById("tabbar").innerHTML = inBar.map(link).join("") + (rest.length ?
-    `<button type="button" id="moreBtn" aria-expanded="${moreOpen}" aria-controls="more"${rest.some(p => p.slug === slug) ? ' aria-current="page"' : ""}>${icon("more")}<span>More</span></button>` : "");
+    `<button type="button" id="moreBtn" aria-expanded="${moreOpen}" aria-controls="more"${rest.some(p => p.slug === slug) ? ' aria-current="page"' : ""}>${icon("more")}<span>${esc(words().more)}</span></button>` : "");
   if (!rest.length) moreOpen = false;
   document.getElementById("moreList").innerHTML = rest.map(p => `<li>${link(p)}</li>`).join("");
   document.getElementById("more").hidden = !moreOpen;
@@ -934,6 +942,7 @@ const MARKUP_HINT = `<p class="hint">Blank line starts a new paragraph. Start a 
    details are the club's, one each: every section showing one shows and edits the same. */
 const linkAttrs = u => { const url = safeUrl(u); return `href="${esc(url)}"` + (url[0] === "#" ? "" : ' target="_blank" rel="noopener"'); };
 const goEvents = `<div>${act("cal-events", "Edit events (Events tab)")}</div>`;
+const goClub = `<div>${act("club-go", "Edit the club's details (Club tab)")}</div>`;
 const listHint = what => `<p class="label">${what}</p>`;
 /* A text section's words - small heading, heading, text - drawn and edited one way, for Text and Image with text. */
 const textHtml = (x, path) => `${x.label ? `<p class="label">${esc(x.label)}</p>` : ""}${x.heading || canEdit() ? ed(path + ".heading", "h2", "", x.heading) : ""}<div class="prose">${md(x.body)}</div>`;
@@ -943,7 +952,7 @@ const SECTION_TYPES = {
     html: x => { const s = content.site;
       return `<div class="hero">${ed("site.tagline", "p", "tag", s.tagline)}${ed("site.name", "h1", "", s.name)}${ed("site.about", "p", "lede", s.about)}
         ${x.buttons.length ? `<div class="hero-actions">${x.buttons.map((b, i) => `<a class="btn${i ? "" : " primary"}" ${linkAttrs(b.link)}>${esc(b.label)}</a>`).join("")}</div>` : ""}</div>`; },
-    fields: path => `<p class="hint">The club's name, tagline and about text (Look), then these buttons; the first is highlighted. A link is a page (#schedule) or a web address.</p>
+    fields: path => `<p class="hint">The club's name, tagline and about text (Club tab), then these buttons; the first is highlighted. A link is a page (#schedule) or a web address.</p>
       ${getPath(path + ".buttons").map((b, i) => { const at = `data-path="${path}.buttons" data-i="${i}"`;
         return itemRow("btn", i, path + ".buttons", f(`${path}.buttons.${i}.label`, "Button text") + f(`${path}.buttons.${i}.link`, "Link"), "btn-del", "Delete button"); }).join("")}` ,
     add: { act: "btn-add", label: "Add button", path: ".buttons" } },
@@ -960,50 +969,52 @@ const SECTION_TYPES = {
     html: x => `<p class="label">${esc(x.label)}</p><p style="margin:.4rem 0 0">${esc(x.text)}</p><a class="btn primary" ${linkAttrs(x.link || content.site.donateUrl)}>${esc(x.button)}</a>`,
     fields: path => f(path + ".label", "Heading") + f(path + ".text", "Text", "textarea", 'style="min-height:4rem"') + f(path + ".button", "Button text") +
       f(path + ".link", "Button link") + `<p class="hint">A page (#schedule) or a web address; left empty, the club's Donate link (Contact Us page).</p>` },
-  nextIce: { name: "Next ice time", make: { width: "half" },
-    html: () => { const occ = occurrences().filter(o => !o.off), upcoming = occ.find(o => o.date >= TODAY), next = upcoming || occ[occ.length - 1];
-      return `<p class="label">${upcoming ? "Next on the ice" : "Most recent ice time"}</p>
-        ${next ? `<p class="when">${esc(fmtDate(next.date, true))}</p><p><strong>${esc(next.title)}</strong></p><p class="mono">${esc(slotTime(next.from, next.to))}</p><p class="note">${esc(next.where)}${next.note ? " · " + esc(next.note) : ""}</p>` : `<p>No ice times posted yet.</p>`}
-        <p><a href="#${esc(pageWith("scheduleList"))}">Full schedule</a></p>`; },
-    fields: () => `<p class="hint">The next ice time of the events (the most recent once the season's over).</p>${goEvents}` },
-  venue: { name: "Where we curl", make: { width: "half", label: "Where we curl", note: "" },
+  nextIce: { name: "Next ice time", make: { width: "half", label: "Next on the ice", labelPast: "Most recent ice time", empty: "No ice times posted yet.", link: "Full schedule" },
+    html: x => { const occ = occurrences().filter(o => !o.off), upcoming = occ.find(o => o.date >= TODAY), next = upcoming || occ[occ.length - 1];
+      return `<p class="label">${esc(upcoming ? x.label : x.labelPast)}</p>
+        ${next ? `<p class="when">${esc(fmtDate(next.date, true))}</p><p><strong>${esc(next.title)}</strong></p><p class="mono">${esc(slotTime(next.from, next.to))}</p><p class="note">${esc(next.where)}${next.note ? " · " + esc(next.note) : ""}</p>` : `<p>${esc(x.empty)}</p>`}
+        ${x.link ? `<p><a href="#${esc(pageWith("scheduleList"))}">${esc(x.link)}</a></p>` : ""}`; },
+    fields: path => f(path + ".label", "Heading") + f(path + ".labelPast", "Heading once the season's over") + f(path + ".empty", "Text when there are no ice times") +
+      f(path + ".link", "Link to the schedule (empty: no link)") + `<p class="hint">The next ice time of the events (the most recent once the season's over).</p>${goEvents}` },
+  venue: { name: "Where we curl", make: { width: "half", label: "Where we curl", note: "", mapLink: "Open in maps" },
     html: x => { const v = content.site.venue;
       return `<p class="label">${esc(x.label)}</p><h2>${esc(v.name)}</h2><p>${esc(v.address)}</p>
-        <p><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.name + ", " + v.address)}" target="_blank" rel="noopener">Open in maps</a></p>${x.note ? `<p class="note">${esc(x.note)}</p>` : ""}`; },
-    fields: path => f(path + ".label", "Heading") + f("site.venue.name", "Venue") + f("site.venue.address", "Address") + f(path + ".note", "Note under the address") + `<p class="hint">The venue and address are the club's, the same everywhere they show.</p>` },
+        <p><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.name + ", " + v.address)}" target="_blank" rel="noopener">${esc(x.mapLink)}</a></p>${x.note ? `<p class="note">${esc(x.note)}</p>` : ""}`; },
+    fields: path => f(path + ".label", "Heading") + f(path + ".mapLink", "Map link's text") + f(path + ".note", "Note under the address") + `<p class="hint">The venue and address are the club's, the same everywhere they show.</p>${goClub}` },
   latestNews: { name: "Latest news", make: { width: "half", label: "Latest news", count: 3 },
     html: x => `<p class="label">${esc(x.label)}</p><ul class="list-plain">${sortedBy(content.news, "date").slice(0, +x.count || 0).map(({ e }) => `<li><a href="#news">${esc(e.title)}</a><span class="meta">${esc(fmtDate(e.date))}</span></li>`).join("")}</ul>`,
     fields: path => f(path + ".label", "Heading") + f(path + ".count", "How many posts", "number", 'min="1" max="20"') + `<p class="hint">The newest of the news posts.</p>` },
-  upcomingEvents: { name: "Upcoming events", make: { width: "half", label: "Upcoming events", count: 3 },
+  upcomingEvents: { name: "Upcoming events", make: { width: "half", label: "Upcoming events", count: 3, empty: "No upcoming events." },
     html: x => { const list = content.events.filter(e => EVENT_TYPES[e.type]?.card && eventEnd(e) >= TODAY).sort((a, b) => a.start < b.start ? -1 : 1).slice(0, +x.count || 0);
-      return `<p class="label">${esc(x.label)}</p>${list.length ? `<ul class="list-plain">${list.map(e => `<li><a href="#${esc(pageWith("eventsList"))}">${esc(e.name)}</a><span class="meta">${esc(eventSummary(e))}</span></li>`).join("")}</ul>` : `<p>No upcoming events.</p>`}`; },
-    fields: path => f(path + ".label", "Heading") + f(path + ".count", "How many events", "number", 'min="1" max="20"') + `<p class="hint">The next leagues, bonspiels, Learn to Curls and other events (not open ice or rentals).</p>${goEvents}`,
+      return `<p class="label">${esc(x.label)}</p>${list.length ? `<ul class="list-plain">${list.map(e => `<li><a href="#${esc(pageWith("eventsList"))}">${esc(e.name)}</a><span class="meta">${esc(eventSummary(e))}</span></li>`).join("")}</ul>` : `<p>${esc(x.empty)}</p>`}`; },
+    fields: path => f(path + ".label", "Heading") + f(path + ".count", "How many events", "number", 'min="1" max="20"') + f(path + ".empty", "Text when none are coming up") + `<p class="hint">The next leagues, bonspiels, Learn to Curls and other events (not open ice or rentals).</p>${goEvents}`,
     add: { act: "cal-picker", label: "Add event" } },
   press: { name: "In the news", make: { width: "half", label: "In the news", count: 4 },
     html: x => `<p class="label">${esc(x.label)}</p><ul class="list-plain">${content.press.slice(0, +x.count || 0).map(p => `<li><a href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener">${esc(p.title)}</a><span class="meta">${esc(p.source)}</span></li>`).join("")}</ul>`,
     fields: path => f(path + ".label", "Heading") + f(path + ".count", "How many links", "number", 'min="1" max="20"') + listHint("The links") +
       content.press.map((x, j) => itemRow("press", j, "", f(`press.${j}.title`, "Title") + f(`press.${j}.source`, "Source") + f(`press.${j}.url`, "Link", "url"), "press-del", "Delete link")).join(""),
     add: { act: "press-add", label: "Add link" } },
-  scheduleList: { name: "Schedule", bare: true, make: { width: "full", heading: "", filters: true, past: "year", colTime: "Time", colWhat: "What", colWhere: "Where / sheet", colNotes: "Notes" },
+  scheduleList: { name: "Schedule", bare: true, make: { width: "full", heading: "", filters: true, past: "year", colTime: "Time", colWhat: "What", colWhere: "Where / sheet", colNotes: "Notes", allLabel: "All", pastTag: "past", todayTag: "today", empty: "Nothing on the schedule yet." },
     html: x => {
       const occ = occurrences(), used = Object.keys(EVENT_TYPES).filter(k => occ.some(o => o.type === k));
       const from = x.past === "none" ? TODAY : x.past === "year" ? addDays(TODAY, -365) : "";   // past ice times shown: none, the last 12 months, or all
       const rows = occ.filter(o => o.date >= from && (!x.filters || scheduleFilter === "all" || o.type === scheduleFilter));
       const days = []; for (const r of rows) { const last = days[days.length - 1]; if (last && last.date === r.date) last.items.push(r); else days.push({ date: r.date, items: [r] }); }
       const btn = (k, label) => `<button class="btn small" type="button" data-filter="${k}" aria-pressed="${scheduleFilter === k}">${esc(label)}</button>`;
-      return `${x.heading ? `<h2 class="list-heading">${esc(x.heading)}</h2>` : ""}${x.filters && used.length > 1 ? `<div class="filters" role="group" aria-label="Show">${btn("all", "All")}${used.map(k => btn(k, EVENT_TYPES[k].name)).join("")}</div>` : ""}
+      return `${x.heading ? `<h2 class="list-heading">${esc(x.heading)}</h2>` : ""}${x.filters && used.length > 1 ? `<div class="filters" role="group" aria-label="Show">${btn("all", x.allLabel)}${used.map(k => btn(k, typeName(k))).join("")}</div>` : ""}
        <div class="sched">
         <div class="sched-head label"><span>${esc(x.colTime)}</span><span>${esc(x.colWhat)}</span><span>${esc(x.colWhere)}</span><span>${esc(x.colNotes)}</span></div>
         ${days.map(dd => { const t = parseDate(dd.date); const past = dd.date < TODAY;
           return `<section class="day${past ? " past" : ""}">
-            <h3 class="day-title">${t ? DAYS[t.getDay()] + " · " + MONTHS[t.getMonth()] + " " + t.getDate() : esc(dd.date)}<span class="rel">${t ? t.getFullYear() : ""}${past ? " · past" : dd.date === TODAY ? " · today" : ""}</span></h3>
+            <h3 class="day-title">${t ? DAYS[t.getDay()] + " · " + MONTHS[t.getMonth()] + " " + t.getDate() : esc(dd.date)}<span class="rel">${t ? t.getFullYear() : ""}${past ? " · " + esc(x.pastTag) : dd.date === TODAY ? " · " + esc(x.todayTag) : ""}</span></h3>
             <div>${dd.items.map(o => `<div class="slot${o.off ? " off" : ""}">
-              <span class="time">${o.off ? "No ice" : esc(slotTime(o.from, o.to))}</span>
-              <span class="what">${esc(o.title)} <span class="pill" style="--c:${EVENT_TYPES[o.type].color}">${esc(EVENT_TYPES[o.type].name)}</span></span>
+              <span class="time">${esc(o.off ? words().noIce : slotTime(o.from, o.to))}</span>
+              <span class="what">${esc(o.title)} <span class="pill" style="--c:${EVENT_TYPES[o.type].color}">${esc(typeName(o.type))}</span></span>
               <span class="where">${o.off ? "" : esc(o.where)}</span>
-              <span class="notes">${esc(o.note)}</span></div>`).join("")}</div></section>`; }).join("") || `<p class="sheet">Nothing on the schedule yet.</p>`}
+              <span class="notes">${esc(o.note)}</span></div>`).join("")}</div></section>`; }).join("") || `<p class="sheet">${esc(x.empty)}</p>`}
        </div>`; },
     fields: path => f(path + ".heading", "Heading (optional)") + f(path + ".filters", "Show the filters (All, League...)", "checkbox") + sel(path + ".past", "Past ice times", { year: "The last 12 months", none: "None (only what's coming)", all: "All" }) + `<div class="row">${f(path + ".colTime", "Time heading")}${f(path + ".colWhat", "What heading")}</div><div class="row">${f(path + ".colWhere", "Where heading")}${f(path + ".colNotes", "Notes heading")}</div>` +
+      `<div class="row">${f(path + ".allLabel", "The All filter")}${f(path + ".pastTag", "A past day's tag")}${f(path + ".todayTag", "Today's tag")}</div>` + f(path + ".empty", "Text when nothing is on the schedule") +
       `<p class="hint">Every event's ice times, worked out from the events.</p>${goEvents}`,
     add: { act: "cal-picker", label: "Add event" } },
   newsList: { name: "News posts", bare: true, make: { width: "full" },
@@ -1015,51 +1026,51 @@ const SECTION_TYPES = {
       ${imageField(`news.${i}.image`)}${f(`news.${i}.body`, "Text", "textarea", 'style="min-height:10rem"')}${MARKUP_HINT}
       ${act("news-del", "Delete post", `data-i="${i}"`, "danger")}</details>`).join(""),
     add: { act: "news-add", label: "Add post" } },
-  eventsList: { name: "Events", bare: true, make: { width: "full", heading: "", intro: "" },
+  eventsList: { name: "Events", bare: true, make: { width: "full", heading: "", intro: "", signUp: "Sign up", register: "Register", closesBy: "by", teams: "teams at most", spots: "spots", pastLabel: "Past event", empty: "No events yet." },
     html: x => {
       const cards = content.events.map((e, i) => ({ e, i })).filter(({ e }) => EVENT_TYPES[e.type]?.card);
       const up = cards.filter(({ e }) => eventEnd(e) >= TODAY).sort((a, b) => a.e.start < b.e.start ? -1 : 1), past = cards.filter(({ e }) => eventEnd(e) < TODAY).sort((a, b) => a.e.start < b.e.start ? 1 : -1);
       return `${x.heading ? `<h2 class="list-heading">${esc(x.heading)}</h2>` : ""}${x.intro ? `<p class="list-intro">${esc(x.intro)}</p>` : ""}<div class="stack">${[...up, ...past].map(({ e, i }) => { const t = parseDate(e.start), isPast = eventEnd(e) < TODAY, ty = EVENT_TYPES[e.type];
       return `<article class="sheet event${isPast ? " past" : ""}" style="--c:${ty.color}">
         <div class="datecard" aria-hidden="true"><div class="m">${t ? MONTHS[t.getMonth()] : ""}</div><div class="d">${t ? t.getDate() : "?"}</div><div class="y">${t ? t.getFullYear() : ""}</div></div>
-        <div class="prose" style="gap:.4rem"><span class="pill" style="--c:${ty.color};justify-self:start">${ty.name}</span>${ed(`events.${i}.name`, "h2", "", e.name)}
-          <div class="facts"><span>${esc(eventSummary(e))}</span>${e.time ? `<span>${esc(e.time)}</span>` : ""}${e.where ? `<span>${esc(e.where)}</span>` : ""}${e.fee ? `<span class="mono">${esc(e.fee)}</span>` : ""}${e.teams ? `<span>${esc(e.teams)} teams at most</span>` : ""}${e.spots ? `<span>${esc(e.spots)} spots</span>` : ""}${isPast ? "<span>Past event</span>" : ""}</div>
+        <div class="prose" style="gap:.4rem"><span class="pill" style="--c:${ty.color};justify-self:start">${esc(typeName(e.type))}</span>${ed(`events.${i}.name`, "h2", "", e.name)}
+          <div class="facts"><span>${esc(eventSummary(e))}</span>${e.time ? `<span>${esc(e.time)}</span>` : ""}${e.where ? `<span>${esc(e.where)}</span>` : ""}${e.fee ? `<span class="mono">${esc(e.fee)}</span>` : ""}${e.teams ? `<span>${esc(e.teams)} ${esc(x.teams)}</span>` : ""}${e.spots ? `<span>${esc(e.spots)} ${esc(x.spots)}</span>` : ""}${isPast ? `<span>${esc(x.pastLabel)}</span>` : ""}</div>
           ${md(e.body)}
-          ${e.link && !isPast ? `<p><a class="btn primary" ${linkAttrs(e.link)}>${e.type === "league" || e.type === "learn" ? "Sign up" : "Register"}</a>${e.closes ? ` <span class="note">by ${esc(fmtDate(e.closes))}</span>` : ""}</p>` : ""}</div></article>`; }).join("") || `<p class="sheet">No events yet.</p>`}</div>`; },
-    fields: path => f(path + ".heading", "Heading (optional)") + f(path + ".intro", "Intro (optional)", "textarea", 'style="min-height:4rem"') + `<p class="hint">A card for each league, bonspiel, Learn to Curl and other event: coming up first, then past ones.</p>${goEvents}`,
+          ${e.link && !isPast ? `<p><a class="btn primary" ${linkAttrs(e.link)}>${esc(e.type === "league" || e.type === "learn" ? x.signUp : x.register)}</a>${e.closes ? ` <span class="note">${esc(x.closesBy)} ${esc(fmtDate(e.closes))}</span>` : ""}</p>` : ""}</div></article>`; }).join("") || `<p class="sheet">${esc(x.empty)}</p>`}</div>`; },
+    fields: path => f(path + ".heading", "Heading (optional)") + f(path + ".intro", "Intro (optional)", "textarea", 'style="min-height:4rem"') +
+      `<div class="row">${f(path + ".signUp", "Sign-up button (leagues, Learn to Curl)")}${f(path + ".register", "Register button (the others)")}</div>` +
+      `<div class="row">${f(path + ".closesBy", "Before the closing date")}${f(path + ".teams", "After the teams number")}${f(path + ".spots", "After the spots number")}</div>` +
+      `<div class="row">${f(path + ".pastLabel", "A past event's tag")}${f(path + ".empty", "Text when there are no events")}</div>` + `<p class="hint">A card for each league, bonspiel, Learn to Curl and other event: coming up first, then past ones.</p>${goEvents}`,
     add: { act: "cal-picker", label: "Add event" } },
   ratesTable: { name: "Rates table", bare: true, make: { width: "full", colWhat: "What", colPrice: "Price", colNotes: "Notes", note: "" },
     html: x => `<div class="sheet table-scroll"><table class="rates"><thead><tr><th scope="col">${esc(x.colWhat)}</th><th scope="col">${esc(x.colPrice)}</th><th scope="col">${esc(x.colNotes)}</th></tr></thead><tbody>
       ${content.rates.map((r, i) => `<tr>${ed(`rates.${i}.item`, "td", "", r.item)}${ed(`rates.${i}.price`, "td", "price", r.price)}${ed(`rates.${i}.notes`, "td", "", r.notes)}</tr>`).join("")}</tbody></table></div>
       ${x.note ? `<p class="note" style="margin-top:.8rem">${esc(x.note)} ${esc(content.site.email)}</p>` : ""}`,
     fields: path => `<div class="row">${f(path + ".colWhat", "What heading")}${f(path + ".colPrice", "Price heading")}${f(path + ".colNotes", "Notes heading")}</div>` +
-      f(path + ".note", "Note under the table (the club's email follows it; empty: no note)") + listHint("Rates") + `<p class="hint">Each row is one line of the table.</p>` +
+      f(path + ".note", "Note under the table (the club's email, from the Club tab, follows it; empty: no note)") + listHint("Rates") + `<p class="hint">Each row is one line of the table.</p>` +
       content.rates.map((r, i) => itemRow("rate", i, "", f(`rates.${i}.item`, "What") + f(`rates.${i}.price`, "Price") + f(`rates.${i}.notes`, "Notes"), "rate-del", "Delete rate")).join(""),
     add: { act: "rate-add", label: "Add rate" } },
   minutesList: { name: "Meeting minutes", make: { width: "full" },
     html: () => `<ul class="list-plain">${content.minutes.map(m => `<li><a href="${esc(safeUrl(m.url))}" target="_blank" rel="noopener">${esc(m.label)}</a>${m.date ? `<span class="meta">${esc(fmtDate(m.date))}</span>` : ""}</li>`).join("")}</ul>`,
     fields: () => listHint("Minutes and agendas") + content.minutes.map((m, i) => itemRow("min", i, "", f(`minutes.${i}.label`, "Name") + f(`minutes.${i}.date`, "Date (optional)", "date") + f(`minutes.${i}.url`, "Link", "url"), "min-del", "Delete")).join(""),
     add: { act: "min-add", label: "Add minutes" } },
-  contactForm: { name: "Contact form", bare: true, make: { width: "half", nameLabel: "Your name (required)", emailLabel: "Your email (required)", subjectLabel: "Subject", messageLabel: "Your message", button: "Send message" },
-    html: x => `<form class="sheet contact" id="contactForm" novalidate>
+  contactForm: { name: "Contact form", bare: true, make: { width: "half", nameLabel: "Your name (required)", emailLabel: "Your email (required)", subjectLabel: "Subject", messageLabel: "Your message", button: "Send message", invalid: "Add your name and a valid email address." },
+    html: (x, path) => `<form class="sheet contact" id="contactForm" data-path="${path}" novalidate>
         <div class="field"><label for="cName">${esc(x.nameLabel)}</label><input id="cName" required autocomplete="name"></div>
         <div class="field"><label for="cEmail">${esc(x.emailLabel)}</label><input id="cEmail" type="email" required autocomplete="email"></div>
         <div class="field"><label for="cSubject">${esc(x.subjectLabel)}</label><input id="cSubject"></div>
         <div class="field"><label for="cMsg">${esc(x.messageLabel)}</label><textarea id="cMsg"></textarea></div>
         <button class="btn primary" type="submit">${esc(x.button)}</button>
         <p class="note" id="contactResult" aria-live="polite"></p></form>`,
-    fields: path => f(path + ".nameLabel", "Name label") + f(path + ".emailLabel", "Email label") + f(path + ".subjectLabel", "Subject label") + f(path + ".messageLabel", "Message label") + f(path + ".button", "Button text") },
-  /* the club's contact details, shown and edited here: the email, phone, venue, donate link and social links are
-     used site-wide (footer, Where we curl, Text with a button, the rates note) */
+    fields: path => f(path + ".nameLabel", "Name label") + f(path + ".emailLabel", "Email label") + f(path + ".subjectLabel", "Subject label") + f(path + ".messageLabel", "Message label") + f(path + ".button", "Button text") + f(path + ".invalid", "Message when the name or email is missing") },
+  /* the club's contact details, shown here; edited in the Club tab (one place for the club's details, used site-wide) */
   contactDetails: { name: "Contact details", bare: true, make: { width: "half", emailLabel: "Email", phoneLabel: "Phone", venueLabel: "Where we curl" },
     html: x => { const s = content.site;
       return `<div class="stack"><section class="sheet prose"><p class="label">${esc(x.emailLabel)}</p><p class="mono" style="user-select:all">${esc(s.email)}</p>
           <p class="label">${esc(x.phoneLabel)}</p><p class="mono" style="user-select:all">${esc(s.phone)}</p><p class="note">${esc(s.phoneNote)}</p></section>
         <section class="sheet prose"><p class="label">${esc(x.venueLabel)}</p><p><strong>${esc(s.venue.name)}</strong><br>${esc(s.venue.address)}</p></section></div>`; },
     fields: path => `<div class="row">${f(path + ".emailLabel", "Email heading")}${f(path + ".phoneLabel", "Phone heading")}${f(path + ".venueLabel", "Venue heading")}</div>` +
-      listHint("The club's details") + `<p class="hint">Used across the site: the footer, Where we curl, the donate button, the rates note.</p>` +
-      f("site.email", "Email", "email") + f("site.phone", "Phone") + f("site.phoneNote", "Phone note") + f("site.venue.name", "Venue") + f("site.venue.address", "Address") + f("site.donateUrl", "Donate link", "url") +
-      listHint("Social links") + content.site.social.map((x, i) => `<div class="row">${f(`site.social.${i}.label`, "Name")}${f(`site.social.${i}.url`, "Link", "url")}</div>`).join("") }
+      `<p class="hint">The email, phone, venue and the social links are the club's details, edited in the Club tab.</p>${goClub}` }
 };
 /* A section's Add (SECTION_TYPES' add): path the section's place; live, the copy drawn on the page while editing. */
 const addButton = (t, path, live) => act(t.add.act, (live ? "+ " : "") + t.add.label, (t.add.path ? `data-path="${path}${t.add.path}" ` : "") + `data-sec="${path}"`, live ? "live-add" : "primary");
@@ -1104,6 +1115,7 @@ for (const q of Object.values(screenQueries)) q.addEventListener("change", apply
 /* Each tab's Add bar (the drawer's row under the list): what's added and its button; "" for a tab with none. This
    page's: a section, and the Add of each list its sections show (also on the page while editing). */
 const ADD = {
+  club: () => act("soc-add", "Add social link", "", "primary"),
   page() { const p = curPage(); if (!p) return ""; const pi = content.pages.indexOf(p), seen = new Set();
     // each list's Add once (its first section on the page: opened when it's clicked)
     const adds = p.sections.map((x, si) => { const t = SECTION_TYPES[x.type]; if (!t?.add || seen.has(t.add.act)) return ""; seen.add(t.add.act); return addButton(t, `pages.${pi}.sections.${si}`); }).join("");
@@ -1116,7 +1128,7 @@ const ADD = {
     <label class="row" for="newEditorAdmin"><input id="newEditorAdmin" type="checkbox" style="width:auto"> Admin</label>${act("ed-add", "Add editor", "", "primary")}`
 };
 
-const TABS = { page: "This page", pages: "Pages", events: "Events", look: "Look", layout: "Layout" };
+const TABS = { page: "This page", pages: "Pages", events: "Events", club: "Club", look: "Look", layout: "Layout" };
 const tabsShown = () => editorsState ? { ...TABS, editors: "Editors" } : TABS;   // Editors: admins only
 const EDITORS = {
   page() {
@@ -1131,9 +1143,9 @@ const EDITORS = {
     const seg = `<div class="seg" role="group">${act("cal-view", "List", 'data-v="list"' + (evView !== "calendar" ? ' aria-pressed="true"' : ""))}${act("cal-view", "Calendar", 'data-v="calendar"' + (evView === "calendar" ? ' aria-pressed="true"' : ""))}</div>`;
     if (evView === "edit" && content.events[evEdit]) return eventForm(evEdit);
     if (evView === "calendar") return seg + calendarHtml();
-    const rows = list => list.map(({ e, i }) => `<div class="ev-row" style="--c:${EVENT_TYPES[e.type].color}"><span class="ev-bar"></span><div class="ev-text"><b>${esc(e.name || "Untitled")}</b><span>${esc(EVENT_TYPES[e.type].name)} · ${esc(eventSummary(e))}</span></div>${act("cal-edit", "Edit", `data-i="${i}"`)}</div>`).join("");
+    const rows = list => list.map(({ e, i }) => `<div class="ev-row" style="--c:${EVENT_TYPES[e.type].color}"><span class="ev-bar"></span><div class="ev-text"><b>${esc(e.name || "Untitled")}</b><span>${esc(typeName(e.type))} · ${esc(eventSummary(e))}</span></div>${act("cal-edit", "Edit", `data-i="${i}"`)}</div>`).join("");
     const all = content.events.map((e, i) => ({ e, i })), up = all.filter(({ e }) => eventEnd(e) >= TODAY).sort((a, b) => a.e.start < b.e.start ? -1 : 1), past = all.filter(({ e }) => eventEnd(e) < TODAY).sort((a, b) => a.e.start < b.e.start ? 1 : -1);
-    return `${seg}<p class="label" style="margin-top:.4rem">Add</p><div class="ev-tiles">${Object.entries(EVENT_TYPES).map(([k, t]) => `<button type="button" class="ev-tile" data-act="ev-new" data-type="${k}" style="--c:${t.color}"><span class="ev-ic">${typeIcon(k)}</span><span><b>${t.name}</b><span>${t.hint}</span></span></button>`).join("")}</div>
+    return `${seg}<p class="label" style="margin-top:.4rem">Add</p><div class="ev-tiles">${Object.entries(EVENT_TYPES).map(([k, t]) => `<button type="button" class="ev-tile" data-act="ev-new" data-type="${k}" style="--c:${t.color}"><span class="ev-ic">${typeIcon(k)}</span><span><b>${esc(typeName(k))}</b><span>${t.hint}</span></span></button>`).join("")}</div>
       <p class="label">Coming up</p>${rows(up) || `<p class="hint">Nothing coming up.</p>`}
       ${past.length ? `<details class="card"><summary>Past (${past.length})</summary>${rows(past)}</details>` : ""}`;
   },
@@ -1158,8 +1170,7 @@ const EDITORS = {
       return `<div class="field"><label for="${id}">${label}</label><input id="${id}" class="swatch" type="color" data-bind="${path}" value="${esc(getPath(path))}"></div>`; };
     const fonts = Object.fromEntries(Object.entries(FONT_LIST).map(([n, [k]]) => [n, `${n} (${k})`]));
     const palette = mode => `<div class="row">${Object.entries(COLOR_NAMES).map(([k, l]) => color(`${T}${mode}.${k}`, l)).join("")}</div>`;
-    return `<div class="card"><p class="label">Club</p>${f("site.logoText", "Logo text")}${f("site.name", "Club name")}${f("site.tagline", "Tagline")}${f("site.about", "About the club", "textarea")}</div>
-      <div class="card"><p class="label">Logo</p><p class="hint">Shown left of the logo text in place of the rings. A wide or square image with a see-through background works best.</p>
+    return `<div class="card"><p class="label">Logo</p><p class="hint">Shown left of the logo text in place of the rings. A wide or square image with a see-through background works best.</p>
         ${imageField(T + "logo")}${t.logo ? act("logo-del", "Remove logo (back to the rings)", "", "danger") : ""}
         ${sel(T + "logoHeight", "Logo size", { 32: "Small", 40: "Medium", 48: "Large", 56: "Larger", 64: "Largest" })}</div>
       <div class="card"><p class="label">Accent colors</p><div class="row">${color(T + "accent", "Accent (buttons, the house's center)")}${color(T + "second", "Second color (dates, the rings)")}</div>
@@ -1171,6 +1182,27 @@ const EDITORS = {
         ${sel(T + "textSize", "Text size", { 85: "Smaller", 92: "Small", 100: "Normal", 110: "Large", 120: "Larger" })}</div>
       <div class="card"><p class="label">Shape</p>${sel(T + "corners", "Corners", { 0: "Square", 3: "Slightly rounded", 6: "Rounded", 10: "More rounded", 16: "Round" })}</div>
       <div class="card"><p class="label">Start over</p><p class="hint">Puts every color, font and size back to the club's original look (the logo stays).</p>${act("theme-reset", "Reset the look")}</div>`;
+  },
+  /* The club's details, one place for each, shown wherever the site uses them: its name and words (the header, Club
+     intro), contact details (Contact details, Where we curl, the footer, the rates note), donate link (the footer, Text
+     with a button), social links (the footer; added in the Add bar, dragged to reorder), the footer's copyright line,
+     and the fixed words the pages use around events (words). */
+  club() {
+    const W = "site.words.";
+    return `<div class="card"><p class="label">Club</p>${f("site.logoText", "Logo text")}${f("site.name", "Club name")}${f("site.tagline", "Tagline")}${f("site.about", "About the club", "textarea")}</div>
+      <div class="card"><p class="label">Contact</p><p class="hint">Shown in Contact details, Where we curl and the footer.</p>
+        <div class="row">${f("site.email", "Email", "email")}${f("site.phone", "Phone")}</div>${f("site.phoneNote", "Phone note")}
+        <div class="row">${f("site.venue.name", "Venue")}${f("site.venue.address", "Address")}</div></div>
+      <div class="card"><p class="label">Donate</p><p class="hint">In the footer, and the button of a Text with a button whose link is empty.</p>
+        <div class="row">${f("site.donateUrl", "Donate link", "url")}${f("site.donateLabel", "Its name in the footer")}</div></div>
+      <div class="card"><p class="label">Social links</p><p class="hint">In the footer, in this order. Add one with the button below.</p>
+        ${content.site.social.map((x, i) => itemRow("soc", i, "", f(`site.social.${i}.label`, "Name") + f(`site.social.${i}.url`, "Link", "url"), "soc-del", "Delete link")).join("") || `<p class="hint">No social links.</p>`}</div>
+      <div class="card"><p class="label">Footer</p>${f("site.copyright", "Copyright line (empty: none)")}<p class="hint">{year} shows as this year.</p></div>
+      <div class="card"><p class="label">Words around events</p><p class="hint">Used wherever events show: the schedule, event cards, Next ice time.</p>
+        <div class="row">${Object.keys(EVENT_TYPES).map(k => f(W + "types." + k, "Type: " + esc(typeName(k) || k))).join("")}</div>
+        <div class="row">${f(W + "timeTba", "No time set yet")}${f(W + "noIce", "A week with no ice")}${f(W + "noIceWeek", "Its note (when it has none)")}</div>
+        <div class="row">${f(W + "booked", "A private rental (name not shown)")}${f(W + "draw", "A league's draw")}${f(W + "day", "A bonspiel's day")}</div>
+        ${f(W + "more", "The tab bar's More")}</div>`;
   },
   /* Admins only: who may sign in and edit. Saved on its own (Save editors list), as one commit. */
   editors() {
@@ -1202,7 +1234,7 @@ function eventForm(i) {
       row(f(P + "where", "Where"), f(P + "fee", "Fee")) + f(P + "link", "Sign-up link (optional)", "url") + f(P + "body", "About it (its card)", "textarea", 'style="min-height:5rem"') +
       `<p class="label">The weeks</p><p class="hint">Change the league and every week follows. Switch one week to No ice, or give it a note, and only that week changes.</p>` +
       Array.from({ length: Math.min(+e.weeks || 0, 52) }, (_, w) => { const date = addDays(e.start, 7 * w), ch = (e.changes || {})[date] || {};
-        return `<div class="week${ch.off ? " off" : ""}"><span class="week-date">${esc(fmtDate(date, true))}</span><span class="week-times">${ch.off ? "No ice" : esc(e.draws.map(d => slotTime(d.from, d.to)).join(" · ") || "No draws")}</span>
+        return `<div class="week${ch.off ? " off" : ""}"><span class="week-date">${esc(fmtDate(date, true))}</span><span class="week-times">${ch.off ? esc(words().noIce) : esc(e.draws.map(d => slotTime(d.from, d.to)).join(" · ") || "No draws")}</span>
           ${act("ev-week", ch.off ? "Put back on" : "No ice", `data-i="${i}" data-date="${date}"`)}${f(`${P}changes.${date}.note`, "Note for this week")}</div>`; }).join("");
   } else if (e.type === "bonspiel") {
     body += row(f(P + "start", "Starts", "date"), f(P + "end", "Ends", "date")) + row(f(P + "fee", "Entry fee"), f(P + "teams", "Teams at most", "number", 'min="1"')) +
@@ -1219,8 +1251,8 @@ function eventForm(i) {
     body += f(P + "note", "Note on the schedule (optional)");
     if (t.card) body += f(P + "body", "About it (its card)", "textarea", 'style="min-height:5rem"');
   }
-  return `<div class="row">${act("cal-view", "‹ Back", `data-v="${evBack}"`)}<span class="ev-head" style="--c:${t.color}"><span class="ev-ic">${typeIcon(e.type, 18)}</span>${t.name}</span></div>
-    ${body}<div>${act("ev-del", "Delete this " + t.name.toLowerCase(), `data-i="${i}"`, "danger")}</div>`;
+  return `<div class="row">${act("cal-view", "‹ Back", `data-v="${evBack}"`)}<span class="ev-head" style="--c:${t.color}"><span class="ev-ic">${typeIcon(e.type, 18)}</span>${esc(typeName(e.type))}</span></div>
+    ${body}<div>${act("ev-del", "Delete this " + esc(typeName(e.type).toLowerCase()), `data-i="${i}"`, "danger")}</div>`;
 }
 /* The month: each day's ice times as colored bars (struck through: no ice), today ringed, the picked day's below with
    its changes, and what can be added on it. */
@@ -1233,13 +1265,13 @@ function calendarHtml() {
     return `<button type="button" class="cal-day${out ? " out" : ""}${d === calDay ? " sel" : ""}${d === TODAY ? " today" : ""}" data-act="cal-day" data-date="${d}"><span class="cal-n">${+d.slice(8)}</span>${list.slice(0, 3).map(o => `<span class="cal-bar${o.off ? " off" : ""}" style="--c:${EVENT_TYPES[o.type].color}"></span>`).join("")}${list.length > 3 ? `<span class="cal-more">+${list.length - 3}</span>` : ""}</button>`; }).join("");
   const day = byDay[calDay] || [];
   const dayRows = day.map(o => { const e = content.events[o.i];
-    return `<div class="ev-row" style="--c:${EVENT_TYPES[o.type].color}"><span class="ev-bar"></span><div class="ev-text"><b${o.off ? ' style="text-decoration:line-through"' : ""}>${esc(o.title)}</b><span>${o.off ? "No ice" : esc(slotTime(o.from, o.to))}${o.where && !o.off ? " · " + esc(o.where) : ""}</span></div>
+    return `<div class="ev-row" style="--c:${EVENT_TYPES[o.type].color}"><span class="ev-bar"></span><div class="ev-text"><b${o.off ? ' style="text-decoration:line-through"' : ""}>${esc(o.title)}</b><span>${esc(o.off ? words().noIce : slotTime(o.from, o.to))}${o.where && !o.off ? " · " + esc(o.where) : ""}</span></div>
       <div class="row" style="flex-wrap:nowrap">${e.type === "league" ? act("ev-week", o.off ? "Put back on" : "No ice", `data-i="${o.i}" data-date="${o.date}"`) : ""}${act("cal-edit", e.type === "league" ? "Edit league" : "Edit", `data-i="${o.i}"`)}</div></div>`; }).join("");
   return `<div class="row" style="flex-wrap:nowrap">${act("cal-prev", "‹", 'aria-label="Previous month"')}<strong class="cal-month">${MONTHS[first.getMonth()]} ${first.getFullYear()}</strong>${act("cal-next", "›", 'aria-label="Next month"')}</div>
     <div class="cal-grid">${DAYS.map(d => `<span class="cal-wd">${d[0]}</span>`).join("")}${grid}</div>
-    <div class="cal-key">${Object.entries(EVENT_TYPES).map(([k, t]) => `<span><i style="--c:${t.color}"></i>${t.name}</span>`).join("")}</div>
+    <div class="cal-key">${Object.entries(EVENT_TYPES).map(([k, t]) => `<span><i style="--c:${t.color}"></i>${esc(typeName(k))}</span>`).join("")}</div>
     <p class="label">${esc(fmtDate(calDay, true))}</p>${dayRows || `<p class="hint">Nothing on this day.</p>`}
-    <p class="label">Add on this day</p><div class="row">${Object.entries(EVENT_TYPES).map(([k, t]) => act("ev-new", t.name, `data-type="${k}" data-date="${calDay}"`)).join("")}</div>`;
+    <p class="label">Add on this day</p><div class="row">${Object.entries(EVENT_TYPES).map(([k, t]) => act("ev-new", esc(typeName(k)), `data-type="${k}" data-date="${calDay}"`)).join("")}</div>`;
 }
 /* What needs deciding before going on: a save refused as out of date, a draft made on an older version, Discard. */
 function noticeHtml() {
@@ -1344,7 +1376,7 @@ document.getElementById("main").addEventListener("click", e => {
 document.addEventListener("submit", e => {
   if (e.target.id !== "contactForm") return; e.preventDefault();
   const ok = document.getElementById("cName").value.trim() && /\S+@\S+\.\S+/.test(document.getElementById("cEmail").value);
-  document.getElementById("contactResult").textContent = ok ? "This mockup doesn't send messages. On the real site this would reach " + content.site.email + "." : "Add your name and a valid email address.";
+  document.getElementById("contactResult").textContent = ok ? "This mockup doesn't send messages. On the real site this would reach " + content.site.email + "." : getPath(e.target.dataset.path + ".invalid");
 });
 document.getElementById("editToggle").addEventListener("click", () => { if (content) setEditing(!editing); });
 document.getElementById("tabbar").addEventListener("click", e => { if (e.target.closest("#moreBtn")) setMore(!moreOpen); else if (moreOpen) setMore(false); });
@@ -1358,7 +1390,7 @@ window.addEventListener("hashchange", () => { setMenu(false); if (!content) retu
 
 const move = (arr, i, d) => { const j = i + d; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; };
 /* The lists items are dragged in (dragItem): key -> the list (b: the item, its data-path where the list has one). */
-const MOVES = { s: (b) => getPath(b.dataset.path), btn: (b) => getPath(b.dataset.path), draw: (b) => getPath(b.dataset.path), press: () => content.press, pg: () => content.pages, rate: () => content.rates, min: () => content.minutes };
+const MOVES = { s: (b) => getPath(b.dataset.path), btn: (b) => getPath(b.dataset.path), draw: (b) => getPath(b.dataset.path), press: () => content.press, pg: () => content.pages, rate: () => content.rates, min: () => content.minutes, soc: () => content.site.social };
 const curPage = () => content.pages.find(p => p.slug === currentSlug());
 const slugify = s => (s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "page");
 const ACTIONS = {
@@ -1401,6 +1433,9 @@ const ACTIONS = {
   "draw-add": (i, b) => { const a = getPath(b.dataset.path), e = content.events[i];
     a.push(e.type === "bonspiel" ? { date: a.length ? a[a.length - 1].date : e.start, from: "09:00", label: "Draw " + (a.length + 1) } : { from: "20:45", to: "22:45", note: "" }); addedPath = b.dataset.path + "." + (a.length - 1); },
   "draw-del": (i, b) => getPath(b.dataset.path).splice(i, 1),
+  "soc-add": () => { content.site.social.push({ label: "New link", url: "https://" }); addedPath = "site.social." + (content.site.social.length - 1); },
+  "soc-del": i => content.site.social.splice(i, 1),
+  "club-go": () => { tab = "club"; viewChanged = true; },
   "rate-add": () => { content.rates.push({ item: "New item", price: "", notes: "" }); addedPath = "rates." + (content.rates.length - 1); },
   "rate-del": i => content.rates.splice(i, 1),
   "min-add": () => { content.minutes.unshift({ label: "New minutes", date: TODAY, url: "https://" }); addedPath = "minutes.0"; },
@@ -1446,7 +1481,7 @@ drawer.addEventListener("click", e => {
    flashes so it's clear which it is. */
 function runAct(b) {
   if (b.dataset.sec) { const sec = getPath(b.dataset.sec); if (sec) openSections.add(sec); tab = "page"; if (onPage) setOnPage(false); }   // (an Add that opens the Events tab moves on from there)
-  const changes = /^(pg|sch|news|ev|rate|s|btn|min|draw|press|logo|theme)-/.test(b.dataset.act) && b.dataset.act !== "pg-go";   // it changes the site's content
+  const changes = /^(pg|sch|news|ev|rate|s|btn|min|draw|press|logo|theme|soc)-/.test(b.dataset.act) && b.dataset.act !== "pg-go";   // it changes the site's content
   if (changes) remember("");
   const r = ACTIONS[b.dataset.act](b.dataset.i != null ? +b.dataset.i : undefined, b);
   if (r === "keep") return;
