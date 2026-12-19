@@ -86,6 +86,7 @@ p { margin: 0; }
 
 
 /* header */
+.post[id], .event[id] { scroll-margin-top: calc(env(safe-area-inset-top, 0px) + var(--head-vis, 61px) + 1rem); }   /* an item linked to (itemLink) lands below the title bar */
 header.site { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); }
 .bar { display: flex; align-items: center; gap: .75rem; padding-block: .6rem; }
 .brand { display: flex; align-items: center; gap: .65rem; text-decoration: none; color: var(--ink); min-width: 0; flex: 1; }
@@ -1036,8 +1037,14 @@ function eventCards() {
   return [...up, ...past].map(({ i }) => i);
 }
 const scheduled = x => { const from = x.past === "none" ? TODAY : x.past === "year" ? addDays(TODAY, -365) : ""; return occurrences().filter(o => o.date >= from); };
-/* The page that shows a kind of section (for links: Full schedule, an upcoming event), else the first page. */
-const pageWith = type => (content.pages.find(p => p.sections.some(x => x.type === type && x.show)) || content.pages[0]).slug;
+/* Where a kind of section shows (for links: Full schedule, a post, an upcoming event): its page, and its tab when it's
+   in one (TABS) - slug or slug/tab - else the first page. */
+const pageWith = type => { for (const p of content.pages) { const x = p.sections.find(x => x.type === type && x.show); if (x) return p.slug + (x.tab ? "/" + tabSlug(x.tab) : ""); }
+  return content.pages[0].slug; };
+/* A link to one item where a kind of section shows it: #slug/tab/item (the tab empty when it has none). The item is
+   its card's id (itemId: post-<title>, event-<name>); the page opens there, not at the top (scrollToItem). */
+const itemId = (kind, name) => kind + "-" + tabSlug(name);
+const itemLink = (type, id) => { const [slug, t = ""] = pageWith(type).split("/"); return `#${slug}/${t}/${id}`; };
 const ed = (path, tag, cls, text) => `<${tag}${cls ? ` class="${cls}"` : ""} data-edit="${path}">${esc(text)}</${tag}>`;
 function sortedBy(list, key) { return list.map((e, i) => ({ e, i })).sort((a, b) => String(b.e[key]).localeCompare(String(a.e[key]))); }
 
@@ -1427,12 +1434,12 @@ const SECTION_TYPES = {
   /* LIST CARDS (Latest news, Upcoming events, In the news): the first count items (empty: all), then More (moreFields)
      when there are more than that. */
   latestNews: { name: "Latest news", make: { width: "half", label: "Latest news", count: 3, ...MORE_MAKE },
-    html: x => `<p class="label">${esc(x.label)}</p><ul class="list-plain">${upTo(sortedBy(content.news, "date"), x).map(({ e }) => `<li><a href="#${esc(pageWith("newsList"))}">${esc(e.title)}</a><span class="meta">${esc(fmtDate(e.date))}</span></li>`).join("")}</ul>${moreHtml(x, content.news.length)}`,
+    html: x => `<p class="label">${esc(x.label)}</p><ul class="list-plain">${upTo(sortedBy(content.news, "date"), x).map(({ e }) => `<li><a href="${esc(itemLink("newsList", itemId("post", e.title)))}">${esc(e.title)}</a><span class="meta">${esc(fmtDate(e.date))}</span></li>`).join("")}</ul>${moreHtml(x, content.news.length)}`,
     fields: path => f(path + ".label", "Small heading") + moreFields(path, "posts") + listHint("The newest posts") + also("news", path) +
       upTo(sortedBy(content.news, "date"), getPath(path)).map(({ i }) => postEditor(i)).join("") },
   upcomingEvents: { name: "Upcoming events", make: { width: "half", label: "Upcoming events", count: 3, empty: "No upcoming events.", ...MORE_MAKE },
     html: x => { const list = upcoming(x).map(i => content.events[i]);
-      return `<p class="label">${esc(x.label)}</p>${list.length ? `<ul class="list-plain">${list.map(e => `<li><a href="#${esc(pageWith("eventsList"))}">${esc(e.name)}</a><span class="meta">${esc(eventSummary(e))}</span></li>`).join("")}</ul>` : `<p>${esc(x.empty)}</p>`}${moreHtml(x, upcomingAll().length)}`; },
+      return `<p class="label">${esc(x.label)}</p>${list.length ? `<ul class="list-plain">${list.map(e => `<li><a href="${esc(itemLink("eventsList", itemId("event", e.name)))}">${esc(e.name)}</a><span class="meta">${esc(eventSummary(e))}</span></li>`).join("")}</ul>` : `<p>${esc(x.empty)}</p>`}${moreHtml(x, upcomingAll().length)}`; },
     fields: path => f(path + ".label", "Small heading") + moreFields(path, "events") + f(path + ".empty", "Text when none are coming up") + `<p class="hint">The next leagues, bonspiels, Learn to Curls and other events (not open ice or rentals).</p>` +
       wordFields(["timeTba"], path) + eventEditors(path), events: upcoming, adds: "cards",
     add: { act: "cal-picker", label: "Add event" } },
@@ -1465,7 +1472,7 @@ const SECTION_TYPES = {
     events: x => [...new Set(scheduled(x).map(o => o.i))],
     add: { act: "cal-picker", label: "Add event" } },
   newsList: { name: "News posts", bare: true, make: { width: "full" },
-    html: () => `<div class="stack">${sortedBy(content.news, "date").map(({ e, i }) => `<article class="sheet post prose">
+    html: () => `<div class="stack">${sortedBy(content.news, "date").map(({ e, i }) => `<article class="sheet post prose" id="${esc(itemId("post", e.title))}">
       ${ed(`news.${i}.title`, "h2", "", e.title)}<p class="post-meta">${esc(fmtDate(e.date))} · ${esc(e.author)}</p>
       ${figureHtml(e.image)}${md(e.body)}</article>`).join("")}</div>`,
     fields: path => listHint("Posts") + `<p class="hint">Newest first.</p>` + also("news", path) + sortedBy(content.news, "date").map(({ i }) => postEditor(i)).join(""),
@@ -1473,7 +1480,7 @@ const SECTION_TYPES = {
   eventsList: { name: "Events", bare: true, make: { width: "full", heading: "", intro: "", signUp: "Sign up", register: "Register", closesBy: "by", teams: "teams at most", spots: "spots", pastLabel: "Past event", empty: "No events yet." },
     html: x => {
       return `${x.heading ? `<h2 class="list-heading">${esc(x.heading)}</h2>` : ""}${x.intro ? `<p class="list-intro">${esc(x.intro)}</p>` : ""}<div class="stack">${eventCards().map(i => { const e = content.events[i]; const t = parseDate(e.start), isPast = eventEnd(e) < TODAY, ty = EVENT_TYPES[e.type];
-      return `<article class="sheet event${isPast ? " past" : ""}" style="--c:${ty.color}">
+      return `<article class="sheet event${isPast ? " past" : ""}" id="${esc(itemId("event", e.name))}" style="--c:${ty.color}">
         <div class="datecard" aria-hidden="true"><div class="m">${t ? MONTHS[t.getMonth()] : ""}</div><div class="d">${t ? t.getDate() : "?"}</div><div class="y">${t ? t.getFullYear() : ""}</div></div>
         <div class="prose" style="gap:.4rem"><span class="pill" style="--c:${ty.color};justify-self:start">${esc(typeName(e.type))}</span>${ed(`events.${i}.name`, "h2", "", e.name)}
           <div class="facts"><span>${esc(eventSummary(e))}</span>${e.time ? `<span>${esc(e.time)}</span>` : ""}${e.where ? `<span>${esc(e.where)}</span>` : ""}${e.fee ? `<span class="mono">${esc(e.fee)}</span>` : ""}${e.teams ? `<span>${esc(e.teams)} ${esc(x.teams)}</span>` : ""}${e.spots ? `<span>${esc(e.spots)} ${esc(x.spots)}</span>` : ""}${isPast ? `<span>${esc(x.pastLabel)}</span>` : ""}</div>
@@ -1874,7 +1881,10 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && moreOpen) 
 function setMenu(open) { document.body.classList.toggle("menu-open", open); document.getElementById("menuBtn").setAttribute("aria-expanded", open); }
 document.getElementById("menuBtn").addEventListener("click", () => setMenu(!document.body.classList.contains("menu-open")));
 document.getElementById("menuBack").addEventListener("click", () => setMenu(false));
-window.addEventListener("hashchange", () => { setMenu(false); if (!content) return; if (viewSize) sendPreview(true); moreOpen = false; renderChrome(); renderMain(); if (editing && tab === "page") renderDrawer(); window.scrollTo(0, 0); });
+window.addEventListener("hashchange", () => { setMenu(false); if (!content) return; if (viewSize) sendPreview(true); moreOpen = false; renderChrome(); renderMain(); if (editing && tab === "page") renderDrawer(); scrollToItem(); });
+/* After a page is drawn: to the item its address names (#slug/tab/item: itemLink), under the title bar, else the top */
+function scrollToItem() { const it = location.hash.slice(1).split("/")[2], el = it && document.getElementById(it);
+  if (el) el.scrollIntoView({ block: "start" }); else window.scrollTo(0, 0); }
 
 const move = (arr, i, d) => { const j = i + d; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; };
 /* The lists items are dragged in (dragItem): key -> the list (b: the item, its data-path where the list has one). */
@@ -2095,7 +2105,7 @@ showEditButton(!PREVIEW && (ADMIN_PAGE || editorDevice));
   try { localStorage.removeItem("inwcc-cms-v1"); } catch (e) {}   // where the mockup kept browser-only edits: retired
   try { content = await loadPublished(); }
   catch (e) { document.getElementById("main").innerHTML = `<p class="sheet">The club's pages couldn't be loaded. Check your connection and reload.</p>`; return; }
-  renderAll();
+  renderAll(); scrollToItem();   // a shared link to an item (#news/club-letters/post-...) opens at it
   if (ADMIN_PAGE) setEditing(true);
 })();
 /* Offline: sw.js keeps the page, its icons and fonts, so the home-screen app opens without a connection (only over http(s)). */
