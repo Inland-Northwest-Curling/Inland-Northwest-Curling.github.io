@@ -2,10 +2,7 @@
   "site": {
     "name": "Inland Northwest Curling Club",
     "logoText": "INWCC",
-    "tagline": "Advancing Curling in the Spokane and Coeur d'Alene Area",
     "email": "inwcurling@gmail.com",
-    "phone": "815-530-5669",
-    "phoneNote": "Matt Almon (President)",
     "venue": {
       "name": "Frontier Ice Arena",
       "address": "3525 W Seltice Way, Coeur d'Alene"
@@ -27,7 +24,6 @@
       }
     ],
     "copyright": "Copyright © {year} Inland Northwest Curling. All rights reserved.",
-    "about": "Inland Northwest Curling Club is an organization committed to teaching, promoting, and encouraging the good sportsmanship of curling to people of all ages and physical abilities. We are working to create programs for youth and adults to experience the great sport of curling. We host Learn to Curls, open and beginner leagues, as well as private events.",
     "theme": {
       "accent": "#c8202f",
       "second": "#1f5fa8",
@@ -106,9 +102,13 @@
       "intro": "",
       "sections": [
         {
-          "type": "clubIntro",
+          "type": "text",
           "show": true,
           "width": "full",
+          "label": "Advancing Curling in the Spokane and Coeur d'Alene Area",
+          "heading": "Inland Northwest Curling Club",
+          "size": "large",
+          "body": "Inland Northwest Curling Club is an organization committed to teaching, promoting, and encouraging the good sportsmanship of curling to people of all ages and physical abilities. We are working to create programs for youth and adults to experience the great sport of curling. We host Learn to Curls, open and beginner leagues, as well as private events.",
           "buttons": [
             {
               "label": "Join a league (March 18th)",
@@ -122,7 +122,11 @@
               "label": "Panhandle Bonspiel (April 30-May 1)",
               "link": "https://forms.gle/qmvyBToNzYp4UV9y7"
             }
-          ]
+          ],
+          "image": "",
+          "caption": "",
+          "imagePlace": "below",
+          "card": false
         },
         {
           "type": "nextIce",
@@ -134,12 +138,14 @@
           "link": "Full schedule"
         },
         {
-          "type": "venue",
+          "type": "address",
           "show": true,
           "width": "half",
           "label": "Where we curl",
-          "note": "Spectators are welcome any week during the season.",
-          "mapLink": "Open in maps"
+          "name": "Frontier Ice Arena",
+          "address": "3525 W Seltice Way, Coeur d'Alene",
+          "mapLink": "Open in maps",
+          "note": "Spectators are welcome any week during the season."
         },
         {
           "type": "latestNews",
@@ -156,13 +162,23 @@
           "count": "5"
         },
         {
-          "type": "action",
+          "type": "text",
           "show": true,
           "width": "full",
           "label": "Support the club",
-          "text": "Donations help the club grow curling in the Spokane and Coeur d'Alene area.",
-          "button": "Donate",
-          "link": ""
+          "heading": "",
+          "size": "normal",
+          "body": "Donations help the club grow curling in the Spokane and Coeur d'Alene area.",
+          "buttons": [
+            {
+              "label": "Donate",
+              "link": "https://checkout.square.site/pay/b990abdae873455b8ef45ecd18bff464"
+            }
+          ],
+          "image": "",
+          "caption": "",
+          "imagePlace": "below",
+          "card": true
         }
       ],
       "showTitle": false,
@@ -183,8 +199,13 @@
           "width": "full",
           "label": "",
           "heading": "Mission Statement",
+          "size": "normal",
           "body": "Inland Northwest Curling Club is an organization committed to teaching, promoting, and encouraging the good sportsmanship of curling to people of all ages and physical abilities. We are working to create programs for youth and adults to experience the great sport of curling. We host Learn to Curls, open and beginner leagues, as well as private events. Contact us to learn more about curling in the Spokane and Coeur d’ Alene area and the benefits of being a part of Inland Northwest Curling.",
-          "image": ""
+          "buttons": [],
+          "image": "",
+          "caption": "",
+          "imagePlace": "below",
+          "card": true
         },
         {
           "type": "text",
@@ -192,8 +213,13 @@
           "width": "half",
           "label": "",
           "heading": "Board Members",
+          "size": "normal",
           "body": "President - Matt Almon (inwcurling@gmail.com)\nVice President - Brandon Glatz\nSecretary - OPEN \nTreasurer - Dan Smith (inwcctreasurer@gmail.com)\nAsst. Treasurer - Kathy Garrett\nOpen Advisor - Randy Boyd (bonspiels/events)\nOpen Advisor - Kent Suslavich",
-          "image": ""
+          "buttons": [],
+          "image": "",
+          "caption": "",
+          "imagePlace": "below",
+          "card": true
         },
         {
           "type": "minutesList",
@@ -201,13 +227,23 @@
           "width": "half"
         },
         {
-          "type": "action",
+          "type": "text",
           "show": true,
           "width": "full",
           "label": "History of Curling in the Spokane/CDA area",
-          "text": "",
-          "button": "CDA",
-          "link": "https://docs.google.com/document/d/1HCxFIuwk0AoToSv2ScBdbgl6GoWwfEBfqEy_cvW_Ysg/edit?usp=sharing"
+          "heading": "",
+          "size": "normal",
+          "body": "",
+          "buttons": [
+            {
+              "label": "CDA",
+              "link": "https://docs.google.com/document/d/1HCxFIuwk0AoToSv2ScBdbgl6GoWwfEBfqEy_cvW_Ysg/edit?usp=sharing"
+            }
+          ],
+          "image": "",
+          "caption": "",
+          "imagePlace": "below",
+          "card": true
         }
       ]
     },
@@ -240,8 +276,13 @@
           "width": "half",
           "label": "",
           "heading": "Standings, Results & Schedule",
+          "size": "normal",
           "body": "Link will be posted here once the season starts.",
-          "image": ""
+          "buttons": [],
+          "image": "",
+          "caption": "",
+          "imagePlace": "below",
+          "card": true
         },
         {
           "type": "text",
@@ -249,8 +290,13 @@
           "width": "half",
           "label": "",
           "heading": "League Information & Registration",
+          "size": "normal",
           "body": "** Our Spring 2027 is registration is now open**\n\nSeason Starts Thursday March 18th - May10th.\n\nLeague is limit to the 16 teams. This season will be divided into two 8 team divisions. One for more experienced curlers and the other for our newer curlers.\n\nEach division will play a 7 week round robin format. Week 8 (May 6th) will be the semifinals for each division. 1 verse 4, 2 verse 3, 5 verse 8, and 6 verse 7.\nMONDAY May 10th will be the finals with the winners of the semis playing each other or those who lost playing each other.\n\n[REGISTRATION LINK](https://forms.gle/CoEyG4RuzeWBmYMW9)",
-          "image": ""
+          "buttons": [],
+          "image": "",
+          "caption": "",
+          "imagePlace": "below",
+          "card": true
         },
         {
           "type": "text",
@@ -258,8 +304,13 @@
           "width": "half",
           "label": "",
           "heading": "Format",
+          "size": "normal",
           "body": "THURSDAY NIGHTS; Starts March 18th, 2027\n\n8 straight Thursdays plus MONDAY May 10th\nWeeks 1 - 7; March 18th - April 29th; round robin play.\nWeek 8; May 8th; semifinals\nWeek 9; MONDAY May 10th; Championship/Finals\n\nDraw times 6:45 or 8:45\nEach time will have at least 4 of each time slot\n",
-          "image": ""
+          "buttons": [],
+          "image": "",
+          "caption": "",
+          "imagePlace": "below",
+          "card": true
         },
         {
           "type": "text",
@@ -267,44 +318,89 @@
           "width": "half",
           "label": "",
           "heading": "Cost",
+          "size": "normal",
           "body": "$560 per team\n\n- Team of 4: $140 each\n- Team of 3: $187 each\n- Possible individual membership $50\n\nAll payments must be paid in full before week one .",
-          "image": ""
+          "buttons": [],
+          "image": "",
+          "caption": "",
+          "imagePlace": "below",
+          "card": true
         },
         {
-          "type": "action",
+          "type": "text",
           "show": true,
           "width": "half",
           "label": "US Bonspiels",
-          "text": "Bonspiels across the United States",
-          "button": "Curl US",
-          "link": "https://bonspiels.us/"
+          "heading": "",
+          "size": "normal",
+          "body": "Bonspiels across the United States",
+          "buttons": [
+            {
+              "label": "Curl US",
+              "link": "https://bonspiels.us/"
+            }
+          ],
+          "image": "",
+          "caption": "",
+          "imagePlace": "below",
+          "card": true
         },
         {
-          "type": "action",
+          "type": "text",
           "show": true,
           "width": "half",
           "label": "BC Bonspiels",
-          "text": "Bonspiels across British Columbia",
-          "button": "Curl BC",
-          "link": "https://curlbc.ca/calendar/"
+          "heading": "",
+          "size": "normal",
+          "body": "Bonspiels across British Columbia",
+          "buttons": [
+            {
+              "label": "Curl BC",
+              "link": "https://curlbc.ca/calendar/"
+            }
+          ],
+          "image": "",
+          "caption": "",
+          "imagePlace": "below",
+          "card": true
         },
         {
-          "type": "action",
+          "type": "text",
           "show": true,
           "width": "half",
           "label": "World Bonspiels",
-          "text": "Bonspiels across the World",
-          "button": "Curl Anywhere",
-          "link": "https://www.bonspiels.net/"
+          "heading": "",
+          "size": "normal",
+          "body": "Bonspiels across the World",
+          "buttons": [
+            {
+              "label": "Curl Anywhere",
+              "link": "https://www.bonspiels.net/"
+            }
+          ],
+          "image": "",
+          "caption": "",
+          "imagePlace": "below",
+          "card": true
         },
         {
-          "type": "action",
+          "type": "text",
           "show": true,
           "width": "half",
           "label": "PNWCA",
-          "text": "The Pacific Northwest Curling Association",
-          "button": "Whats Local",
-          "link": "https://pnwcurling.org/"
+          "heading": "",
+          "size": "normal",
+          "body": "The Pacific Northwest Curling Association",
+          "buttons": [
+            {
+              "label": "Whats Local",
+              "link": "https://pnwcurling.org/"
+            }
+          ],
+          "image": "",
+          "caption": "",
+          "imagePlace": "below",
+          "card": true
         }
       ],
       "showTitle": true,
@@ -323,8 +419,13 @@
           "width": "full",
           "label": "",
           "heading": "Learn to Curls",
+          "size": "normal",
           "body": "During the year we work hard to get as much ice time for L2C and open curling as possible, but we can only offer times when they are offered to us. \n\nOur next opportunity is Saturday February 27th 8:30 - 10:30pm\n\n[RegistrationLink](https://forms.gle/ZCXVAKr9fQVjsD4GA)\n",
-          "image": ""
+          "buttons": [],
+          "image": "",
+          "caption": "",
+          "imagePlace": "below",
+          "card": true
         },
         {
           "type": "text",
@@ -332,8 +433,13 @@
           "width": "full",
           "label": "",
           "heading": "Group Events",
+          "size": "normal",
           "body": "We can host your group up to 32 people for a two hour session where you will learn to curl and get some time playing a short game. Rates are $800 for a group of 16 (two sheets of curling)  for two hours and $400 for each additional hour. If your group is bigger than 16, we charge an additional $300 per sheet of ice, each sheet can support eight more people. So if you had a group of 32 people for a two hour session, the price would be $1400.\n\nAvailability of group sessions are limited by ice time at Frontier Ice Arena, you can view their [calendar here](https://www.frontiericearena.org/). So as much advance notice as possible for us to coordinate times that can work with your group is recommended. \n\nFor more information contact inwcurling@gmail.com.",
-          "image": ""
+          "buttons": [],
+          "image": "",
+          "caption": "",
+          "imagePlace": "below",
+          "card": true
         }
       ],
       "showTitle": true,
@@ -380,7 +486,7 @@
           "colWhat": "What",
           "colPrice": "Price",
           "colNotes": "Notes",
-          "note": "Questions about payment & fees contact: inwcctreasurer@gmail.com; Questions about leagues, L2C, vents contact:"
+          "note": "Questions about payment & fees contact: inwcctreasurer@gmail.com; Questions about leagues, L2C, vents contact: inwcurling@gmail.com"
         }
       ],
       "showTitle": true,
@@ -405,12 +511,17 @@
           "invalid": "Add your name and a valid email address."
         },
         {
-          "type": "contactDetails",
+          "type": "contact",
           "show": true,
           "width": "half",
           "emailLabel": "Email",
+          "email": "inwcurling@gmail.com",
           "phoneLabel": "Phone",
-          "venueLabel": "Where we curl"
+          "phone": "815-530-5669",
+          "phoneNote": "Matt Almon (President)",
+          "addressLabel": "Where we curl",
+          "name": "Frontier Ice Arena",
+          "address": "3525 W Seltice Way, Coeur d'Alene"
         }
       ],
       "showTitle": true,
@@ -431,8 +542,13 @@
           "width": "full",
           "label": "",
           "heading": "ONLINE STORE:  shop all there logos, past and present",
+          "size": "normal",
           "body": "https://shop.game-one.com/idaho/coeur-d-alene/inland-northwest-curling-club",
-          "image": "content/images/2026-12-18-screenshot-2026-12-18-at-11-00-26-am-0ac3f6.png"
+          "buttons": [],
+          "image": "content/images/2026-12-18-screenshot-2026-12-18-at-11-00-26-am-0ac3f6.png",
+          "caption": "",
+          "imagePlace": "below",
+          "card": true
         }
       ]
     },
