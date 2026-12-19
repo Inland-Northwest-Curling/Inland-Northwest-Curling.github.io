@@ -228,7 +228,7 @@
           "show": true,
           "width": "full",
           "label": "History of Curling in the Spokane/CDA area",
-          "heading": "",
+          "heading": "History of Curling in the Spokane & CDA area",
           "size": "normal",
           "body": "",
           "buttons": [
@@ -237,11 +237,11 @@
               "link": "https://docs.google.com/document/d/1OZaf-Vpt5U-3gFxJJKwaTe_ID0B9DpF-npHr6glfoVQ/edit?usp=sharing"
             },
             {
-              "label": "CDA",
+              "label": "CDA Culrling Club",
               "link": "https://docs.google.com/document/d/1HCxFIuwk0AoToSv2ScBdbgl6GoWwfEBfqEy_cvW_Ysg/edit?usp=sharing"
             },
             {
-              "label": "Lilac City CC (Spokane)",
+              "label": "Lilac City Curling Club (Spokane)",
               "link": "https://docs.google.com/document/d/1_kxYSW6CobEEEifn8uaOfirqNoXboTXEPABLMRdS4-E/edit?usp=sharing"
             }
           ],
