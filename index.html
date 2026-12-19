@@ -168,13 +168,18 @@ main { padding-block: 1.75rem 3rem; }
 .stack { display: grid; gap: 1.25rem; }
 .secs { margin-bottom: 1.25rem; } .secs:empty { display: none; } .stack > .secs { margin: 0; }
 .sheet { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.25rem; min-width: 0; }
-.prose { display: grid; gap: .8rem; max-width: 66ch; }
+.prose { display: grid; gap: .8rem; }   /* the full width of its card or column */
 .prose ul { margin: 0; padding-left: 1.2rem; display: grid; gap: .3rem; }
 .prose h3 { margin-top: .4rem; }
 
 /* TEXT STYLES: h2.large the page title's size; a Text with buttons section's buttons in a row */
 h2.large { font-size: clamp(2.2rem, 7vw, 3.6rem); }
 .buttons { display: flex; flex-wrap: wrap; gap: .6rem; }
+/* A section's alignment (its Alignment field): its headings, text and buttons centered or to the right; Justified evens
+   the text's lines out to both edges, headings and buttons staying at the left */
+.align-center { text-align: center; } .align-center .buttons { justify-content: center; }
+.align-right { text-align: right; } .align-right .buttons { justify-content: flex-end; }
+.align-justify .prose { text-align: justify; hyphens: auto; }
 .grid2 { display: grid; gap: 1.25rem; grid-template-columns: 1fr; }
 @media (min-width: 760px) { .grid2 { grid-template-columns: 1fr 1fr; } }
 .nextIce { display: grid; gap: .35rem; }
@@ -218,7 +223,7 @@ h2.large { font-size: clamp(2.2rem, 7vw, 3.6rem); }
 .slot.off .time { color: var(--muted); }
 .event.past { opacity: .8; }
 .list-heading { margin: 0 0 .8rem; }   /* a list's heading and intro: the TEXT STYLES' heading and text */
-.list-intro { margin: -.3rem 0 1rem; max-width: 66ch; }
+.list-intro { margin: -.3rem 0 1rem; }
 
 /* schedule: one markup, laid out by the room the schedule itself has (a container query: the left menu or the editor
    beside it narrow it whatever the window's width) - each day a header bar, then its ice times:
@@ -913,7 +918,7 @@ function sectionsHtml(p, pi) {
   return `<div class="grid2 secs">${p.sections.map((x, si) => { const t = SECTION_TYPES[x.type]; if (!t || !x.show) return "";
     const path = `pages.${pi}.sections.${si}`, inner = t.html(x, path); if (!inner) return "";   // (an Image with none yet)
     const bare = typeof t.bare === "function" ? t.bare(x) : t.bare;
-    return `<section class="${bare ? "" : "sheet "}${t.cls || x.type}"${x.width === "full" ? ' style="grid-column:1/-1"' : ""}>${inner}${t.add && canEdit() ? `<div class="live-row">${addButton(t, path, true)}</div>` : ""}</section>`; }).join("")}</div>`;
+    return `<section class="${bare ? "" : "sheet "}${t.cls || x.type}${x.align && x.align !== "left" ? " align-" + x.align : ""}"${x.width === "full" ? ' style="grid-column:1/-1"' : ""}>${inner}${t.add && canEdit() ? `<div class="live-row">${addButton(t, path, true)}</div>` : ""}</section>`; }).join("")}</div>`;
 }
 function renderMain() {
   const slug = currentSlug();
@@ -1084,7 +1089,8 @@ const listHint = what => `<p class="label">${what}</p>`;
 /* A section's small heading and heading (Normal or Large), drawn and edited one way wherever they show (the text
    family, Photo gallery) */
 const headsHtml = (x, path) => `${x.label ? `<p class="label">${esc(x.label)}</p>` : ""}${x.heading || canEdit() ? ed(path + ".heading", "h2", x.size === "large" ? "large" : "", x.heading) : ""}`;
-const headFields = path => f(path + ".label", "Small heading (optional)") + `<div class="row">${f(path + ".heading", "Heading (optional)")}${sel(path + ".size", "Heading size", { normal: "Normal", large: "Large" })}</div>`;
+const headFields = path => f(path + ".label", "Small heading (optional)") + `<div class="row">${f(path + ".heading", "Heading (optional)")}${sel(path + ".size", "Heading size", { normal: "Normal", large: "Large" })}</div>` +
+  sel(path + ".align", "Alignment", { left: "Left", center: "Center", right: "Right", justify: "Justified (text to both edges)" });
 function textHtml(x, path) {
   const parts = SECTION_TYPES[x.type].parts;
   const heads = parts.includes("words") ? headsHtml(x, path) : "";
@@ -1106,7 +1112,7 @@ const textFields = (path, parts) => parts.map(k => TEXT_PARTS[k](path, parts)).j
    class text (the family's look, css TEXT STYLES) */
 const textType = (name, parts, make) => ({ name, parts, cls: "text", bare: x => !x.card, make: { width: "full", ...make, card: true },
   html: textHtml, fields: path => textFields(path, parts) });
-const WORDS_MAKE = { label: "", heading: "New section", size: "normal", body: "" };
+const WORDS_MAKE = { label: "", heading: "New section", size: "normal", align: "left", body: "" };
 const galleryTab = new WeakMap();   // a gallery section -> the index of its open gallery (PHOTO GALLERY)
 function galleryHtml(x, path) {
   const gs = x.galleries || [], g = Math.min(galleryTab.get(x) || 0, gs.length - 1), gal = gs[g], gp = `${path}.galleries.${g}`;
