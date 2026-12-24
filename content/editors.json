@@ -4,6 +4,11 @@
       "name": "Matt Almon",
       "id": "e66a2f16b74411652a6e15032dbc0d1596e7f8b35620c6f52db09860b3f7845d",
       "admin": true
+    },
+    {
+      "name": "INWCC Pres.",
+      "id": "9bc36afc2d1e29ee3c5ef61b2fd9db84c8657c260b7d38b91a3dd24488c669b0",
+      "admin": true
     }
   ]
 }
