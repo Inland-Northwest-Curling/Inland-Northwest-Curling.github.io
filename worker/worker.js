@@ -34,11 +34,11 @@
    GOOGLE_CLIENT_ID, FIRST_ADMIN_EMAIL, EDITOR_SALT. Free tier: no KV, no paid features; module-level caches (Google's
    keys, the installation token, the HMAC key) live as long as the isolate does. */
 
-/* Where the editor commits, and the one site allowed to call it. */
+/* Where the editor commits, and the site's addresses allowed to call it: its own domain (www forwards to it) and GitHub's. */
 const GITHUB_OWNER = "Inland-Northwest-Curling";
 const GITHUB_REPO = "Inland-Northwest-Curling.github.io";
 const GITHUB_BRANCH = "main";
-const ALLOWED_ORIGIN = "https://inland-northwest-curling.github.io";
+const ALLOWED_ORIGINS = ["https://inwcurling.com", "https://inland-northwest-curling.github.io"];
 
 const GOOGLE_JWKS_URL = "https://www.googleapis.com/oauth2/v3/certs";
 const GOOGLE_ISSUERS = ["accounts.google.com", "https://accounts.google.com"];
@@ -57,7 +57,7 @@ const IMAGE_TYPES = { "image/jpeg": "jpg", "image/png": "png", "image/gif": "gif
 export default {
   async fetch(req, env) {
     const origin = req.headers.get("Origin") || "";
-    const allowed = origin === ALLOWED_ORIGIN || LOCAL_ORIGIN.test(origin);
+    const allowed = ALLOWED_ORIGINS.includes(origin) || LOCAL_ORIGIN.test(origin);
     const cors = allowed ? {
       "Access-Control-Allow-Origin": origin, "Vary": "Origin",
       "Access-Control-Allow-Methods": "GET, PUT, POST, OPTIONS",

@@ -32,7 +32,7 @@ Once signed in, add the other editors (name, email, admin or not) in the editor'
    so no verification is needed. Under **Audience**, press **Publish app** so any Google account can sign in (in
    "Testing", only listed test users can) - the editors list, not Google, decides who may edit.
 3. **Clients > Create client**: type **Web application**. Under **Authorized JavaScript origins** add
-   `https://inland-northwest-curling.github.io`. For trying it locally, also add `http://localhost` and
+   `https://inwcurling.com` and `https://inland-northwest-curling.github.io`. For trying it locally, also add `http://localhost` and
    `http://localhost:8080` (Google accepts localhost; whether it accepts `http://127.0.0.1:8080` wasn't checked -
    the Worker accepts 127.0.0.1 only, so if Google refuses it, test against the live site). No redirect URIs.
 4. Copy the **Client ID** (`....apps.googleusercontent.com`). It isn't secret; it goes in two places (steps 4 and 5).
@@ -81,8 +81,8 @@ The Worker is one file, `worker/worker.js`, with no build step.
 3. Check: `curl -i -H "Origin: https://inland-northwest-curling.github.io" https://inwcc-editor.inwcurling.workers.dev/session`
    answers `401` with `{"error":"signin",...}`. From another origin it answers `403`.
 
-The repository, branch and allowed site are constants at the top of `worker/worker.js`; change them there and paste it
-again if the site moves (e.g. to a custom domain: `ALLOWED_ORIGIN`, and add the origin in Google's client too).
+The repository, branch and allowed addresses are constants at the top of `worker/worker.js`; change them there and paste it
+again if the site moves (to another domain: `ALLOWED_ORIGINS`, and add the origin in Google's client too).
 
 ## 5. Switch the editor on
 
@@ -110,6 +110,6 @@ Commit and push. Open the site, **Edit site**, sign in: you're in as admin, and 
   same way when the editor opens.
 - **Record:** one commit per Save, message `Edit by <name>: <what changed>`, the name from the editors list (the first
   admin, if not listed, by their Google first name). Image uploads are their own commit.
-- **Where from:** only the Pages site (and `http://127.0.0.1` on any port, for local testing) may call the Worker.
+- **Where from:** only the site's own addresses (and `http://127.0.0.1` on any port, for local testing) may call the Worker.
 - **Unsaved work** is kept in the editor's browser until saved, so a reload or an expired sign-in (Google's tokens last
   an hour) loses nothing.
