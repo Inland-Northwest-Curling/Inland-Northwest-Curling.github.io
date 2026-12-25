@@ -60,7 +60,7 @@ refused.
 
 The Worker is one file, `worker/worker.js`, with no build step.
 
-1. In <https://dash.cloudflare.com/> open **Workers & Pages** and the Worker `cool-glitter-7755` (the address
+1. In <https://dash.cloudflare.com/> open **Workers & Pages** and the Worker `inwcc-editor` (the address
    `https://inwcc-editor.inwcurling.workers.dev`, already set in `index.html`). Use **Edit code**, replace
    everything in the editor with the contents of `worker/worker.js`, and **Deploy**. The compatibility date the
    dashboard picked is fine.
