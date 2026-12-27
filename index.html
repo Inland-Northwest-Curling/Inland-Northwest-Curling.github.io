@@ -1,0 +1,1769 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inland Northwest Curling Club</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" id="themeLight" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" id="themeDark" content="#13202f" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="INWCC">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" id="themeFonts" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Saira+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+:root {
+  --brand-red: #c8202f;
+  --brand-blue: #1f5fa8;
+  --ice: #f2f6f9;
+  --surface: #ffffff;
+  --ink: #13233a;
+  --muted: #56677c;
+  --t-green: #2b8a5c;
+  --t-purple: #7a52b8;
+  --line: #d5e0e9;
+  --pebble: #e6eef4;
+  --red: var(--brand-red);
+  --blue: var(--brand-blue);
+  --on-accent: #ffffff;
+  --warn-bg: #fff4d6;
+  --warn-ink: #6b4b00;
+  --display: "Saira Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --body: "Source Sans 3", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --radius: 6px;
+  --text-scale: 1;
+  --logo-h: 40px;
+  --gutter-l: max(16px, env(safe-area-inset-left, 0px));
+  --gutter-r: max(16px, env(safe-area-inset-right, 0px));
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ice: #0c1520; --surface: #13202f; --ink: #e5edf5; --muted: #98a9bd; --line: #243548; --pebble: #182839;
+    --red: color-mix(in oklab, var(--brand-red) 72%, white); --blue: color-mix(in oklab, var(--brand-blue) 65%, white);
+    --on-accent: #0c1520; --warn-bg: #3a2e0e; --warn-ink: #f5dc9a; color-scheme: dark; --t-green: #6cc49a; --t-purple: #b28be0;
+  }
+}
+:root[data-theme="dark"] {
+  --ice: #0c1520; --surface: #13202f; --ink: #e5edf5; --muted: #98a9bd; --line: #243548; --pebble: #182839;
+  --red: color-mix(in oklab, var(--brand-red) 72%, white); --blue: color-mix(in oklab, var(--brand-blue) 65%, white);
+  --on-accent: #0c1520; --warn-bg: #3a2e0e; --warn-ink: #f5dc9a; color-scheme: dark; --t-green: #6cc49a; --t-purple: #b28be0;
+}
+[hidden] { display: none !important; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; font-size: calc(var(--text-scale) * 100%); }
+body { margin: 0; background: var(--ice); color: var(--ink); font: 400 1.0625rem/1.55 var(--body); overflow-x: hidden; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--surface); }
+a { color: var(--blue); text-underline-offset: 2px; }
+img { max-width: 100%; height: auto; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 700; line-height: 1.05; text-wrap: balance; letter-spacing: .01em; margin: 0; }
+h1 { font-size: clamp(2.2rem, 7vw, 3.6rem); }
+h2 { font-size: clamp(1.6rem, 4.5vw, 2.1rem); }
+h3 { font-size: 1.3rem; }
+p { margin: 0; }
+.wrap { max-width: 1040px; margin: 0 auto; padding-left: var(--gutter-l); padding-right: var(--gutter-r); }
+.label { font: 600 .78rem/1.2 var(--body); text-transform: uppercase; letter-spacing: .09em; color: var(--muted); }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.btn { font: 600 .95rem/1 var(--body); border: 1px solid var(--red); background: var(--red); color: var(--on-accent); padding: .6rem .9rem; border-radius: var(--radius); cursor: pointer; min-height: 40px; display: inline-flex; align-items: center; gap: .4rem; text-decoration: none; }
+.btn:hover { border-color: var(--blue); }
+.btn.small { min-height: 32px; padding: .35rem .6rem; font-size: .85rem; background: var(--surface); border-color: var(--line); color: var(--ink); }
+.btn.primary { background: var(--red); border-color: var(--red); color: var(--on-accent); }
+.btn.danger { color: var(--red); }
+.btn:disabled { opacity: .5; cursor: default; border-color: var(--line); }
+
+
+.post[id], .event[id] { scroll-margin-top: calc(env(safe-area-inset-top, 0px) + var(--head-vis, 61px) + 1rem); }
+header.site { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); }
+.bar { display: flex; align-items: center; gap: .75rem; padding-block: .6rem; }
+.brand { display: flex; align-items: center; gap: .65rem; text-decoration: none; color: var(--ink); min-width: 0; flex: 1; }
+.house { width: 40px; height: 40px; border-radius: 50%; flex: none; position: relative;
+  background: radial-gradient(circle, var(--surface) 0 12%, var(--red) 12.5% 33%, var(--surface) 33.5% 54%, var(--blue) 54.5% 100%); }
+.logo { height: var(--logo-h); width: auto; max-width: 200px; object-fit: contain; flex: none; }
+.brand-text { min-width: 0; }
+.brand-name { font: 700 1.25rem/1 var(--display); letter-spacing: .02em; display: block; }
+.brand-sub { font-size: .8rem; color: var(--muted); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+nav.pages { overflow-x: auto; scrollbar-width: none; border-top: 1px solid var(--line); }
+nav.pages::-webkit-scrollbar { display: none; }
+nav.pages ul { list-style: none; display: flex; gap: .25rem; margin: 0; padding: .4rem 0; width: max-content; }
+nav.pages a { display: block; padding: .45rem .7rem; border-radius: var(--radius); text-decoration: none; color: var(--ink); font-weight: 600; font-size: .95rem; white-space: nowrap; }
+nav.pages a[aria-current="page"] { background: var(--pebble); color: var(--red); }
+@media (min-width: 900px) { nav.pages ul { flex-wrap: wrap; width: auto; } }
+body.head-scroll header.site { position: relative; }
+body.head-compact .bar { padding-block: .25rem; }
+body.head-tall .bar { padding-block: 1.6rem; }
+body.head-accent header.site { background: var(--red); border-bottom-color: transparent; }
+body.head-image header.site { background: linear-gradient(rgba(0, 0, 0, var(--head-shade)), rgba(0, 0, 0, var(--head-shade))), var(--head-img) center / cover no-repeat, var(--surface); border-bottom-color: transparent; }
+body.head-accent :is(.brand, .brand-sub, .menu-btn), body.head-accent.menu-strip nav.pages a { color: var(--on-accent); }
+body.head-image :is(.brand, .brand-sub, .menu-btn), body.head-image.menu-strip nav.pages a { color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .5); }
+body:is(.head-accent, .head-image).menu-strip nav.pages { border-top-color: rgba(255, 255, 255, .25); }
+body:is(.head-accent, .head-image).menu-strip nav.pages a[aria-current="page"] { background: rgba(255, 255, 255, .2); color: inherit; }
+body.head-accent.menu-strip nav.pages a[aria-current="page"] { color: var(--on-accent); }
+
+body.menu-column { --side-w: 220px; padding-left: var(--side-w); }
+body.menu-column header.site { margin-left: calc(-1 * var(--side-w)); }
+body.menu-column header.site .wrap { max-width: none; }
+body.menu-column nav.pages { position: fixed; z-index: 15; left: 0; bottom: 0; top: calc(env(safe-area-inset-top, 0px) + var(--head-vis, 61px)); width: var(--side-w);
+  border-top: 0; border-right: 1px solid var(--line); background: var(--surface); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+  padding: .75rem .6rem calc(.75rem + env(safe-area-inset-bottom, 0px)) max(.6rem, env(safe-area-inset-left, 0px)); }
+.menu-btn, .menu-back { display: none; }
+.page-bar[hidden], .phone-only { display: none; }
+@media (max-width: 759px) { .drawer-top .phone-only { display: inline-flex; } }
+body.menu-burger .menu-btn { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-left: -.5rem; flex: none;
+  background: none; border: 0; border-radius: var(--radius); color: var(--ink); cursor: pointer; }
+.menu-btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+body.menu-burger nav.pages { position: fixed; z-index: 45; top: 0; bottom: 0; left: 0; width: min(280px, 80vw); visibility: hidden; transform: translateX(-100%);
+  background: var(--surface); border-top: 0; border-right: 1px solid var(--line); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+  padding: calc(.75rem + env(safe-area-inset-top, 0px)) .6rem calc(.75rem + env(safe-area-inset-bottom, 0px)) max(.6rem, env(safe-area-inset-left, 0px)); }
+body.menu-burger nav.pages a { padding-block: .6rem; }
+body.menu-burger.menu-open nav.pages { visibility: visible; transform: none; }
+body.menu-burger.menu-open .menu-back { display: block; position: fixed; inset: 0; z-index: 44; background: rgba(10, 20, 35, .4); }
+@media (prefers-reduced-motion: no-preference) { body.menu-burger nav.pages { transition: transform .2s ease-out, visibility .2s; } }
+:is(body.menu-column, body.menu-burger) nav.pages .wrap { padding: 0; max-width: none; }
+:is(body.menu-column, body.menu-burger) nav.pages ul { flex-direction: column; flex-wrap: nowrap; width: auto; padding: 0; gap: .15rem; }
+:is(body.menu-column, body.menu-burger) nav.pages a { white-space: normal; }
+.tabbar, .more { display: none; }
+.tabbar svg, .more svg { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+body.menu-tabbar nav.pages { display: none; }
+body.menu-tabbar .tabbar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; position: fixed; z-index: 25; left: 0; right: 0; bottom: 0;
+  background: var(--surface); border-top: 1px solid var(--line);
+  padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+.tabbar a, .tabbar button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 56px; min-width: 0;
+  padding: 6px 2px; background: none; border: 0; color: var(--muted); font: 600 12px/1.15 var(--body); text-align: center; text-decoration: none; overflow-wrap: anywhere; cursor: pointer; }
+.tabbar [aria-current="page"], .tabbar [aria-expanded="true"] { color: var(--red); }
+body.menu-tabbar .more:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 24; }
+.more-back { position: absolute; inset: 0; background: rgba(10, 20, 35, .4); }
+.more ul { position: absolute; left: 0; right: 0; bottom: calc(57px + env(safe-area-inset-bottom, 0px)); margin: 0; list-style: none;
+  background: var(--surface); border-top: 1px solid var(--line); border-radius: 12px 12px 0 0;
+  padding: .5rem max(.5rem, env(safe-area-inset-right, 0px)) .5rem max(.5rem, env(safe-area-inset-left, 0px)); max-height: 70vh; overflow-y: auto; }
+.more a { display: flex; align-items: center; gap: .9rem; min-height: 52px; padding: 0 .9rem; border-radius: var(--radius); color: var(--ink); font-weight: 600; text-decoration: none; }
+.more a[aria-current="page"] { background: var(--pebble); color: var(--red); }
+body.menu-tabbar footer.site .wrap { padding-bottom: calc(1.5rem + 57px + env(safe-area-inset-bottom, 0px)); }
+
+main { padding-block: 1.75rem 3rem; }
+.page-head { display: grid; gap: .6rem; margin-bottom: 1.5rem; }
+.page-head .intro { color: var(--muted); max-width: 62ch; font-size: 1.08rem; }
+.stack { display: grid; gap: 1.25rem; }
+.secs { margin-bottom: 1.25rem; } .secs:empty { display: none; } .stack > .secs { margin: 0; }
+.sheet { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.25rem; min-width: 0; }
+.prose { display: grid; gap: .8rem; }
+.prose ul { margin: 0; padding-left: 1.2rem; display: grid; gap: .3rem; }
+.prose h3 { margin-top: .4rem; }
+
+h2.large { font-size: clamp(2.2rem, 7vw, 3.6rem); }
+.buttons { display: flex; flex-wrap: wrap; gap: .6rem; }
+.align-center { text-align: center; } .align-center .buttons { justify-content: center; }
+.align-right { text-align: right; } .align-right .buttons { justify-content: flex-end; }
+.align-justify .prose { text-align: justify; hyphens: auto; }
+.grid2 { display: grid; gap: 1.25rem; grid-template-columns: 1fr; }
+@media (min-width: 760px) { .grid2 { grid-template-columns: 1fr 1fr; } }
+.nextIce { display: grid; gap: .35rem; }
+.text { display: grid; gap: .8rem; align-content: start; container-type: inline-size; }
+.pic { margin: 0; display: grid; gap: .45rem; align-content: start; }
+.pic img { display: block; border-radius: var(--radius); }
+.pic figcaption { font-size: .9rem; color: var(--muted); }
+.pic-empty { border: 1px dashed var(--line); border-radius: var(--radius); padding: 2rem 1rem; text-align: center; color: var(--muted); font-size: .9rem; }
+.side { display: grid; gap: 1.1rem; }
+.side-text { display: grid; gap: .8rem; align-content: start; min-width: 0; }
+@container (min-width: 560px) { .side { grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: start; } .side.right > .pic { order: 1; } }
+.gallery { display: grid; gap: .8rem; align-content: start; }
+.gallery .filters, .tab-row .filters { margin-bottom: 0; }
+.gallery-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); align-items: start; }
+.thumb { width: 56px; height: 56px; object-fit: cover; border-radius: var(--radius); flex: none; }
+.nextIce .when { font: 700 2rem/1 var(--display); color: var(--blue); }
+.list-plain { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+.list-plain li { display: grid; gap: .1rem; }
+.list-plain .meta { font-size: .85rem; color: var(--muted); }
+.press a { font-weight: 600; }
+
+.post { display: grid; gap: .7rem; }
+.post-meta { font-size: .88rem; color: var(--muted); }
+.post img { border-radius: var(--radius); max-height: 360px; width: auto; object-fit: cover; }
+
+.event { display: grid; grid-template-columns: 64px 1fr; gap: 1rem; align-items: start; }
+.datecard { border: 1px solid var(--line); border-radius: var(--radius); text-align: center; overflow: hidden; }
+.datecard .m { background: var(--red); color: var(--on-accent); font: 700 .8rem/1.6 var(--display); letter-spacing: .1em; text-transform: uppercase; }
+.datecard .d { font: 700 1.8rem/1.2 var(--display); }
+.datecard .y { font-size: .72rem; color: var(--muted); padding-bottom: .2rem; }
+.event .facts { display: flex; flex-wrap: wrap; gap: .3rem .9rem; font-size: .9rem; color: var(--muted); }
+.pill { display: inline-block; font: 600 .72rem/1 var(--body); text-transform: uppercase; letter-spacing: .07em; padding: .3rem .45rem; border-radius: 3px; background: var(--pebble); color: var(--ink); vertical-align: middle; }
+.pill[style*="--c"] { background: color-mix(in oklab, var(--c) 20%, transparent); }
+.slot.off .what { text-decoration: line-through; color: var(--muted); }
+.slot.off .time { color: var(--muted); }
+.event.past { opacity: .8; }
+.list-heading { margin: 0 0 .8rem; }
+.list-intro { margin: -.3rem 0 1rem; }
+
+.scheduleList { container-type: inline-size; }
+.filters { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1rem; }
+.filters button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.sched { display: grid; gap: 1rem; }
+.sched-head { display: none; }
+.day { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.day-title { display: flex; align-items: baseline; gap: .6rem; padding: .6rem 1rem; background: var(--pebble); font: 700 1.15rem/1.1 var(--display); letter-spacing: .04em; text-transform: uppercase; }
+.day-title .rel { font: 600 .72rem/1 var(--body); color: var(--muted); letter-spacing: .08em; }
+.slot { display: grid; grid-template-columns: 7.2rem 1fr; gap: .2rem .9rem; padding: .7rem 1rem; border-top: 1px solid var(--line); }
+.slot:first-of-type { border-top: 0; }
+.slot .time { font-family: var(--mono); font-size: .88rem; color: var(--blue); padding-top: .1rem; }
+.slot .what { font-weight: 600; }
+.slot .where, .slot .notes { grid-column: 2; font-size: .9rem; color: var(--muted); }
+.day.past { opacity: .85; }
+@container (min-width: 500px) {
+  .slot { grid-template-columns: 7.2rem 1fr 1fr; }
+  .slot .where, .slot .notes { grid-column: 3; }
+  .slot .where { grid-row: 1; }
+  .slot .what { grid-row: span 2; }
+}
+@container (min-width: 720px) {
+  .sched { gap: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+  .sched-head, .slot { grid-template-columns: 8.5rem 1.2fr 11rem 1fr; gap: 1rem; }
+  .sched-head { display: grid; padding: .6rem 1rem; background: var(--pebble); }
+  .day { border: 0; border-top: 1px solid var(--line); border-radius: 0; }
+  .day-title { background: color-mix(in oklab, var(--pebble) 50%, var(--surface)); padding: .5rem 1rem; }
+  .slot { border-top: 1px dashed var(--line); }
+  .slot .where, .slot .notes, .slot .what { grid-column: auto; grid-row: auto; }
+}
+
+.table-scroll { overflow-x: auto; }
+table.rates { border-collapse: collapse; width: 100%; min-width: 420px; }
+table.rates th, table.rates td { text-align: left; padding: .65rem .75rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.rates th { font: 600 .78rem/1.2 var(--body); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+table.rates td.price { font-family: var(--mono); white-space: nowrap; color: var(--red); }
+
+form.contact { display: grid; gap: .8rem; max-width: 34rem; }
+.field { display: grid; gap: .3rem; }
+.field label { font-weight: 600; font-size: .92rem; }
+input, textarea, select { font: inherit; font-size: 16px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .5rem .6rem; width: 100%; min-width: 0; }
+textarea { min-height: 7rem; resize: vertical; }
+.note { font-size: .9rem; color: var(--muted); }
+.ph-note { background: var(--warn-bg); color: var(--warn-ink); border-radius: var(--radius); padding: .6rem .8rem; font-size: .92rem; }
+
+footer.site { border-top: 1px solid var(--line); background: var(--surface); }
+footer.site .wrap { padding-block: 1.5rem calc(1.5rem + env(safe-area-inset-bottom, 0px)); display: grid; gap: .6rem; font-size: .92rem; color: var(--muted); }
+.social { display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
+
+body.can-edit main [data-edit] { outline: 1px dashed color-mix(in oklab, var(--blue) 60%, transparent); outline-offset: 3px; border-radius: 2px; cursor: text; }
+body.can-edit main [data-edit]:focus { outline: 2px solid var(--blue); }
+:root { --drawer-w: clamp(340px, 40vw, 460px); }
+body.editing { padding-right: var(--drawer-w); }
+.drawer { position: fixed; z-index: 40; top: 0; right: 0; bottom: 0; width: var(--drawer-w); background: var(--surface); border-left: 1px solid var(--line);
+  display: grid; grid-template-rows: auto auto 1fr auto auto;
+  padding-top: env(safe-area-inset-top, 0px); padding-right: env(safe-area-inset-right, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.drawer-top { display: flex; align-items: center; gap: .5rem; padding: .75rem 1rem; border-bottom: 1px solid var(--line); }
+.drawer-top { flex-wrap: wrap; }
+.drawer-top select { width: auto; min-height: 0; padding: .35rem .4rem; font-size: .88rem; }
+.preview { position: fixed; z-index: 35; top: 0; left: 0; bottom: 0; right: var(--drawer-w); background: var(--pebble); display: grid; place-items: center; overflow: hidden; }
+html.previewing { overflow: hidden; }
+.device { border: 10px solid #0b0f14; border-radius: 28px; overflow: hidden; background: #0b0f14; transform-origin: center; flex: none; }
+.device iframe { display: block; border: 0; background: var(--ice); }
+.drawer-top strong { font: 700 1.25rem/1 var(--display); flex: 1; }
+.tabs { display: flex; gap: .25rem; overflow-x: auto; padding: .5rem 1rem; border-bottom: 1px solid var(--line); scrollbar-width: thin; }
+.tabs button { font: 600 .88rem/1 var(--body); background: none; border: 0; padding: .5rem .6rem; border-radius: var(--radius); color: var(--muted); cursor: pointer; white-space: nowrap; }
+.tabs button[aria-selected="true"] { background: var(--pebble); color: var(--ink); }
+.drawer-body { overflow-y: auto; padding: 1rem; display: grid; gap: .9rem; align-content: start; -webkit-overflow-scrolling: touch; }
+.drawer-add { border-top: 1px solid var(--line); padding: .6rem 1rem; display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; }
+.drawer-add .field { flex: 1 1 9rem; }
+.drawer-foot { border-top: 1px solid var(--line); padding: .6rem 1rem; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.drawer-foot .status { font-size: .8rem; line-height: 1.25; color: var(--muted); flex: 1 1 6rem; min-width: 0; order: 1; }
+.drawer-foot .status:empty { display: none; }
+.drawer-top .who { display: block; font: 400 .78rem/1.3 var(--body); color: var(--muted); margin-top: .2rem; }
+.grip { display: inline-flex; align-items: center; justify-content: center; width: 28px; min-height: 32px; flex: none; color: var(--muted); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.grip:hover { color: var(--ink); }
+.item { display: flex; align-items: flex-end; gap: .4rem; padding: .5rem 0; border-top: 1px solid var(--line); }
+.item .grip { align-self: center; }
+.item-fields { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+.item-fields > .field { flex: 1 1 8rem; }
+.live-row { margin-top: .8rem; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: .25rem; }
+.seg .btn[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.ev-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.ev-tile { display: flex; gap: .6rem; align-items: flex-start; text-align: left; padding: .7rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+.ev-tile:hover { border-color: var(--c); }
+.ev-tile b { display: block; font: 700 1.05rem/1.1 var(--display); }
+.ev-tile span span { font-size: .8rem; color: var(--muted); line-height: 1.3; }
+.ev-ic { width: 32px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; flex: none; color: var(--c); background: color-mix(in oklab, var(--c) 18%, transparent); }
+.ev-head { display: inline-flex; align-items: center; gap: .5rem; font: 700 1.3rem/1 var(--display); }
+.ev-row { display: flex; align-items: center; gap: .6rem; padding: .55rem 0; border-top: 1px solid var(--line); }
+.ev-bar { width: 5px; align-self: stretch; border-radius: 3px; background: var(--c); flex: none; }
+.ev-text { flex: 1; min-width: 0; display: grid; }
+.ev-text span { font-size: .82rem; color: var(--muted); }
+.week { display: grid; grid-template-columns: 1fr auto; gap: .3rem .6rem; align-items: center; padding: .5rem 0; border-top: 1px solid var(--line); }
+.week-date { font-weight: 600; } .week-times { grid-column: 1; font-size: .85rem; color: var(--muted); }
+.week > .btn { grid-column: 2; grid-row: 1 / span 2; } .week > .field { grid-column: 1 / -1; }
+.week.off .week-date { text-decoration: line-through; color: var(--muted); }
+.cal-month { flex: 1; text-align: center; font: 700 1.3rem/1 var(--display); }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.cal-wd { text-align: center; font: 600 .72rem/1.6 var(--body); color: var(--muted); }
+.cal-day { min-height: 54px; display: flex; flex-direction: column; gap: 2px; align-items: stretch; padding: 3px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+.cal-day.out { opacity: .45; } .cal-day.sel { outline: 2px solid var(--blue); outline-offset: -1px; } .cal-day.today .cal-n { color: var(--red); }
+.cal-n { font-size: .75rem; font-weight: 600; text-align: left; }
+.cal-bar { height: 5px; border-radius: 3px; background: var(--c); } .cal-bar.off { background: none; border: 1px dashed var(--c); height: 3px; }
+.cal-more { font-size: .65rem; color: var(--muted); }
+.cal-key { display: flex; flex-wrap: wrap; gap: .3rem .8rem; font-size: .78rem; color: var(--muted); }
+.cal-key i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; background: var(--c); margin-right: .3rem; }
+.drawer-body .card, .drawer-body .item { scroll-margin: .75rem; }
+.just-added { animation: justadded 1.6s ease-out; }
+@keyframes justadded { 0%, 40% { outline: 3px solid var(--blue); outline-offset: 2px; background: color-mix(in oklab, var(--blue) 14%, transparent); } 100% { outline: 3px solid transparent; outline-offset: 2px; } }
+.btn.live-add { border-style: dashed; color: var(--blue); }
+.drag.dragging { opacity: .7; outline: 2px solid var(--blue); outline-offset: 1px; }
+details.card > summary { display: flex; align-items: center; gap: .3rem; }
+details.card > summary::-webkit-details-marker { display: none; }
+details.card > summary::after { content: "▸"; margin-left: auto; color: var(--muted); }
+details.card[open] > summary::after { content: "▾"; }
+.card { border: 1px solid var(--line); border-radius: var(--radius); padding: .8rem; display: grid; gap: .6rem; }
+details.card > summary { cursor: pointer; font-weight: 600; list-style: none; }
+details.card[open] > summary { margin-bottom: .3rem; }
+details.card:not([open]) { gap: 0; }
+.row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.row > .field { flex: 1 1 8rem; }
+.page-row { display: grid; grid-template-columns: 1fr auto; gap: .5rem; align-items: center; border: 1px solid var(--line); border-radius: var(--radius); padding: .5rem .6rem; }
+.page-row .name { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.page-row .kind { font-size: .78rem; color: var(--muted); }
+.hint { font-size: .86rem; color: var(--muted); }
+.confirm { background: var(--warn-bg); color: var(--warn-ink); border-radius: var(--radius); padding: .7rem; display: grid; gap: .5rem; }
+.clash { border: 1px solid currentColor; border-radius: var(--radius); margin: 0; padding: .5rem .6rem .6rem; display: grid; gap: .4rem; min-width: 0; }
+.clash legend { font-weight: 600; font-size: .9rem; padding: 0 .3rem; overflow-wrap: anywhere; }
+.clash .pick { display: flex; gap: .5rem; align-items: flex-start; background: var(--surface); color: var(--ink); border-radius: var(--radius); padding: .5rem .6rem; cursor: pointer; min-height: 44px; }
+.clash .pick input { width: auto; margin-top: .2rem; flex: none; }
+.clash .pick > span { display: grid; gap: .15rem; min-width: 0; }
+.clash .val { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 9rem; overflow: auto; font-size: .92rem; }
+.swatch { width: 44px; height: 40px; padding: 2px; }
+@media (prefers-reduced-motion: no-preference) { .drawer { animation: slidein .18s ease-out; } @keyframes slidein { from { transform: translateX(24px); opacity: .6; } } }
+
+a, button, summary, label { touch-action: manipulation; }
+@media (max-width: 759px) {
+  main { padding-block: 1.25rem 2rem; }
+  .buttons .btn { flex: 1 1 auto; justify-content: center; }
+  table.rates { min-width: 0; }
+  table.rates thead { display: none; }
+  table.rates tr, table.rates td { display: block; }
+  table.rates tr { padding: .7rem 0; border-bottom: 1px solid var(--line); }
+  table.rates tr:last-child { border-bottom: 0; }
+  table.rates td { padding: .1rem 0; border: 0; }
+  table.rates td:first-child { font-weight: 600; }
+  table.rates td:last-child { color: var(--muted); font-size: .92rem; }
+  .drawer { width: 100%; border-left: 0; overscroll-behavior: contain; padding-left: env(safe-area-inset-left, 0px); }
+  body.editing { overflow: hidden; padding-right: 0; }
+  .drawer-top { min-height: 60px; }
+  .drawer-top strong { font-size: 1.5rem; }
+  #viewSize, #viewTurn, .preview { display: none !important; }
+  .drawer-body { overscroll-behavior: contain; }
+  body.on-page .drawer { display: none; }
+  body.editing.on-page { overflow: auto; }
+  .page-bar:not([hidden]) { display: flex; gap: .5rem; align-items: center; position: fixed; z-index: 35; left: 0; right: 0; bottom: 0;
+    padding: .5rem max(1rem, env(safe-area-inset-right, 0px)) calc(.5rem + env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px));
+    background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -6px 18px rgba(10, 20, 35, .18); }
+  .page-bar [data-act="onpage-off"] { margin-left: auto; }
+  body.on-page footer.site .wrap { padding-bottom: calc(1.5rem + 64px + 57px + env(safe-area-inset-bottom, 0px)); }
+  body.on-page.menu-tabbar .page-bar { bottom: calc(57px + env(safe-area-inset-bottom, 0px)); padding-bottom: .5rem; }
+  .page-row { grid-template-columns: 1fr; }
+  .swatch { width: 60px; height: 48px; }
+}
+@media (max-width: 759px) and (prefers-reduced-motion: no-preference) {
+  .drawer { animation: sheetup .22s ease-out; } @keyframes sheetup { from { transform: translateY(40px); opacity: .6; } }
+}
+@media (max-width: 759px), (pointer: coarse) {
+  .btn, .btn.small { min-height: 44px; padding-inline: .85rem; }
+  input:not([type="checkbox"]), select { min-height: 44px; }
+  input[type="checkbox"] { width: 24px !important; height: 24px; }
+  label.row { min-height: 44px; }
+  .tabs button { min-height: 44px; padding: .5rem .8rem; font-size: .95rem; }
+  details.card > summary { padding-block: .55rem; }
+  nav.pages a { padding-block: .7rem; }
+  .list-plain { gap: .2rem; }
+  .list-plain li > a { display: block; padding-block: .55rem; }
+  .social a, .sheet > p > a:only-child { display: inline-block; padding-block: .55rem; }
+}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap bar">
+    <button class="menu-btn" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <a class="brand" href="#home" aria-label="Home">
+      <span class="house" id="brandRings" aria-hidden="true"></span><img class="logo" id="brandLogo" alt="" hidden>
+      <span class="brand-text"><span class="brand-name" id="brandName"></span><span class="brand-sub" id="brandSub"></span></span>
+    </a>
+    <button class="btn small" id="editToggle" type="button" hidden>Edit site</button>
+  </div>
+  <div class="menu-back" id="menuBack"></div>
+  <nav class="pages" aria-label="Pages"><div class="wrap"><ul id="nav"></ul></div></nav>
+</header>
+<main id="main" class="wrap" tabindex="-1"></main>
+<footer class="site"><div class="wrap" id="footer"></div></footer>
+<nav class="tabbar" id="tabbar" aria-label="Pages"></nav>
+<div class="more" id="more" hidden><div class="more-back" data-more-close></div><ul id="moreList" aria-label="More pages"></ul></div>
+<div class="preview" id="preview" hidden><div class="device" id="device"><iframe id="previewFrame" title="The site at this device's size"></iframe></div></div>
+<aside class="drawer" id="drawer" hidden aria-label="Site editor"></aside>
+<div class="page-bar" id="pageBar" hidden></div>
+
+<script>
+"use strict";
+const GOOGLE_CLIENT_ID = "525571679045-kkos6glt0vlmd5c17sh3hsauac9a4q56.apps.googleusercontent.com";
+const EDITOR_API = "https://inwcc-editor.inwcurling.workers.dev";
+const SITE_REPO = "Inland-Northwest-Curling/Inland-Northwest-Curling.github.io";
+const EDITING_SET_UP = !/PASTE-|YOUR-/.test(GOOGLE_CLIENT_ID + EDITOR_API);
+
+const isoDate = t => t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
+const TODAY = isoDate(new Date());
+
+const clone = o => JSON.parse(JSON.stringify(o));
+let content = null;
+let editing = false, tab = "page", scheduleFilter = "all", pendingDiscard = false;
+
+const DRAFT_KEY = "inwcc-draft-v1", TOKEN_KEY = "inwcc-google-token";
+let session = null, baseSha = "", baseText = "", dirty = false, edits = 0, busy = false;
+let editorsState = null;
+let conflict = "";
+let staleDraft = null;
+let merging = null;
+let signInError = "";
+let saveStatus = "";
+const localImages = {};
+const clock = () => new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+
+async function loadPublished() {
+  const r = await fetch("content/site.json", { cache: "no-cache" });
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+
+let draftTimer = 0;
+const undoStack = [], redoStack = [];
+const arrowSvg = d => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const UNDO_ICON = arrowSvg('<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>'), REDO_ICON = arrowSvg('<path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>');
+let lastKey = "", lastAt = 0;
+function remember(key) {
+  const now = Date.now();
+  if (key && key === lastKey && now - lastAt < 2000) { lastAt = now; return; }
+  lastKey = key; lastAt = now;
+  undoStack.push(JSON.stringify(content)); if (undoStack.length > 50) undoStack.shift();
+  redoStack.length = 0;
+}
+function stepHistory(from, to) {
+  if (!from.length) return;
+  to.push(JSON.stringify(content)); content = JSON.parse(from.pop());
+  lastKey = ""; markDirty(); renderAll();
+}
+function markDirty() {
+  dirty = true; edits++;
+  clearTimeout(draftTimer); draftTimer = setTimeout(writeDraft, 300);
+  saveStatus = "Unsaved changes.";
+  updateFoot();
+}
+function writeDraft() {
+  clearTimeout(draftTimer);
+  if (!dirty || !session) return;
+  try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ id: session.id, baseSha, content })); }
+  catch (e) { saveStatus = "Unsaved, and not kept in this browser: save before closing."; updateFoot(); }
+}
+function readDraft() { try { return JSON.parse(localStorage.getItem(DRAFT_KEY)); } catch (e) { return null; } }
+function clearDraft() { clearTimeout(draftTimer); try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
+
+async function api(method, path, body, token = session && session.token) {
+  let res;
+  try {
+    res = await fetch(EDITOR_API + path, { method, headers: { Authorization: "Bearer " + token, ...(body ? { "Content-Type": "application/json" } : {}) },
+      body: body ? (typeof body === "string" ? body : JSON.stringify(body)) : undefined });
+  } catch (e) { throw Object.assign(new Error("Couldn't reach the save service. Check your connection; your changes are kept in this browser."), { status: 0 }); }
+  const out = await res.json().catch(() => ({}));
+  if (!res.ok) throw Object.assign(new Error(out.message || "The save service failed (" + res.status + ")."), { status: res.status, code: out.error });
+  return out;
+}
+function apiFailed(e, kind) {
+  if (e.status === 409) { conflict = kind; saveStatus = "Not saved: " + e.message; }
+  else if (e.code === "signin" || e.code === "not-editor") { writeDraft(); endSession(); signInError = e.message; }
+  else saveStatus = e.message;
+}
+
+let gisLoad = null, gisReady = false;
+function loadGis() {
+  return gisLoad ||= new Promise((ok, fail) => {
+    const s = document.createElement("script"); s.src = "https://accounts.google.com/gsi/client"; s.async = true;
+    s.onload = ok; s.onerror = () => { gisLoad = null; fail(); }; document.head.append(s);
+  });
+}
+function showSignInButton() {
+  const box = document.getElementById("gsiButton"); if (!box) return;
+  loadGis().then(() => {
+    if (!gisReady) { google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: r => startSession(r.credential) }); gisReady = true; }
+    const el = document.getElementById("gsiButton");
+    if (el) google.accounts.id.renderButton(el, { theme: "outline", size: "large", text: "signin_with", shape: "rectangular" });
+  }, () => { signInError = "Google sign-in didn't load. Check your connection and try again."; renderDrawer(); });
+}
+const tokenExpiry = t => { try { return JSON.parse(atob(t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).exp * 1000; } catch (e) { return 0; } };
+async function startSession(token) {
+  signInError = ""; busy = true; renderDrawer();
+  try {
+    const s = await api("GET", "/session", null, token);
+    session = { token, name: s.name, id: s.id, admin: s.admin };
+    try { sessionStorage.setItem(TOKEN_KEY, token); } catch (e) {}
+    try { localStorage.setItem(EDITOR_DEVICE_KEY, "1"); } catch (e) {}
+    showEditButton(true);
+    await adopt(s);
+  } catch (e) { session = null; signInError = e.message; try { sessionStorage.removeItem(TOKEN_KEY); } catch (x) {} }
+  busy = false; renderAll();
+}
+async function adopt(s) {
+  evView = "list"; undoStack.length = redoStack.length = 0; content = s.site.content; baseSha = s.site.sha; baseText = JSON.stringify(s.site.content);
+  dirty = false; conflict = ""; staleDraft = null; merging = null;
+  editorsState = editorsFrom(s.editors);
+  if (tab === "editors" && !editorsState) tab = "page";
+  saveStatus = "";
+  const d = readDraft();
+  if (d && d.id === session.id) {
+    if (d.baseSha === baseSha) { content = d.content; dirty = true; saveStatus = "Restored your unsaved changes."; }
+    else await restoreDraft(d, s.site);
+  }
+}
+async function restoreDraft(d, site) {
+  try {
+    const old = await fetchVersion(d.baseSha);
+    content = d.content; baseSha = d.baseSha; baseText = old; dirty = true; staleDraft = null;
+    await mergeWith(site, "keep");
+    if (!merging) saveStatus = "Restored your unsaved changes, merged with the newer saved version. Save to publish them.";
+  } catch (e) { staleDraft = d; content = site.content; baseSha = site.sha; baseText = JSON.stringify(site.content); dirty = false; }
+}
+const editorsFrom = e => e ? { sha: e.sha, list: e.list, firstAdmin: !!e.firstAdmin, dirty: false } : null;
+const lastAdmin = i => { const s = editorsState; return !s.firstAdmin && s.list[i].admin && s.list.filter(y => y.admin).length === 1; };
+function endSession() {
+  session = null; editorsState = null; conflict = "";
+  try { sessionStorage.removeItem(TOKEN_KEY); } catch (e) {}
+  try { localStorage.removeItem(EDITOR_DEVICE_KEY); } catch (e) {}
+  showEditButton(ADMIN_PAGE);
+}
+async function reloadLatest() {
+  busy = true; renderDrawer();
+  try {
+    const s = await api("GET", "/session");
+    if (conflict === "editors") { editorsState = editorsFrom(s.editors); conflict = ""; saveStatus = "Loaded the latest editors list."; }
+    else { clearDraft(); await adopt(s); }
+  } catch (e) { apiFailed(e, ""); }
+  busy = false; renderAll();
+}
+async function saveSite() {
+  writeDraft(); busy = true; saveStatus = "Saving..."; updateFoot();
+  try { await putSite(); }
+  catch (e) {
+    if (e.status !== 409) apiFailed(e, "site");
+    else try { await mergeLatest(); } catch (e2) { apiFailed(e2, "site"); }
+  }
+  busy = false; renderAll();
+}
+async function putSite(merged = "") {
+  const at = edits, sent = JSON.stringify(content);
+  const r = await api("PUT", "/site", `{"baseSha":${JSON.stringify(baseSha)},"content":${sent}}`);
+  baseSha = r.sha; baseText = sent; dirty = edits !== at;
+  if (dirty) writeDraft(); else clearDraft();
+  saveStatus = r.commit ? `${merged}Saved at ${clock()}. The live site shows it in a minute or two.` : "Nothing to save: the site already says this.";
+}
+async function mergeLatest() {
+  for (let round = 0; round < 3; round++) {
+    saveStatus = "Someone saved meanwhile: merging their changes with yours..."; updateFoot();
+    const s = await api("GET", "/session");
+    if (!await mergeWith(s.site, "save")) return;
+    try { await putSite("Merged with the newer saved version. "); return; }
+    catch (e) { if (e.status !== 409) throw e; }
+  }
+  saveStatus = "Others keep saving at the same moment: press Save again.";
+}
+async function mergeWith(site, then) {
+  const m = mergeSite(JSON.parse(baseText), content, site.content);
+  if (!m.conflicts.length) { takeMerge(m.content, site); return true; }
+  merging = { theirs: site.content, sha: site.sha, name: await lastEditor(), conflicts: m.conflicts, choices: {}, then };
+  saveStatus = then === "save" ? "Not saved yet: you both changed the same thing. Pick which to keep above." : "Your kept changes and a newer save both changed the same thing. Pick which to keep above.";
+  if (onPage) setOnPage(false);
+  return false;
+}
+function takeMerge(merged, site) {
+  content = merged; baseSha = site.sha; baseText = JSON.stringify(site.content); merging = null;
+  undoStack.length = redoStack.length = 0; markDirty(); writeDraft();
+}
+async function mergeApply() {
+  const g = merging, m = mergeSite(JSON.parse(baseText), content, g.theirs, g.choices);
+  if (m.conflicts.some(c => !g.choices[c.id])) { g.conflicts = m.conflicts; renderDrawer(); return; }
+  takeMerge(m.content, { sha: g.sha, content: g.theirs });
+  if (g.then !== "save") { saveStatus = "Merged. Save to publish your changes."; renderAll(); return; }
+  busy = true; saveStatus = "Saving..."; renderAll();
+  try { await putSite("Merged. "); }
+  catch (e) { if (e.status !== 409) apiFailed(e, "site"); else try { await mergeLatest(); } catch (e2) { apiFailed(e2, "site"); } }
+  busy = false; renderAll();
+}
+async function lastEditor() {
+  try {
+    const r = await fetch(`https://api.github.com/repos/${SITE_REPO}/commits?path=content/site.json&per_page=1`, { cache: "no-store" });
+    const m = /^Edit by ([^:\n]+):/.exec((await r.json())[0].commit.message);
+    return m && m[1] !== session.name ? m[1] : "";
+  } catch (e) { return ""; }
+}
+async function fetchVersion(sha) {
+  const r = await fetch(`https://api.github.com/repos/${SITE_REPO}/git/blobs/${sha}`, { headers: { Accept: "application/vnd.github.raw+json" } });
+  if (!r.ok) throw new Error(r.status);
+  const text = await r.text(); JSON.parse(text); return text;
+}
+const mergeSite = (() => {
+  const isObj = v => v !== null && typeof v === "object" && !Array.isArray(v);
+  const str = v => v === undefined ? "" : JSON.stringify(v);
+  const same = (a, b) => a === b || str(a) === str(b);
+  const DROP = Symbol("deleted");
+  const KEYS = ["slug", "image", "url"];
+  const likeness = (b, s) => {
+    if (!isObj(b) || !isObj(s) || (b.type !== undefined && b.type !== s.type)) return -1;
+    let n = 0; for (const k in b) if (k !== "type" && same(b[k], s[k])) n++; return n;
+  };
+  function pair(b, s) {
+    const p = new Array(s.length).fill(-1), used = new Array(b.length).fill(false);
+    const take = (j, i) => { p[j] = i; used[i] = true; };
+    const free = new Map(); b.forEach((x, i) => { const k = str(x); (free.get(k) || free.set(k, []).get(k)).push(i); });
+    s.forEach((x, j) => { const q = free.get(str(x)); if (q && q.length) take(j, q.shift()); });
+    for (const K of KEYS) {
+      const count = list => { const m = new Map(); for (const x of list) if (isObj(x) && typeof x[K] === "string" && x[K]) m.set(x[K], (m.get(x[K]) || 0) + 1); return m; };
+      const nb = count(b), ns = count(s);
+      s.forEach((x, j) => {
+        if (p[j] >= 0 || !isObj(x) || nb.get(x[K]) !== 1 || ns.get(x[K]) !== 1) return;
+        const i = b.findIndex((y, i) => !used[i] && isObj(y) && y[K] === x[K]);
+        if (i >= 0 && likeness(b[i], x) >= 0) take(j, i);
+      });
+    }
+    for (let j = 0; j < s.length;) {
+      if (p[j] >= 0) { j++; continue; }
+      let e = j; while (e < s.length && p[e] < 0) e++;
+      const lo = j ? p[j - 1] : -1, hi = e < s.length ? p[e] : b.length;
+      const gb = []; for (let i = lo + 1; i < hi; i++) if (!used[i]) gb.push(i);
+      const gs = []; for (let k = j; k < e; k++) gs.push(k);
+      if (gb.length && gb.length === gs.length && gs.every((k, n) => likeness(b[gb[n]], s[k]) >= 0 || (!isObj(b[gb[n]]) && !isObj(s[k]))))
+        gs.forEach((k, n) => take(k, gb[n]));
+      else if (gb.length && gs.length) {
+        const c = [];
+        for (const i of gb) for (const k of gs) { const l = likeness(b[i], s[k]); if (l > 0) c.push([l, i, k]); }
+        c.sort((x, y) => y[0] - x[0] || x[1] - y[1]);
+        for (const [, i, k] of c) if (!used[i] && p[k] < 0) take(k, i);
+      }
+      j = e;
+    }
+    return p;
+  }
+  return function mergeSite(base, mine, theirs, choices = {}) {
+    const conflicts = [];
+    const clash = (at, id, m, t, kind) => {
+      conflicts.push({ id, at, mine: m, theirs: t, kind });
+      const c = choices[id];
+      return !c || c.pick === "mine" ? m : c.pick === "theirs" ? t : c.text;
+    };
+    function merge(b, m, t, at, id) {
+      if (same(m, t)) return m;
+      if (same(b, m)) return t;
+      if (same(b, t)) return m;
+      if (isObj(m) && isObj(t)) {
+        const bb = isObj(b) ? b : {}, out = {};
+        for (const k of new Set([...Object.keys(m), ...Object.keys(t)])) {
+          const v = merge(bb[k], m[k], t[k], [...at, k], id + "/" + k);
+          if (v !== undefined) out[k] = v;
+        }
+        return out;
+      }
+      if (Array.isArray(m) && Array.isArray(t)) return mergeList(Array.isArray(b) ? b : [], m, t, at, id);
+      return clash(at, id, m, t, "value");
+    }
+    function mergeList(b, m, t, at, id) {
+      const pm = pair(b, m), pt = pair(b, t);
+      const inM = new Array(b.length).fill(-1), inT = new Array(b.length).fill(-1);
+      pm.forEach((i, j) => { if (i >= 0) inM[i] = j; }); pt.forEach((i, j) => { if (i >= 0) inT[i] = j; });
+      const kept = p => p.filter(i => i >= 0 && inM[i] >= 0 && inT[i] >= 0);
+      const om = kept(pm), ot = kept(pt), moved = o => o.some((i, n) => n && i < o[n - 1]);
+      if (moved(om) && moved(ot) && !same(om, ot)) return clash(at, id, m, t, "list");
+      const [lead, pl, other, po] = moved(om) ? [m, pm, t, pt] : [t, pt, m, pm];
+      const seq = pl.map((i, j) => i >= 0 ? { i } : { add: lead[j] });
+      let prev = -1;
+      po.forEach((i, j) => {
+        const pos = i >= 0 ? seq.findIndex(e => e.i === i) : -1;
+        if (pos >= 0) { prev = pos; return; }
+        if (i < 0 && seq.some(e => e.add !== undefined && same(e.add, other[j]))) return;
+        seq.splice(++prev, 0, i >= 0 ? { i } : { add: other[j] });
+      });
+      const out = [];
+      for (const e of seq) {
+        if (e.add !== undefined) { out.push(e.add); continue; }
+        const i = e.i, jm = inM[i], jt = inT[i], here = [...at, { i: out.length, item: b[i] }], hid = id + "/#" + i;
+        let v;
+        if (jm >= 0 && jt >= 0) v = merge(b[i], m[jm], t[jt], here, hid);
+        else if (jm < 0 && jt < 0) v = DROP;
+        else if (jm < 0) v = same(b[i], t[jt]) ? DROP : clash(here, hid, undefined, t[jt], "item");
+        else v = same(b[i], m[jm]) ? DROP : clash(here, hid, m[jm], undefined, "item");
+        if (v !== DROP && v !== undefined) out.push(v);
+      }
+      return out;
+    }
+    const content = merge(base, mine, theirs, [], "");
+    return { content, conflicts };
+  };
+})();
+
+async function draftRetry() {
+  busy = true; renderDrawer();
+  try { const s = await api("GET", "/session"); await restoreDraft(staleDraft, s.site); }
+  catch (e) { apiFailed(e, ""); }
+  busy = false; renderAll();
+}
+async function saveEditors() {
+  busy = true; saveStatus = "Saving the editors list..."; updateFoot();
+  try {
+    const r = await api("PUT", "/editors", { baseSha: editorsState.sha, editors: editorsState.list });
+    editorsState.sha = r.sha; editorsState.list = r.list; editorsState.dirty = false; saveStatus = "Editors list saved at " + clock() + ".";
+  } catch (e) { apiFailed(e, "editors"); }
+  busy = false; renderDrawer();
+}
+const IMAGE_MAX_SIDE = 1600;
+async function shrinkImage(file) {
+  if (file.type === "image/gif") return { blob: file, type: "image/gif" };
+  const bmp = await createImageBitmap(file);
+  const scale = Math.min(1, IMAGE_MAX_SIDE / Math.max(bmp.width, bmp.height));
+  if (scale === 1 && file.size < 1_500_000 && /^image\/(jpeg|png|webp)$/.test(file.type)) { bmp.close(); return { blob: file, type: file.type }; }
+  const c = document.createElement("canvas"); c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height); bmp.close();
+  const toBlob = type => new Promise(ok => c.toBlob(ok, type, 0.85));
+  let type = file.type === "image/png" ? "image/png" : "image/jpeg", blob = await toBlob(type);
+  if (type === "image/png" && blob.size > 2_000_000) { type = "image/jpeg"; blob = await toBlob(type); }
+  c.width = c.height = 0;
+  return { blob, type };
+}
+async function sendImage(file) {
+  if (!/^image\//.test(file.type)) throw new Error("That file isn't an image.");
+  const { blob, type } = await shrinkImage(file);
+  const data = await new Promise((ok, fail) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = fail; r.readAsDataURL(blob); });
+  const out = await api("POST", "/image", { name: file.name, type, data });
+  localImages[out.path] = URL.createObjectURL(blob);
+  return out.path;
+}
+async function uploadPhotos(files, listPath) {
+  busy = true; let n = 0;
+  try {
+    for (const file of files) {
+      saveStatus = `Uploading photo ${n + 1} of ${files.length}...`; updateFoot();
+      const p = await sendImage(file);
+      if (!n) remember(""); getPath(listPath).push({ image: p, caption: "" }); n++; markDirty(); renderAll();
+    }
+    saveStatus = `${n} photo${n === 1 ? "" : "s"} uploaded. Save to publish them.`;
+  } catch (e) { if (e.status !== undefined) apiFailed(e, ""); else saveStatus = e.message || "The image couldn't be read."; }
+  busy = false; renderAll();
+}
+async function uploadImage(file, path) {
+  busy = true; saveStatus = "Uploading the image..."; updateFoot();
+  try {
+    const p = await sendImage(file);
+    remember(""); setPath(path, p); markDirty();
+    saveStatus = "Image uploaded. Save to publish it.";
+  } catch (e) { if (e.status !== undefined) apiFailed(e, ""); else saveStatus = e.message || "The image couldn't be read."; }
+  busy = false; renderAll();
+}
+const imgSrc = u => localImages[u] || u;
+function getPath(path) { return path.split(".").reduce((o, k) => o == null ? o : o[k], content); }
+function setPath(path, value) {
+  const keys = path.split("."); const last = keys.pop();
+  const obj = keys.reduce((o, k) => o[k] ??= {}, content); obj[last] = value;
+}
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const safeUrl = u => /^(https?:|mailto:|#)/i.test(u) ? u : "#";
+function inline(s) {
+  return esc(s)
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, t, u) => { const url = safeUrl(u.replace(/&amp;/g, "&")); const ext = url[0] !== "#"; return `<a href="${esc(url)}"${ext ? ' target="_blank" rel="noopener"' : ""}>${t}</a>`; });
+}
+function md(text) {
+  const out = []; let list = null;
+  for (const block of String(text || "").split(/\n\s*\n/)) {
+    const lines = block.split("\n").filter(l => l.trim());
+    if (!lines.length) continue;
+    if (lines.every(l => /^\s*- /.test(l))) { out.push("<ul>" + lines.map(l => "<li>" + inline(l.replace(/^\s*- /, "")) + "</li>").join("") + "</ul>"); continue; }
+    if (/^## /.test(lines[0]) && lines.length === 1) { out.push("<h3>" + inline(lines[0].slice(3)) + "</h3>"); continue; }
+    out.push("<p>" + lines.map(inline).join("<br>") + "</p>");
+  }
+  return out.join("");
+}
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const DAY_NAMES = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+function parseDate(d) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ""); return m ? new Date(+m[1], m[2] - 1, +m[3]) : null; }
+function fmtDate(d, withDay) { const t = parseDate(d); if (!t) return d || ""; return (withDay ? DAYS[t.getDay()] + ", " : "") + MONTHS[t.getMonth()] + " " + t.getDate() + ", " + t.getFullYear(); }
+function fmtTime(t) { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ""); if (!m) return ""; let h = +m[1]; const ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; return h + ":" + m[2] + " " + ap; }
+const words = () => content.site.words || {};
+const typeName = k => (words().types || {})[k] || "";
+function slotTime(from, to) {
+  if (!from) return words().timeTba || "";
+  const a = fmtTime(from), b = fmtTime(to);
+  if (!b) return a;
+  return (a.slice(-2) === b.slice(-2) ? a.slice(0, -3) : a) + "-" + b;
+}
+const addDays = (d, n) => { const t = parseDate(d); if (!t) return ""; t.setDate(t.getDate() + n); return isoDate(t); };
+const shortDate = d => { const t = parseDate(d); return t ? MONTHS[t.getMonth()] + " " + t.getDate() : ""; };
+
+const EVENT_TYPES = {
+  league: { color: "var(--blue)", card: true, hint: "Same night every week for a season. Draws repeat.",
+    icon: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 18h2"/>' },
+  bonspiel: { color: "var(--red)", card: true, hint: "A tournament over a few days, with its own draws.",
+    icon: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 6h3v2a3 3 0 0 1-3 3M7 6H4v2a3 3 0 0 0 3 3"/>' },
+  learn: { color: "var(--t-green)", card: true, hint: "An intro session: sign-up link, spots.",
+    icon: '<circle cx="12" cy="7" r="3"/><path d="M5 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/>' },
+  open: { color: "var(--muted)", hint: "Practice or drop-in time on the sheets.",
+    icon: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>' },
+  rental: { color: "var(--t-purple)", hint: "A group's booking: shows as Booked unless its name is shown.",
+    icon: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>' },
+  other: { color: "var(--ink)", card: true, hint: "A meeting, social, anything else.",
+    icon: '<path d="M12 5v14M5 12h14"/>' }
+};
+const typeIcon = (k, size = 20) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${EVENT_TYPES[k].icon}</svg>`;
+const NEW_EVENT = {
+  league: d => ({ name: "New league", start: d, weeks: 8, draws: [{ from: "18:45", to: "20:45", note: "" }], changes: {}, fee: "", link: "", body: "" }),
+  bonspiel: d => ({ name: "New bonspiel", start: d, end: addDays(d, 2), teams: "", closes: "", draws: [], fee: "", link: "", time: "", note: "", body: "" }),
+  learn: d => ({ name: "Learn to Curl", start: d, from: "13:00", to: "15:00", spots: "", fee: "", link: "", note: "", body: "" }),
+  open: d => ({ name: "Open ice", start: d, from: "14:00", to: "16:00", note: "" }),
+  rental: d => ({ name: "Private rental", start: d, from: "17:00", to: "19:00", showName: false, note: "" }),
+  other: d => ({ name: "New event", start: d, from: "18:00", to: "20:00", fee: "", link: "", note: "", body: "" })
+};
+const eventEnd = e => e.type === "league" ? addDays(e.start, 7 * Math.max(0, (+e.weeks || 1) - 1)) : e.type === "bonspiel" ? (e.end || e.start) : e.start;
+function occurrences() {
+  const out = [];
+  content.events.forEach((e, i) => {
+    const base = { type: e.type, where: e.where || "", i };
+    if (e.type === "league") {
+      for (let w = 0; w < Math.min(+e.weeks || 0, 60); w++) {
+        const date = addDays(e.start, 7 * w), ch = (e.changes || {})[date] || {};
+        if (ch.off) { out.push({ ...base, date, from: "", to: "", title: e.name, note: ch.note || words().noIceWeek || "", off: true }); continue; }
+        e.draws.forEach((d, k) => out.push({ ...base, date, from: d.from, to: d.to, title: e.draws.length > 1 ? `${e.name}, ${words().draw} ${k + 1}` : e.name,
+          note: [k === 0 ? ch.note : "", d.note].filter(Boolean).join(" · ") }));
+      }
+    } else if (e.type === "bonspiel") {
+      if (e.draws.length) e.draws.forEach(d => out.push({ ...base, date: d.date, from: d.from, to: "", title: `${e.name} · ${d.label}`, note: "" }));
+      else for (let date = e.start, n = 1; date && date <= (e.end || e.start) && n < 15; date = addDays(date, 1), n++)
+        out.push({ ...base, date, from: "", to: "", title: `${e.name}, ${words().day} ${n}`, note: e.note || "" });
+    } else out.push({ ...base, date: e.start, from: e.from, to: e.to, title: e.type === "rental" && !e.showName ? words().booked || "" : e.name, note: e.note || "" });
+  });
+  return out.filter(o => o.date).sort((a, b) => (a.date + (a.from || "99")).localeCompare(b.date + (b.from || "99")));
+}
+function eventSummary(e) {
+  const t = parseDate(e.start); if (!t) return "No date yet";
+  if (e.type === "league") { const off = Object.values(e.changes || {}).filter(c => c.off).length;
+    return `${DAY_NAMES[t.getDay()]}s · ${shortDate(e.start)} – ${shortDate(eventEnd(e))} · ${e.weeks} weeks${off ? ` (${off} off)` : ""}`; }
+  if (e.type === "bonspiel") return `${shortDate(e.start)} – ${shortDate(e.end)}${e.draws.length ? ` · ${e.draws.length} draws` : ""}`;
+  return `${DAYS[t.getDay()]} ${shortDate(e.start)} · ${slotTime(e.from, e.to)}`;
+}
+const nextIce = () => { const occ = occurrences().filter(o => !o.off); return occ.find(o => o.date >= TODAY) || occ[occ.length - 1]; };
+const upcomingAll = () => content.events.map((e, i) => ({ e, i })).filter(({ e }) => EVENT_TYPES[e.type]?.card && eventEnd(e) >= TODAY).sort((a, b) => a.e.start < b.e.start ? -1 : 1);
+const upcoming = x => upTo(upcomingAll(), x).map(({ i }) => i);
+function eventCards() {
+  const cards = content.events.map((e, i) => ({ e, i })).filter(({ e }) => EVENT_TYPES[e.type]?.card);
+  const up = cards.filter(({ e }) => eventEnd(e) >= TODAY).sort((a, b) => a.e.start < b.e.start ? -1 : 1), past = cards.filter(({ e }) => eventEnd(e) < TODAY).sort((a, b) => a.e.start < b.e.start ? 1 : -1);
+  return [...up, ...past].map(({ i }) => i);
+}
+const scheduled = x => { const from = x.past === "none" ? TODAY : x.past === "year" ? addDays(TODAY, -365) : ""; return occurrences().filter(o => o.date >= from); };
+const pageWith = type => { for (const p of content.pages) { const x = p.sections.find(x => x.type === type && x.show); if (x) return p.slug + (x.tab ? "/" + tabSlug(x.tab) : ""); }
+  return content.pages[0].slug; };
+const itemId = (kind, name) => kind + "-" + tabSlug(name);
+const itemLink = (type, id) => { const [slug, t = ""] = pageWith(type).split("/"); return `#${slug}/${t}/${id}`; };
+const ed = (path, tag, cls, text) => `<${tag}${cls ? ` class="${cls}"` : ""} data-edit="${path}">${esc(text)}</${tag}>`;
+function sortedBy(list, key) { return list.map((e, i) => ({ e, i })).sort((a, b) => String(b.e[key]).localeCompare(String(a.e[key]))); }
+
+const hashTab = () => location.hash.slice(1).split("/")[1] || "";
+function currentSlug() {
+  const h = location.hash.slice(1).split("/")[0];
+  return content.pages.some(p => p.slug === h) ? h : (content.pages[0] || {}).slug;
+}
+const THEME_DEFAULT = {"accent": "#c8202f", "second": "#1f5fa8", "light": {"background": "#f2f6f9", "surface": "#ffffff", "text": "#13233a", "muted": "#56677c", "line": "#d5e0e9", "highlight": "#e6eef4", "onAccent": "#ffffff", "noticeBg": "#fff4d6", "noticeText": "#6b4b00"}, "dark": {"background": "#0c1520", "surface": "#13202f", "text": "#e5edf5", "muted": "#98a9bd", "line": "#243548", "highlight": "#182839", "onAccent": "#0c1520", "noticeBg": "#3a2e0e", "noticeText": "#f5dc9a"}, "darkMode": "auto", "fonts": {"headings": "Saira Condensed", "body": "Source Sans 3", "numbers": "IBM Plex Mono"}, "textSize": "100", "corners": "6", "logoHeight": "40"};
+const COLOR_VARS = { background: "--ice", surface: "--surface", text: "--ink", muted: "--muted", line: "--line", highlight: "--pebble", onAccent: "--on-accent", noticeBg: "--warn-bg", noticeText: "--warn-ink" };
+const COLOR_NAMES = { background: "Page background", surface: "Cards and header", text: "Text", muted: "Quiet text", line: "Lines and borders", highlight: "Highlights", onAccent: "Text on accent buttons", noticeBg: "Notice background", noticeText: "Notice text" };
+const FALLBACK = { sans: "system-ui, sans-serif", condensed: '"Arial Narrow", sans-serif', serif: "Georgia, serif", mono: "ui-monospace, Menlo, monospace" };
+const FONT_LIST = {
+  "Saira Condensed": ["condensed", "600;700"], "Barlow Condensed": ["condensed", "400;600;700"], "Oswald": ["condensed", "400;600;700"],
+  "Roboto Condensed": ["condensed", "400;600;700"], "Archivo Narrow": ["condensed", "400;600;700"], "Bebas Neue": ["condensed", ""],
+  "Source Sans 3": ["sans", "400;600;700"], "Inter": ["sans", "400;600;700"], "Open Sans": ["sans", "400;600;700"], "Roboto": ["sans", "400;600;700"],
+  "Lato": ["sans", "400;700"], "Montserrat": ["sans", "400;600;700"], "Nunito": ["sans", "400;600;700"], "Work Sans": ["sans", "400;600;700"], "Rubik": ["sans", "400;600;700"],
+  "Merriweather": ["serif", "400;700"], "Playfair Display": ["serif", "400;600;700"], "Libre Baskerville": ["serif", "400;700"], "Arvo": ["serif", "400;700"],
+  "IBM Plex Mono": ["mono", "400;500;600;700"], "Roboto Mono": ["mono", "400;500;600;700"], "JetBrains Mono": ["mono", "400;500;600;700"], "Space Mono": ["mono", "400;700"]
+};
+const fontStack = name => `"${name}", ${FALLBACK[(FONT_LIST[name] || ["sans"])[0]]}`;
+function applyTheme(t) {
+  const vars = c => Object.entries(COLOR_VARS).map(([k, v]) => `${v}: ${c[k]};`).join(" ");
+  const L = vars(t.light) + " --red: var(--brand-red); --blue: var(--brand-blue); color-scheme: light;";
+  const D = vars(t.dark) + " --red: color-mix(in oklab, var(--brand-red) 72%, white); --blue: color-mix(in oklab, var(--brand-blue) 65%, white); color-scheme: dark;";
+  const base = `--brand-red: ${t.accent}; --brand-blue: ${t.second}; --display: ${fontStack(t.fonts.headings)}; --body: ${fontStack(t.fonts.body)}; ` +
+    `--mono: ${fontStack(t.fonts.numbers)}; --radius: ${+t.corners}px; --text-scale: ${+t.textSize / 100}; --logo-h: ${+t.logoHeight}px;`;
+  const night = `@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { ${t.darkMode === "light" ? L : D} } }`;
+  const css = t.darkMode === "dark" ? `:root { ${base} ${D} } ${night}`
+    : `:root { ${base} ${L} } ${night}` + (t.darkMode === "auto" ? ` :root[data-theme="dark"] { ${D} }` : "");
+  let el = document.getElementById("themeStyle");
+  if (!el) { el = document.createElement("style"); el.id = "themeStyle"; document.head.append(el); }
+  if (el.textContent !== css) el.textContent = css;
+  document.getElementById("themeLight").content = (t.darkMode === "dark" ? t.dark : t.light).surface;
+  document.getElementById("themeDark").content = (t.darkMode === "light" ? t.light : t.dark).surface;
+  const fams = [...new Set([t.fonts.headings, t.fonts.body, t.fonts.numbers])].map(n => "family=" + n.replace(/ /g, "+") + ((FONT_LIST[n] || [])[1] ? ":wght@" + FONT_LIST[n][1] : ""));
+  const href = "https://fonts.googleapis.com/css2?" + fams.join("&") + "&display=swap";
+  const link = document.getElementById("themeFonts"); if (link.href !== href) link.href = href;
+  const logo = document.getElementById("brandLogo");
+  if (t.logo) { const src = imgSrc(t.logo); if (logo.getAttribute("src") !== src) logo.src = src; }
+  logo.hidden = !t.logo; document.getElementById("brandRings").hidden = !!t.logo;
+}
+
+function renderChrome() {
+  const s = content.site;
+  applyTheme(s.theme); applyMenuStyle(); applyHeader();
+  document.getElementById("brandName").textContent = s.logoText;
+  document.getElementById("brandSub").textContent = s.name;
+  document.title = s.name;
+  const slug = currentSlug();
+  document.getElementById("nav").innerHTML = content.pages.filter(p => p.nav).map(p =>
+    `<li><a href="#${esc(p.slug)}"${p.slug === slug ? ' aria-current="page"' : ""}>${esc(p.title)}</a></li>`).join("");
+  renderTabbar(slug);
+  document.getElementById("footer").innerHTML =
+    `<div><strong>${esc(s.name)}</strong> · ${esc(s.venue.name)}, ${esc(s.venue.address)}</div>
+     <div class="social">${s.social.map(x => `<a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(x.label)}</a>`).join("")}<a href="${esc(safeUrl(s.donateUrl))}" target="_blank" rel="noopener">${esc(s.donateLabel)}</a></div>
+     ${s.copyright ? `<div>${esc(s.copyright.replace(/\{year\}/g, new Date().getFullYear()))}</div>` : ""}`;
+}
+const ICONS = {
+  home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+  text: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+  schedule: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  news: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/>',
+  events: '<path d="M5 21V4h12l-2 4 2 4H5"/>',
+  rates: '<path d="M3 12V3h9l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+  minutes: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
+  contact: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+  more: '<path d="M5 12h.01M12 12h.01M19 12h.01"/>'
+};
+const icon = kind => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[kind] || ICONS.text}</svg>`;
+let moreOpen = false;
+function renderTabbar(slug) {
+  const navPages = content.pages.filter(p => p.nav);
+  const inBar = navPages.length > 5 ? navPages.slice(0, 4) : navPages, rest = navPages.slice(inBar.length);
+  const link = p => `<a href="#${esc(p.slug)}"${p.slug === slug ? ' aria-current="page"' : ""}>${icon(p.icon)}<span>${esc(p.title)}</span></a>`;
+  document.getElementById("tabbar").innerHTML = inBar.map(link).join("") + (rest.length ?
+    `<button type="button" id="moreBtn" aria-expanded="${moreOpen}" aria-controls="more"${rest.some(p => p.slug === slug) ? ' aria-current="page"' : ""}>${icon("more")}<span>${esc(words().more)}</span></button>` : "");
+  if (!rest.length) moreOpen = false;
+  document.getElementById("moreList").innerHTML = rest.map(p => `<li>${link(p)}</li>`).join("");
+  document.getElementById("more").hidden = !moreOpen;
+}
+function setMore(open) {
+  moreOpen = open; document.getElementById("more").hidden = !open;
+  document.getElementById("moreBtn")?.setAttribute("aria-expanded", open);
+}
+function pageHead(p, pi) {
+  return `<div class="page-head">${ed(`pages.${pi}.title`, "h1", "", p.title)}${p.intro || canEdit() ? ed(`pages.${pi}.intro`, "p", "intro", p.intro) : ""}</div>`;
+}
+const tabSlug = n => String(n).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+function tabSets(sections) {
+  const open = new Map(), at = hashTab(), shown = sections.map(x => x.show && SECTION_TYPES[x.type] && x.tab);
+  for (let i = 0; i < sections.length;) {
+    if (!shown[i]) { i++; continue; }
+    let e = i; while (e < sections.length && shown[e]) e++;
+    const set = []; for (let k = i; k < e; k++) set.push(k);
+    const pick = set.find(k => tabSlug(sections[k].tab) === at) ?? i;
+    set.forEach(k => open.set(k, { set, pick }));
+    i = e;
+  }
+  return open;
+}
+function sectionsHtml(p, pi) {
+  const sets = tabSets(p.sections);
+  return `<div class="grid2 secs">${p.sections.map((x, si) => { const t = SECTION_TYPES[x.type]; if (!t || !x.show) return "";
+    const ts = sets.get(si); if (ts && ts.pick !== si) return "";
+    const row = ts ? `<div class="tab-row" style="grid-column:1/-1">${tabRow(ts.set.map(k => p.sections[k].tab), ts.set.indexOf(si), j => `data-ptab="${esc(tabSlug(p.sections[ts.set[j]].tab))}"`)}</div>` : "";
+    const path = `pages.${pi}.sections.${si}`, inner = t.html(x, path); if (!inner) return "";
+    const bare = typeof t.bare === "function" ? t.bare(x) : t.bare;
+    return row + `<section class="${bare ? "" : "sheet "}${t.cls || x.type}${x.align && x.align !== "left" ? " align-" + x.align : ""}"${x.width === "full" ? ' style="grid-column:1/-1"' : ""}>${inner}${t.add && canEdit() ? `<div class="live-row">${addButton(t, path, true)}</div>` : ""}</section>`; }).join("")}</div>`;
+}
+function renderMain() {
+  const slug = currentSlug();
+  const pi = content.pages.findIndex(p => p.slug === slug);
+  const main = document.getElementById("main");
+  if (pi < 0) { main.innerHTML = "<p>No pages. Open the editor and add one.</p>"; return; }
+  const p = content.pages[pi];
+  main.innerHTML = (p.showTitle ? pageHead(p, pi) : "") + sectionsHtml(p, pi);
+  if (viewSize) sendPreview(false);
+  if (canEdit()) main.querySelectorAll("[data-edit]").forEach(el => { try { el.contentEditable = "plaintext-only"; } catch (e) {} if (el.contentEditable !== "plaintext-only") el.contentEditable = "true"; el.spellcheck = true; });
+}
+const canEdit = () => editing && !!session;
+function renderAll() {
+  if (!content) return;
+  document.body.classList.toggle("can-edit", canEdit());
+  renderChrome(); renderMain(); if (editing) renderDrawer();
+}
+
+const idsUsed = new Set();
+const fid = path => { const base = "f-" + path.replace(/\./g, "-"); let id = base, n = 2; while (idsUsed.has(id)) id = base + "-" + n++; idsUsed.add(id); return id; };
+const f = (path, label, type = "text", extra = "") => {
+  const v = getPath(path) ?? ""; const id = fid(path);
+  if (type === "textarea") return `<div class="field"><label for="${id}">${label}</label><textarea id="${id}" data-bind="${path}" ${extra}>${esc(v)}</textarea></div>`;
+  if (type === "checkbox") return `<label class="row" for="${id}"><input id="${id}" type="checkbox" data-bind="${path}" style="width:auto" ${v ? "checked" : ""}> ${label}</label>`;
+  return `<div class="field"><label for="${id}">${label}</label><input id="${id}" type="${type}" data-bind="${path}" value="${esc(v)}" ${extra}></div>`;
+};
+const sel = (path, label, options) => { const v = getPath(path); const id = fid(path);
+  return `<div class="field"><label for="${id}">${label}</label><select id="${id}" data-bind="${path}">${Object.entries(options).map(([k, l]) => `<option value="${k}"${k === v ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></div>`; };
+const act = (a, label, args = "", cls = "") => `<button type="button" class="btn small ${cls}" data-act="${a}" ${args}>${label}</button>`;
+const GRIP = `<span class="grip" data-grip title="Drag to move" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>`;
+const TRASH = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>`;
+const itemRow = (k, i, path, fields, del, delName) => `<div class="item drag" ${dragItem(k, i, path)}>${GRIP}<div class="item-fields">${fields}</div>${act(del, TRASH, `${path ? `data-path="${path}" ` : ""}data-i="${i}" title="${delName}" aria-label="${delName}"`, "danger")}</div>`;
+const dragItem = (k, i, path = "") => `data-move="${k}"${path ? ` data-path="${path}"` : ""} data-i="${i}"`;
+const imageField = (path, label = "Image address (optional)") => f(path, label, "url") +
+  `<div class="row">${act("img-up", "Upload an image", `data-path="${path}"` + (busy ? " disabled" : ""))}<span class="hint">or paste an image's web address above.</span></div>`;
+const figureHtml = (src, caption, capPath) => {
+  const img = src ? `<img src="${esc(imgSrc(src))}" alt="${esc(capPath ? caption || "" : "")}" loading="lazy" onerror="this.remove()">` : "";
+  if (!capPath) return img;
+  if (!src && !canEdit()) return "";
+  return `<figure class="pic">${img || `<div class="pic-empty">No image yet: upload one in the editor.</div>`}${caption || canEdit() ? ed(capPath, "figcaption", "", caption) : ""}</figure>`;
+};
+const MARKUP_HINT = `<p class="hint">Blank line starts a new paragraph. Start a line with "- " for a list, "## " for a subheading. Links: [text](https://...). Bold: **text**.</p>`;
+
+const linkAttrs = u => { const url = safeUrl(u); return `href="${esc(url)}"` + (url[0] === "#" ? "" : ' target="_blank" rel="noopener"'); };
+const HF = "Menu & Footer";
+const USES = {
+  logo: { chrome: ["header"], tabs: [HF] },
+  logoText: { chrome: ["header"], tabs: [HF] },
+  name: { chrome: ["header", "footer", "browser tab"], tabs: [HF] },
+  titleBar: { chrome: ["header"], tabs: [HF] },
+  menu: { chrome: ["menu", "tab bar"], tabs: [HF, "Pages", "This page"] },
+  more: { chrome: ["tab bar"], tabs: [HF] },
+  venue: { chrome: ["footer"], tabs: [HF] },
+  donate: { chrome: ["footer"], tabs: [HF] },
+  social: { chrome: ["footer"], tabs: [HF] },
+  copyright: { chrome: ["footer"], tabs: [HF] },
+  email: { sections: ["contactForm"], tabs: ["Club"] },
+  types: { sections: ["scheduleList", "eventsList"], tabs: ["Club", "Events"] },
+  timeTba: { sections: ["scheduleList", "nextIce", "upcomingEvents", "eventsList"], tabs: ["Club", "Events"] },
+  titles: { sections: ["scheduleList", "nextIce"], tabs: ["Club", "Events"] },
+  noIce: { sections: ["scheduleList"], tabs: ["Club", "Events"] },
+  events: { sections: ["scheduleList", "nextIce", "upcomingEvents", "eventsList"], tabs: ["Events"] },
+  news: { sections: ["latestNews", "newsList"] },
+  press: { sections: ["press"] },
+  rates: { sections: ["ratesTable"] },
+  minutes: { sections: ["minutesList"] }
+};
+function also(key, here) {
+  const u = USES[key], out = [];
+  content.pages.forEach((p, pi) => p.sections.forEach((x, si) => {
+    if (x.show && u.sections?.includes(x.type) && `pages.${pi}.sections.${si}` !== here) out.push(`${p.title} (${SECTION_TYPES[x.type].name})`); }));
+  if (here !== HF) out.push(...(u.chrome || []));
+  out.push(...(u.tabs || []).filter(t => t !== here).map(t => t + " tab"));
+  return out.length ? `<p class="hint also">Also in: ${esc(out.join(", "))}</p>` : "";
+}
+const logoFields = here => `${imageField("site.theme.logo")}${content.site.theme.logo ? act("logo-del", "Remove logo (back to the rings)", "", "danger") : ""}
+  ${sel("site.theme.logoHeight", "Logo size", { 32: "Small", 40: "Medium", 48: "Large", 56: "Larger", 64: "Largest" })}${also("logo", here)}`;
+function titleBarFields(here) {
+  const H = "site.layout.header.", h = content.site.layout.header;
+  return `${sel(H + "position", "When the page scrolls", { fixed: "Stays at the top", scroll: "Scrolls away with the page" })}
+    ${sel(H + "size", "Height", { compact: "Compact", normal: "Normal", tall: "Tall" })}
+    ${sel(H + "background", "Background", { plain: "Plain (Look's cards and header color)", accent: "Accent color", image: "Image" })}
+    ${h.background === "image" ? imageField(H + "image") + sel(H + "shade", "Shade over the image (keeps the text readable)", { 0: "None", 20: "Light", 40: "Medium", 60: "Strong" }) : ""}${also("titleBar", here)}`;
+}
+const menuFields = here => content.pages.map((p, i) => `<div class="item drag" ${dragItem("pg", i)}>${GRIP}<div class="item-fields">${f(`pages.${i}.title`, "Page title")}${sel(`pages.${i}.icon`, "Icon (tab bar)", ICON_NAMES)}${f(`pages.${i}.nav`, "In the menu", "checkbox")}</div></div>`).join("") + also("menu", here);
+const headerFields = here => `<p class="label">Logo</p>${logoFields(here)}<p class="label">Name</p>${f("site.logoText", "Logo text")}${also("logoText", here)}${f("site.name", "Club name")}${also("name", here)}
+  <p class="label">Pages in the menu</p>${menuFields(here)}${wordFields(["more"], here)}<p class="label">Title bar</p>${titleBarFields(here)}`;
+const footerFields = here => `<div class="row">${f("site.venue.name", "Venue")}${f("site.venue.address", "Address")}</div>${also("venue", here)}
+  <p class="label">Social links</p>${content.site.social.map((x, i) => itemRow("soc", i, "", f(`site.social.${i}.label`, "Name") + f(`site.social.${i}.url`, "Link", "url"), "soc-del", "Delete link")).join("") || `<p class="hint">No social links.</p>`}
+  <div>${act("soc-add", "Add social link", "", "primary")}</div>${also("social", here)}
+  <p class="label">Donate</p><div class="row">${f("site.donateUrl", "Donate link", "url")}${f("site.donateLabel", "Its name in the footer")}</div>${also("donate", here)}
+  <p class="label">Copyright</p>${f("site.copyright", "Copyright line (empty: none)")}<p class="hint">{year} shows as this year.</p>${also("copyright", here)}`;
+const WORDS = {
+  types: () => `<div class="row">${Object.keys(EVENT_TYPES).map(k => f("site.words.types." + k, "Type: " + esc(typeName(k) || k))).join("")}</div>`,
+  timeTba: () => f("site.words.timeTba", "No time set yet"),
+  titles: () => `<div class="row">${f("site.words.booked", "A private rental (name not shown)")}${f("site.words.draw", "A league's draw")}${f("site.words.day", "A bonspiel's day")}</div>`,
+  noIce: () => `<div class="row">${f("site.words.noIce", "A week with no ice")}${f("site.words.noIceWeek", "Its note (when it has none)")}</div>`,
+  more: () => f("site.words.more", "The tab bar's More")
+};
+const wordFields = (keys, here) => keys.map(k => WORDS[k]() + also(k, here)).join("");
+const openEvents = new WeakSet();
+function eventEditors(path) {
+  const x = getPath(path), t = SECTION_TYPES[x.type], list = t.events(x);
+  return `<p class="label">Its events (${list.length})</p>${also("events", path)}` + list.map(i => { const e = content.events[i], open = openEvents.has(e);
+    return `<details class="card evd" data-ev="${i}"${open ? " open" : ""}><summary><span><strong>${esc(e.name || "Untitled")}</strong> <span class="hint">· ${esc(typeName(e.type))} · ${esc(eventSummary(e))}</span></span></summary>${open ? eventForm(i, true) : ""}</details>`; }).join("") +
+    (t.add ? `<div class="row ev-add" data-sec="${path}"><span class="label">Add</span>${Object.keys(EVENT_TYPES).filter(k => t.adds !== "cards" || EVENT_TYPES[k].card).map(k => act("ev-new", esc(typeName(k)), `data-type="${k}"`)).join("")}</div>` : "");
+}
+const pageEvents = () => new Set((curPage()?.sections || []).flatMap(x => x.show && SECTION_TYPES[x.type]?.events ? SECTION_TYPES[x.type].events(x) : []));
+const postEditor = i => { const e = content.news[i];
+  return `<details class="card"${i === openItem.news ? " open" : ""}><summary>${esc(e.title || "Untitled")} · ${esc(fmtDate(e.date))}</summary>
+      ${f(`news.${i}.title`, "Title")}<div class="row">${f(`news.${i}.date`, "Date", "date")}${f(`news.${i}.author`, "Author")}</div>
+      ${imageField(`news.${i}.image`)}${f(`news.${i}.body`, "Text", "textarea", 'style="min-height:10rem"')}${MARKUP_HINT}
+      ${act("news-del", "Delete post", `data-i="${i}"`, "danger")}</details>`; };
+const listHint = what => `<p class="label">${what}</p>`;
+const MORE_MAKE = { more: "More", moreLink: "" };
+const upTo = (list, x) => x.count === "" || x.count == null ? list : list.slice(0, Math.max(0, +x.count || 0));
+const moreHtml = (x, total) => x.more && x.moreLink && x.count !== "" && x.count != null && total > (+x.count || 0) ? `<p class="list-more"><a href="${esc(x.moreLink)}">${esc(x.more)}</a></p>` : "";
+const placeOptions = () => Object.fromEntries(content.pages.flatMap(p => [[`#${p.slug}`, p.title], ...p.sections.filter(x => x.tab).map(x => [`#${p.slug}/${tabSlug(x.tab)}`, `${p.title} › ${x.tab}`])]));
+const moreFields = (path, what) => { const v = getPath(path + ".moreLink") || "", places = placeOptions();
+  return `<div class="row">${f(path + ".count", `How many ${what} (empty: all)`, "number", 'min="1" max="50"')}${f(path + ".more", "Link to the rest (empty: none)")}</div>` +
+    sel(path + ".moreLink", "It goes to", { "": "Choose a page or tab", ...places, ...(v && !places[v] ? { [v]: v + " (not found)" } : {}) }) +
+    `<p class="hint">The link shows when there are more than the card shows.</p>`; };
+const headsHtml = (x, path) => `${x.label ? `<p class="label">${esc(x.label)}</p>` : ""}${x.heading || canEdit() ? ed(path + ".heading", "h2", x.size === "large" ? "large" : "", x.heading) : ""}`;
+const headFields = path => f(path + ".label", "Small heading (optional)") + `<div class="row">${f(path + ".heading", "Heading (optional)")}${sel(path + ".size", "Heading size", { normal: "Normal", large: "Large" })}</div>` +
+  sel(path + ".align", "Alignment", { left: "Left", center: "Center", right: "Right", justify: "Justified (text to both edges)" });
+function textHtml(x, path) {
+  const parts = SECTION_TYPES[x.type].parts;
+  const heads = parts.includes("words") ? headsHtml(x, path) : "";
+  const words = `${x.body ? `<div class="prose">${md(x.body)}</div>` : ""}${x.buttons?.length ? `<div class="buttons">${x.buttons.map(b => `<a class="btn" ${linkAttrs(b.link)}>${esc(b.label)}</a>`).join("")}</div>` : ""}`;
+  const pic = parts.includes("image") ? figureHtml(x.image, x.caption, path + ".caption") : "";
+  return heads + (pic && parts.includes("words") && x.imagePlace !== "below" ? `<div class="side${x.imagePlace === "right" ? " right" : ""}">${pic}<div class="side-text">${words}</div></div>` : words + pic);
+}
+const TEXT_PARTS = {
+  words: path => headFields(path) + f(path + ".body", "Text", "textarea", 'style="min-height:7rem"') + MARKUP_HINT,
+  buttons: path => `<p class="label">Buttons</p><p class="hint">A link is a page (#schedule) or a web address.</p>` +
+    getPath(path + ".buttons").map((b, i) => itemRow("btn", i, path + ".buttons", f(`${path}.buttons.${i}.label`, "Button text") + f(`${path}.buttons.${i}.link`, "Link"), "btn-del", "Delete button")).join("") +
+    `<div>${act("btn-add", "Add button", `data-path="${path}.buttons"`)}</div>`,
+  image: (path, parts) => `<p class="label">Image</p>` + imageField(path + ".image") + f(path + ".caption", "Caption (optional)") +
+    (parts.includes("words") ? sel(path + ".imagePlace", "Where the image goes", { below: "Below the text", left: "Left of the text (headings across the top)", right: "Right of the text (headings across the top)" }) : "")
+};
+const textFields = (path, parts) => parts.map(k => TEXT_PARTS[k](path, parts)).join("") + f(path + ".card", "On a card", "checkbox");
+const textType = (name, parts, make) => ({ name, parts, cls: "text", bare: x => !x.card, make: { width: "full", ...make, card: true },
+  html: textHtml, fields: path => textFields(path, parts) });
+const WORDS_MAKE = { label: "", heading: "New section", size: "normal", align: "left", body: "" };
+const tabRow = (names, open, attrs) => names.length > 1 ? `<div class="filters" role="tablist">${names.map((n, j) => `<button class="btn small" type="button" role="tab" ${attrs(j)} aria-selected="${j === open}" aria-pressed="${j === open}">${esc(n)}</button>`).join("")}</div>` : "";
+const galleryTab = new WeakMap();
+function galleryHtml(x, path) {
+  const gs = x.galleries || [], g = Math.min(galleryTab.get(x) || 0, gs.length - 1), gal = gs[g], gp = `${path}.galleries.${g}`;
+  const tabs = tabRow(gs.map((y, j) => y.tab || "Gallery " + (j + 1)), g, j => `data-gtab="${path}" data-g="${j}"`);
+  const photos = gal ? gal.photos.map((ph, k) => figureHtml(ph.image, ph.caption, `${gp}.photos.${k}.caption`)).join("") : "";
+  return headsHtml(x, path) + tabs + (gal?.body ? `<div class="prose">${md(gal.body)}</div>` : "") +
+    (photos ? `<div class="gallery-grid">${photos}</div>` : canEdit() ? `<div class="pic-empty">No photos yet: Add photos in the editor.</div>` : "");
+}
+const galleryFields = path => headFields(path) + `<p class="label">Galleries</p><p class="hint">One tab each, in this order (tabs show when there are two or more).</p>` +
+  getPath(path + ".galleries").map((gal, g) => { const gp = `${path}.galleries.${g}`;
+    return `<div class="card drag gal" ${dragItem("gal", g, path + ".galleries")}><div class="row">${GRIP}<strong>${esc(gal.tab || "Gallery " + (g + 1))}</strong></div>
+      ${f(gp + ".tab", "Tab name")}${f(gp + ".body", "Description (optional)", "textarea", 'style="min-height:4rem"')}${MARKUP_HINT}
+      <p class="label">Photos (${gal.photos.length})</p>` +
+      gal.photos.map((ph, k) => itemRow("photo", k, gp + ".photos", (ph.image ? `<img class="thumb" src="${esc(imgSrc(ph.image))}" alt="" loading="lazy">` : "") + imageField(`${gp}.photos.${k}.image`, "Image address") + f(`${gp}.photos.${k}.caption`, "Caption (optional)"), "photo-del", "Delete photo")).join("") +
+      `<div class="row">${act("img-many", "Add photos", `data-path="${gp}.photos"` + (busy ? " disabled" : ""), "primary")}${act("gal-del", "Delete gallery", `data-path="${path}.galleries" data-i="${g}"`, "danger")}</div></div>`; }).join("") +
+  f(path + ".card", "On a card", "checkbox");
+const SECTION_TYPES = {
+  text: textType("Text", ["words"], WORDS_MAKE),
+  textButtons: textType("Text with buttons", ["words", "buttons"], { ...WORDS_MAKE, buttons: [] }),
+  image: textType("Image", ["image"], { image: "", caption: "" }),
+  imageText: textType("Image with text", ["words", "image"], { ...WORDS_MAKE, image: "", caption: "", imagePlace: "right" }),
+  gallery: { name: "Photo gallery", make: { width: "full", label: "", heading: "Photos", size: "normal", card: true, galleries: [{ tab: "Photos", body: "", photos: [] }] },
+    bare: x => !x.card, html: galleryHtml, fields: galleryFields, add: { act: "gal-add", label: "Add gallery", path: ".galleries" } },
+  nextIce: { name: "Next ice time", make: { width: "half", label: "Next on the ice", labelPast: "Most recent ice time", empty: "No ice times posted yet.", link: "Full schedule" },
+    html: x => { const next = nextIce();
+      return `<p class="label">${esc(next?.date >= TODAY ? x.label : x.labelPast)}</p>
+        ${next ? `<p class="when">${esc(fmtDate(next.date, true))}</p><p><strong>${esc(next.title)}</strong></p><p class="mono">${esc(slotTime(next.from, next.to))}</p><p class="note">${esc(next.where)}${next.note ? " · " + esc(next.note) : ""}</p>` : `<p>${esc(x.empty)}</p>`}
+        ${x.link ? `<p><a href="#${esc(pageWith("scheduleList"))}">${esc(x.link)}</a></p>` : ""}`; },
+    fields: path => f(path + ".label", "Small heading") + f(path + ".labelPast", "Heading once the season's over") + f(path + ".empty", "Text when there are no ice times") +
+      f(path + ".link", "Link to the schedule (empty: no link)") + `<p class="hint">The next ice time of the events (the most recent once the season's over).</p>` +
+      wordFields(["timeTba", "titles"], path) + eventEditors(path),
+    events: () => { const n = nextIce(); return n ? [n.i] : []; } },
+  address: { name: "Address with map link", make: { width: "half", label: "Where we curl", name: "", address: "", mapLink: "Open in maps", note: "" },
+    html: x => `<p class="label">${esc(x.label)}</p><h2>${esc(x.name)}</h2><p>${esc(x.address)}</p>
+        <p><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.name + ", " + x.address)}" target="_blank" rel="noopener">${esc(x.mapLink)}</a></p>${x.note ? `<p class="note">${esc(x.note)}</p>` : ""}`,
+    fields: path => f(path + ".label", "Small heading") + `<div class="row">${f(path + ".name", "Name")}${f(path + ".address", "Address")}</div>` + f(path + ".mapLink", "Map link's text") + f(path + ".note", "Note under the address") },
+  latestNews: { name: "Latest news", make: { width: "half", label: "Latest news", count: 3, ...MORE_MAKE },
+    html: x => `<p class="label">${esc(x.label)}</p><ul class="list-plain">${upTo(sortedBy(content.news, "date"), x).map(({ e }) => `<li><a href="${esc(itemLink("newsList", itemId("post", e.title)))}">${esc(e.title)}</a><span class="meta">${esc(fmtDate(e.date))}</span></li>`).join("")}</ul>${moreHtml(x, content.news.length)}`,
+    fields: path => f(path + ".label", "Small heading") + moreFields(path, "posts") + listHint("The newest posts") + also("news", path) +
+      upTo(sortedBy(content.news, "date"), getPath(path)).map(({ i }) => postEditor(i)).join("") },
+  upcomingEvents: { name: "Upcoming events", make: { width: "half", label: "Upcoming events", count: 3, empty: "No upcoming events.", ...MORE_MAKE },
+    html: x => { const list = upcoming(x).map(i => content.events[i]);
+      return `<p class="label">${esc(x.label)}</p>${list.length ? `<ul class="list-plain">${list.map(e => `<li><a href="${esc(itemLink("eventsList", itemId("event", e.name)))}">${esc(e.name)}</a><span class="meta">${esc(eventSummary(e))}</span></li>`).join("")}</ul>` : `<p>${esc(x.empty)}</p>`}${moreHtml(x, upcomingAll().length)}`; },
+    fields: path => f(path + ".label", "Small heading") + moreFields(path, "events") + f(path + ".empty", "Text when none are coming up") + `<p class="hint">The next leagues, bonspiels, Learn to Curls and other events (not open ice or rentals).</p>` +
+      wordFields(["timeTba"], path) + eventEditors(path), events: upcoming, adds: "cards",
+    add: { act: "cal-picker", label: "Add event" } },
+  press: { name: "In the news", make: { width: "half", label: "In the news", count: 4, ...MORE_MAKE },
+    html: x => `${x.label ? `<p class="label">${esc(x.label)}</p>` : ""}<ul class="list-plain">${upTo(content.press, x).map(p => `<li><a href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener">${esc(p.title)}</a><span class="meta">${esc(p.source)}</span></li>`).join("")}</ul>${moreHtml(x, content.press.length)}`,
+    fields: path => f(path + ".label", "Small heading") + moreFields(path, "links") + listHint("The links") + also("press", path) +
+      content.press.map((x, j) => itemRow("press", j, "", f(`press.${j}.title`, "Title") + f(`press.${j}.source`, "Source") + f(`press.${j}.url`, "Link", "url"), "press-del", "Delete link")).join(""),
+    add: { act: "press-add", label: "Add link" } },
+  scheduleList: { name: "Schedule", bare: true, make: { width: "full", heading: "", filters: true, past: "year", colTime: "Time", colWhat: "What", colWhere: "Where / sheet", colNotes: "Notes", allLabel: "All", pastTag: "past", todayTag: "today", empty: "Nothing on the schedule yet." },
+    html: x => {
+      const occ = scheduled(x), used = Object.keys(EVENT_TYPES).filter(k => occ.some(o => o.type === k));
+      const rows = occ.filter(o => !x.filters || scheduleFilter === "all" || o.type === scheduleFilter);
+      const days = []; for (const r of rows) { const last = days[days.length - 1]; if (last && last.date === r.date) last.items.push(r); else days.push({ date: r.date, items: [r] }); }
+      const btn = (k, label) => `<button class="btn small" type="button" data-filter="${k}" aria-pressed="${scheduleFilter === k}">${esc(label)}</button>`;
+      return `${x.heading ? `<h2 class="list-heading">${esc(x.heading)}</h2>` : ""}${x.filters && used.length > 1 ? `<div class="filters" role="group" aria-label="Show">${btn("all", x.allLabel)}${used.map(k => btn(k, typeName(k))).join("")}</div>` : ""}
+       <div class="sched">
+        <div class="sched-head label"><span>${esc(x.colTime)}</span><span>${esc(x.colWhat)}</span><span>${esc(x.colWhere)}</span><span>${esc(x.colNotes)}</span></div>
+        ${days.map(dd => { const t = parseDate(dd.date); const past = dd.date < TODAY;
+          return `<section class="day${past ? " past" : ""}">
+            <h3 class="day-title">${t ? DAYS[t.getDay()] + " · " + MONTHS[t.getMonth()] + " " + t.getDate() : esc(dd.date)}<span class="rel">${t ? t.getFullYear() : ""}${past ? " · " + esc(x.pastTag) : dd.date === TODAY ? " · " + esc(x.todayTag) : ""}</span></h3>
+            <div>${dd.items.map(o => `<div class="slot${o.off ? " off" : ""}">
+              <span class="time">${esc(o.off ? words().noIce : slotTime(o.from, o.to))}</span>
+              <span class="what">${esc(o.title)} <span class="pill" style="--c:${EVENT_TYPES[o.type].color}">${esc(typeName(o.type))}</span></span>
+              <span class="where">${o.off ? "" : esc(o.where)}</span>
+              <span class="notes">${esc(o.note)}</span></div>`).join("")}</div></section>`; }).join("") || `<p class="sheet">${esc(x.empty)}</p>`}
+       </div>`; },
+    fields: path => f(path + ".heading", "Heading (optional)") + f(path + ".filters", "Show the filters (All, League...)", "checkbox") + sel(path + ".past", "Past ice times", { year: "The last 12 months", none: "None (only what's coming)", all: "All" }) + `<div class="row">${f(path + ".colTime", "Time heading")}${f(path + ".colWhat", "What heading")}</div><div class="row">${f(path + ".colWhere", "Where heading")}${f(path + ".colNotes", "Notes heading")}</div>` +
+      `<div class="row">${f(path + ".allLabel", "The All filter")}${f(path + ".pastTag", "A past day's tag")}${f(path + ".todayTag", "Today's tag")}</div>` + f(path + ".empty", "Text when nothing is on the schedule") +
+      `<p class="hint">Every event's ice times, worked out from the events.</p>` + wordFields(["types", "timeTba", "titles", "noIce"], path) + eventEditors(path),
+    events: x => [...new Set(scheduled(x).map(o => o.i))],
+    add: { act: "cal-picker", label: "Add event" } },
+  newsList: { name: "News posts", bare: true, make: { width: "full" },
+    html: () => `<div class="stack">${sortedBy(content.news, "date").map(({ e, i }) => `<article class="sheet post prose" id="${esc(itemId("post", e.title))}">
+      ${ed(`news.${i}.title`, "h2", "", e.title)}<p class="post-meta">${esc(fmtDate(e.date))} · ${esc(e.author)}</p>
+      ${figureHtml(e.image)}${md(e.body)}</article>`).join("")}</div>`,
+    fields: path => listHint("Posts") + `<p class="hint">Newest first.</p>` + also("news", path) + sortedBy(content.news, "date").map(({ i }) => postEditor(i)).join(""),
+    add: { act: "news-add", label: "Add post" } },
+  eventsList: { name: "Events", bare: true, make: { width: "full", heading: "", intro: "", signUp: "Sign up", register: "Register", closesBy: "by", teams: "teams at most", spots: "spots", pastLabel: "Past event", empty: "No events yet." },
+    html: x => {
+      return `${x.heading ? `<h2 class="list-heading">${esc(x.heading)}</h2>` : ""}${x.intro ? `<p class="list-intro">${esc(x.intro)}</p>` : ""}<div class="stack">${eventCards().map(i => { const e = content.events[i]; const t = parseDate(e.start), isPast = eventEnd(e) < TODAY, ty = EVENT_TYPES[e.type];
+      return `<article class="sheet event${isPast ? " past" : ""}" id="${esc(itemId("event", e.name))}" style="--c:${ty.color}">
+        <div class="datecard" aria-hidden="true"><div class="m">${t ? MONTHS[t.getMonth()] : ""}</div><div class="d">${t ? t.getDate() : "?"}</div><div class="y">${t ? t.getFullYear() : ""}</div></div>
+        <div class="prose" style="gap:.4rem"><span class="pill" style="--c:${ty.color};justify-self:start">${esc(typeName(e.type))}</span>${ed(`events.${i}.name`, "h2", "", e.name)}
+          <div class="facts"><span>${esc(eventSummary(e))}</span>${e.time ? `<span>${esc(e.time)}</span>` : ""}${e.where ? `<span>${esc(e.where)}</span>` : ""}${e.fee ? `<span class="mono">${esc(e.fee)}</span>` : ""}${e.teams ? `<span>${esc(e.teams)} ${esc(x.teams)}</span>` : ""}${e.spots ? `<span>${esc(e.spots)} ${esc(x.spots)}</span>` : ""}${isPast ? `<span>${esc(x.pastLabel)}</span>` : ""}</div>
+          ${md(e.body)}
+          ${e.link && !isPast ? `<p><a class="btn" ${linkAttrs(e.link)}>${esc(e.type === "league" || e.type === "learn" ? x.signUp : x.register)}</a>${e.closes ? ` <span class="note">${esc(x.closesBy)} ${esc(fmtDate(e.closes))}</span>` : ""}</p>` : ""}</div></article>`; }).join("") || `<p class="sheet">${esc(x.empty)}</p>`}</div>`; },
+    fields: path => f(path + ".heading", "Heading (optional)") + f(path + ".intro", "Intro (optional)", "textarea", 'style="min-height:4rem"') +
+      `<div class="row">${f(path + ".signUp", "Sign-up button (leagues, Learn to Curl)")}${f(path + ".register", "Register button (the others)")}</div>` +
+      `<div class="row">${f(path + ".closesBy", "Before the closing date")}${f(path + ".teams", "After the teams number")}${f(path + ".spots", "After the spots number")}</div>` +
+      `<div class="row">${f(path + ".pastLabel", "A past event's tag")}${f(path + ".empty", "Text when there are no events")}</div>` + `<p class="hint">A card for each league, bonspiel, Learn to Curl and other event: coming up first, then past ones.</p>` +
+      wordFields(["types", "timeTba"], path) + eventEditors(path), events: eventCards, adds: "cards",
+    add: { act: "cal-picker", label: "Add event" } },
+  ratesTable: { name: "Rates table", bare: true, make: { width: "full", colWhat: "What", colPrice: "Price", colNotes: "Notes", note: "" },
+    html: x => `<div class="sheet table-scroll"><table class="rates"><thead><tr><th scope="col">${esc(x.colWhat)}</th><th scope="col">${esc(x.colPrice)}</th><th scope="col">${esc(x.colNotes)}</th></tr></thead><tbody>
+      ${content.rates.map((r, i) => `<tr>${ed(`rates.${i}.item`, "td", "", r.item)}${ed(`rates.${i}.price`, "td", "price", r.price)}${ed(`rates.${i}.notes`, "td", "", r.notes)}</tr>`).join("")}</tbody></table></div>
+      ${x.note ? `<p class="note" style="margin-top:.8rem">${esc(x.note)}</p>` : ""}`,
+    fields: path => `<div class="row">${f(path + ".colWhat", "What heading")}${f(path + ".colPrice", "Price heading")}${f(path + ".colNotes", "Notes heading")}</div>` +
+      f(path + ".note", "Note under the table (empty: no note)") + listHint("Rates") + `<p class="hint">Each row is one line of the table.</p>` + also("rates", path) +
+      content.rates.map((r, i) => itemRow("rate", i, "", f(`rates.${i}.item`, "What") + f(`rates.${i}.price`, "Price") + f(`rates.${i}.notes`, "Notes"), "rate-del", "Delete rate")).join(""),
+    add: { act: "rate-add", label: "Add rate" } },
+  minutesList: { name: "Meeting minutes", make: { width: "full" },
+    html: () => `<ul class="list-plain">${content.minutes.map(m => `<li><a href="${esc(safeUrl(m.url))}" target="_blank" rel="noopener">${esc(m.label)}</a>${m.date ? `<span class="meta">${esc(fmtDate(m.date))}</span>` : ""}</li>`).join("")}</ul>`,
+    fields: path => listHint("Minutes and agendas") + also("minutes", path) + content.minutes.map((m, i) => itemRow("min", i, "", f(`minutes.${i}.label`, "Name") + f(`minutes.${i}.date`, "Date (optional)", "date") + f(`minutes.${i}.url`, "Link", "url"), "min-del", "Delete")).join(""),
+    add: { act: "min-add", label: "Add minutes" } },
+  contactForm: { name: "Contact form", bare: true, make: { width: "half", nameLabel: "Your name (required)", emailLabel: "Your email (required)", subjectLabel: "Subject", messageLabel: "Your message", button: "Send message", invalid: "Add your name and a valid email address." },
+    html: (x, path) => `<form class="sheet contact" id="contactForm" data-path="${path}" novalidate>
+        <div class="field"><label for="cName">${esc(x.nameLabel)}</label><input id="cName" required autocomplete="name"></div>
+        <div class="field"><label for="cEmail">${esc(x.emailLabel)}</label><input id="cEmail" type="email" required autocomplete="email"></div>
+        <div class="field"><label for="cSubject">${esc(x.subjectLabel)}</label><input id="cSubject"></div>
+        <div class="field"><label for="cMsg">${esc(x.messageLabel)}</label><textarea id="cMsg"></textarea></div>
+        <button class="btn" type="submit">${esc(x.button)}</button>
+        <p class="note" id="contactResult" aria-live="polite"></p></form>`,
+    fields: path => f(path + ".nameLabel", "Name label") + f(path + ".emailLabel", "Email label") + f(path + ".subjectLabel", "Subject label") + f(path + ".messageLabel", "Message label") + f(path + ".button", "Button text") + f(path + ".invalid", "Message when the name or email is missing") +
+      f("site.email", "Messages go to (the club's email)", "email") + also("email", path) },
+  contact: { name: "Email, phone and address", bare: true, make: { width: "half", emailLabel: "Email", email: "", phoneLabel: "Phone", phone: "", phoneNote: "", addressLabel: "Where we curl", name: "", address: "" },
+    html: x => `<div class="stack"><section class="sheet prose"><p class="label">${esc(x.emailLabel)}</p><p class="mono" style="user-select:all">${esc(x.email)}</p>
+          <p class="label">${esc(x.phoneLabel)}</p><p class="mono" style="user-select:all">${esc(x.phone)}</p><p class="note">${esc(x.phoneNote)}</p></section>
+        <section class="sheet prose"><p class="label">${esc(x.addressLabel)}</p><p><strong>${esc(x.name)}</strong><br>${esc(x.address)}</p></section></div>`,
+    fields: path => `<div class="row">${f(path + ".emailLabel", "Email heading")}${f(path + ".email", "Email", "email")}</div><div class="row">${f(path + ".phoneLabel", "Phone heading")}${f(path + ".phone", "Phone")}</div>` +
+      f(path + ".phoneNote", "Note under the phone") + `<div class="row">${f(path + ".addressLabel", "Address heading")}${f(path + ".name", "Name")}${f(path + ".address", "Address")}</div>` }
+};
+const addButton = (t, path, live) => act(t.add.act, (live ? "+ " : "") + t.add.label, (t.add.path ? `data-path="${path}${t.add.path}" ` : "") + `data-sec="${path}"`, live ? "live-add" : "primary");
+const newSection = type => ({ type, show: true, ...clone(SECTION_TYPES[type].make) });
+const sectionAdder = (base, id) => `<div class="field"><label for="${id}">Add a section</label><select id="${id}">${Object.entries(SECTION_TYPES).map(([k, t]) => `<option value="${k}">${t.name}</option>`).join("")}</select></div>${act("s-add", "Add section", `data-path="${base}" data-from="${id}"`, "primary")}`;
+const openSections = new WeakSet();
+const sectionsEditor = base => getPath(base).map((x, i) => { const t = SECTION_TYPES[x.type]; if (!t) return ""; const path = `${base}.${i}`, at = `data-path="${base}" data-i="${i}"`;
+  const title = x.heading || x.label || x.caption || "";
+  return `<details class="card drag sec" ${dragItem("s", i, base)}${openSections.has(x) ? " open" : ""}><summary>${GRIP}<span><strong>${t.name}</strong>${title ? ` <span class="hint">· ${esc(title)}</span>` : ""}${x.show ? "" : ' <span class="hint">· hidden</span>'}</span></summary>
+    <div class="row">${f(path + ".show", "Show on the page", "checkbox")}${sel(path + ".width", "Width", { half: "Half (two side by side)", full: "Full" })}</div>
+    ${f(path + ".tab", "Tab name (optional)")}<p class="hint">Sections next to each other with a tab name show as tabs, one at a time.</p>
+    ${t.fields(path)}
+    <div class="row">${act("s-del", "Delete section", at, "danger")}</div></details>`; }).join("");
+
+const ICON_NAMES = { home: "House", text: "Page", schedule: "Calendar", news: "Newspaper", events: "Flag", rates: "Price tag", minutes: "List", contact: "Envelope" };
+const pageSettings = base => `${f(base + ".showTitle", "Show the title and intro at the top", "checkbox")}${getPath(base + ".showTitle") ? f(base + ".intro", "Intro line", "textarea", 'style="min-height:4rem"') : ""}${sel(base + ".icon", "Icon (tab bar)", ICON_NAMES)}`;
+
+const MENU_STYLES = { strip: "Strip under the header", column: "Column on the left", burger: "☰ menu (slides in)", tabbar: "Tab bar at the bottom (four pages + More)" };
+const SCREENS = {
+  phonePortrait: ["Phone, upright", "(max-width: 759px) and (orientation: portrait)"],
+  phoneLandscape: ["Phone, sideways", "(orientation: landscape) and (max-height: 500px)"],
+  widePortrait: ["Tablet or computer, upright", "(min-width: 760px) and (orientation: portrait)"],
+  wideLandscape: ["Tablet or computer, sideways", "(orientation: landscape) and (min-height: 501px)"]
+};
+const screenQueries = Object.fromEntries(Object.entries(SCREENS).map(([k, [, q]]) => [k, matchMedia(q)]));
+function applyMenuStyle() {
+  if (!content) return;
+  const screen = Object.keys(screenQueries).find(k => screenQueries[k].matches) || "widePortrait", style = content.site.layout.menu[screen];
+  for (const k in MENU_STYLES) document.body.classList.toggle("menu-" + k, k === style);
+  if (style !== "burger") setMenu(false);
+  if (style !== "tabbar" && moreOpen) setMore(false);
+}
+for (const q of Object.values(screenQueries)) q.addEventListener("change", applyMenuStyle);
+
+const ADD = {
+  page() { const p = curPage(); if (!p) return ""; const pi = content.pages.indexOf(p), seen = new Set();
+    const adds = p.sections.map((x, si) => { const t = SECTION_TYPES[x.type]; if (!t?.add || seen.has(t.add.act)) return ""; seen.add(t.add.act); return addButton(t, `pages.${pi}.sections.${si}`); }).join("");
+    return sectionAdder(`pages.${pi}.sections`, "newSecType") + adds; },
+  pages: () => `<div class="field"><label for="newPageTitle">New page's title</label><input id="newPageTitle" placeholder="e.g. Sponsors"></div>
+    <div class="field"><label for="newPageType">Start from</label><select id="newPageType"><option value="">A blank page (one text section)</option>
+      <optgroup label="Copy the layout of a page">${content.pages.map(p => `<option value="page-${esc(p.slug)}">${esc(p.title)}</option>`).join("")}</optgroup></select></div>${act("pg-add", "Add page", "", "primary")}`,
+  editors: () => `<div class="field"><label for="newEditorName">Name (shown here and in the site's history)</label><input id="newEditorName" autocomplete="off" maxlength="60" placeholder="e.g. Sam"></div>
+    <div class="field"><label for="newEditorEmail">Google account email (not stored)</label><input id="newEditorEmail" type="email" autocomplete="off" placeholder="name@gmail.com"></div>
+    <label class="row" for="newEditorAdmin"><input id="newEditorAdmin" type="checkbox" style="width:auto"> Admin</label>${act("ed-add", "Add editor", "", "primary")}`
+};
+
+const TABS = { page: "This page", pages: "Pages", events: "Events", chrome: "Menu & Footer", club: "Club", look: "Look", layout: "Layout" };
+const tabsShown = () => editorsState ? { ...TABS, editors: "Editors" } : TABS;
+const EDITORS = {
+  page() {
+    const pi = content.pages.findIndex(p => p.slug === currentSlug()); const p = content.pages[pi];
+    if (!p) return "<p>No page selected.</p>";
+    return `<p class="hint">Tip: with the editor open you can also click any outlined text on the page and type.</p>
+      ${f(`pages.${pi}.title`, "Page title")}${pageSettings(`pages.${pi}`)}
+      <p class="label">Sections</p>${sectionsEditor(`pages.${pi}.sections`)}`;
+  },
+  events() {
+    const seg = `<div class="seg" role="group">${act("cal-view", "List", 'data-v="list"' + (evView !== "calendar" ? ' aria-pressed="true"' : ""))}${act("cal-view", "Calendar", 'data-v="calendar"' + (evView === "calendar" ? ' aria-pressed="true"' : ""))}</div>`;
+    if (evView === "edit" && content.events[evEdit]) return eventForm(evEdit);
+    if (evView === "calendar") return seg + calendarHtml();
+    const rows = list => list.map(({ e, i }) => `<div class="ev-row" style="--c:${EVENT_TYPES[e.type].color}"><span class="ev-bar"></span><div class="ev-text"><b>${esc(e.name || "Untitled")}</b><span>${esc(typeName(e.type))} · ${esc(eventSummary(e))}</span></div>${act("cal-edit", "Edit", `data-i="${i}"`)}</div>`).join("");
+    const all = content.events.map((e, i) => ({ e, i })), up = all.filter(({ e }) => eventEnd(e) >= TODAY).sort((a, b) => a.e.start < b.e.start ? -1 : 1), past = all.filter(({ e }) => eventEnd(e) < TODAY).sort((a, b) => a.e.start < b.e.start ? 1 : -1);
+    return `${seg}<p class="label" style="margin-top:.4rem">Add</p><div class="ev-tiles">${Object.entries(EVENT_TYPES).map(([k, t]) => `<button type="button" class="ev-tile" data-act="ev-new" data-type="${k}" style="--c:${t.color}"><span class="ev-ic">${typeIcon(k)}</span><span><b>${esc(typeName(k))}</b><span>${t.hint}</span></span></button>`).join("")}</div>
+      <p class="label">Coming up</p>${rows(up) || `<p class="hint">Nothing coming up.</p>`}
+      ${past.length ? `<details class="card"><summary>Past (${past.length})</summary>${rows(past)}</details>` : ""}`;
+  },
+  pages() {
+    return `<p class="hint">The menu shows pages in this order. Hidden pages stay reachable by link.</p>
+      ${content.pages.map((p, i) => `<div class="page-row drag" ${dragItem("pg", i)}><div class="row" style="flex-wrap:nowrap">${GRIP}<div><div class="name">${esc(p.title)}</div><div class="kind">#${esc(p.slug)}${p.nav ? "" : " · hidden from menu"}</div></div></div>
+        <div class="row">${act("pg-nav", p.nav ? "Hide" : "Show", `data-i="${i}"`)}${act("pg-go", "Edit", `data-i="${i}"`)}${act("pg-del", "Remove", `data-i="${i}"`, "danger")}</div></div>`).join("")}`;
+  },
+  layout() {
+    return `<div class="card"><p class="label">Menu</p><p class="hint">Where the page menu goes on each kind of screen. Try each with View (top of this panel), turning the device.</p>
+      ${Object.entries(SCREENS).map(([k, [l]]) => sel(`site.layout.menu.${k}`, l, MENU_STYLES)).join("")}</div>`;
+  },
+  look() {
+    const t = content.site.theme, T = "site.theme.";
+    const color = (path, label) => { const id = fid(path);
+      return `<div class="field"><label for="${id}">${label}</label><input id="${id}" class="swatch" type="color" data-bind="${path}" value="${esc(getPath(path))}"></div>`; };
+    const fonts = Object.fromEntries(Object.entries(FONT_LIST).map(([n, [k]]) => [n, `${n} (${k})`]));
+    const palette = mode => `<div class="row">${Object.entries(COLOR_NAMES).map(([k, l]) => color(`${T}${mode}.${k}`, l)).join("")}</div>`;
+    return `<div class="card"><p class="label">Accent colors</p><div class="row">${color(T + "accent", "Accent (buttons, the house's center)")}${color(T + "second", "Second color (dates, the rings)")}</div>
+        <p class="hint">Dark mode lightens both automatically so they stay readable.</p></div>
+      <div class="card"><p class="label">Light colors</p>${palette("light")}</div>
+      <div class="card"><p class="label">Dark mode</p>${sel(T + "darkMode", "When", { auto: "Follow the device's setting", light: "Never (always light)", dark: "Always dark" })}
+        ${t.darkMode === "light" ? "" : `<p class="label">Dark colors</p>${palette("dark")}`}</div>
+      <div class="card"><p class="label">Fonts</p>${sel(T + "fonts.headings", "Headings", fonts)}${sel(T + "fonts.body", "Text", fonts)}${sel(T + "fonts.numbers", "Times and prices", fonts)}
+        ${sel(T + "textSize", "Text size", { 85: "Smaller", 92: "Small", 100: "Normal", 110: "Large", 120: "Larger" })}</div>
+      <div class="card"><p class="label">Shape</p>${sel(T + "corners", "Corners", { 0: "Square", 3: "Slightly rounded", 6: "Rounded", 10: "More rounded", 16: "Round" })}</div>
+      <div class="card"><p class="label">Start over</p><p class="hint">Puts every color, font and size back to the club's original look (the logo stays).</p>${act("theme-reset", "Reset the look")}</div>`;
+  },
+  chrome() {
+    return `<div class="card"><p class="label">Menu</p>${headerFields(TABS.chrome)}</div><div class="card"><p class="label">Footer</p>${footerFields(TABS.chrome)}</div>`;
+  },
+  club() {
+    return `<div class="card"><p class="label">Email</p>${f("site.email", "The club's email (the contact form's messages go to it)", "email")}${also("email", "Club")}</div>
+      <div class="card"><p class="label">Words around events</p>${wordFields(["types", "timeTba", "titles", "noIce"], "Club")}</div>`;
+  },
+  editors() {
+    const s = editorsState;
+    return `<p class="hint">Each editor signs in with the Google account of the email they were added with. The list is public in the site's repository, so it keeps only names: emails are turned into a code that can't be read back. Admins can also change this list; at least one admin must remain${s.firstAdmin ? " (the first admin, set up with the save service, always is one)" : ""}.</p>
+      ${s.list.length ? "" : `<p class="hint">No editors added yet.</p>`}
+      ${s.list.map((x, i) => `<div class="page-row"><div><div class="name">${esc(x.name)}</div><div class="kind">${x.admin ? "Admin" : "Editor"}${x.id === session.id ? " · you" : ""}${x.email ? " · added, not saved yet" : ""}</div></div>
+        <div class="row"><label class="row"><input type="checkbox" data-ed-admin="${i}" style="width:auto"${x.admin ? " checked" : ""}> Admin</label>${act("ed-del", "Remove", `data-i="${i}" aria-label="Remove ${esc(x.name)}"`, "danger")}</div></div>`).join("")}
+      ${editorsMsg ? `<p class="ph-note" role="alert">${esc(editorsMsg)}</p>` : ""}
+      <div>${act("ed-save", "Save editors list", s.dirty && !busy ? "" : "disabled", "primary")}</div>`;
+  }
+};
+let editorsMsg = "";
+let evView = "list", evEdit = -1, evBack = "list", calMonth = TODAY.slice(0, 7), calDay = TODAY;
+let viewChanged = false;
+function eventForm(i, inline) {
+  const e = content.events[i], t = EVENT_TYPES[e.type], P = `events.${i}.`, row = (...x) => `<div class="row">${x.join("")}</div>`;
+  const drawsPath = P + "draws";
+  let body = f(P + "name", "Name");
+  if (e.type === "league") {
+    const day = parseDate(e.start)?.getDay();
+    body += `<div class="field"><label>Night</label><div class="seg">${DAYS.map((d, n) => act("ev-night", d, `data-i="${i}" data-n="${n}"` + (n === day ? ' aria-pressed="true"' : ""))).join("")}</div></div>` +
+      row(f(P + "start", "First week", "date"), f(P + "weeks", "Weeks", "number", 'min="1" max="52"')) +
+      `<p class="label">Draws each night</p>` + e.draws.map((d, k) => itemRow("draw", k, drawsPath, f(`${drawsPath}.${k}.from`, "Starts", "time") + f(`${drawsPath}.${k}.to`, "Ends", "time") + f(`${drawsPath}.${k}.note`, "Note (optional)"), "draw-del", "Delete draw")).join("") +
+      `<div>${act("draw-add", "Add a draw", `data-path="${drawsPath}" data-i="${i}"`)}</div>` +
+      row(f(P + "where", "Where"), f(P + "fee", "Fee")) + f(P + "link", "Sign-up link (optional)", "url") + f(P + "body", "About it (its card)", "textarea", 'style="min-height:5rem"') +
+      `<p class="label">The weeks</p><p class="hint">Change the league and every week follows. Switch one week to No ice, or give it a note, and only that week changes.</p>` +
+      Array.from({ length: Math.min(+e.weeks || 0, 52) }, (_, w) => { const date = addDays(e.start, 7 * w), ch = (e.changes || {})[date] || {};
+        return `<div class="week${ch.off ? " off" : ""}"><span class="week-date">${esc(fmtDate(date, true))}</span><span class="week-times">${ch.off ? esc(words().noIce) : esc(e.draws.map(d => slotTime(d.from, d.to)).join(" · ") || "No draws")}</span>
+          ${act("ev-week", ch.off ? "Put back on" : "No ice", `data-i="${i}" data-date="${date}"`)}${f(`${P}changes.${date}.note`, "Note for this week")}</div>`; }).join("");
+  } else if (e.type === "bonspiel") {
+    body += row(f(P + "start", "Starts", "date"), f(P + "end", "Ends", "date")) + row(f(P + "fee", "Entry fee"), f(P + "teams", "Teams at most", "number", 'min="1"')) +
+      row(f(P + "link", "Registration link", "url"), f(P + "closes", "Registration closes", "date")) +
+      `<p class="label">Draws</p><p class="hint">None yet: the schedule shows each day as "Time TBA".</p>` +
+      e.draws.map((d, k) => itemRow("draw", k, drawsPath, f(`${drawsPath}.${k}.date`, "Day", "date") + f(`${drawsPath}.${k}.from`, "Starts", "time") + f(`${drawsPath}.${k}.label`, "Name"), "draw-del", "Delete draw")).join("") +
+      `<div>${act("draw-add", "Add a draw", `data-path="${drawsPath}" data-i="${i}"`)}</div>` +
+      f(P + "where", "Where") + f(P + "note", "Note on the schedule (optional)") + f(P + "time", "Times as text (optional, shown on its card)") + f(P + "body", "About it (its card)", "textarea", 'style="min-height:5rem"');
+  } else {
+    body += row(f(P + "start", "Date", "date"), f(P + "from", "Starts", "time"), f(P + "to", "Ends", "time")) + f(P + "where", "Where");
+    if (e.type === "learn") body += row(f(P + "spots", "Spots", "number", 'min="1"'), f(P + "fee", "Fee")) + f(P + "link", "Sign-up link", "url");
+    if (e.type === "other") body += row(f(P + "fee", "Fee (optional)"), f(P + "link", "Link (optional)", "url"));
+    if (e.type === "rental") body += f(P + "showName", "Show its name on the schedule (otherwise \"Booked\")", "checkbox");
+    body += f(P + "note", "Note on the schedule (optional)");
+    if (t.card) body += f(P + "body", "About it (its card)", "textarea", 'style="min-height:5rem"');
+  }
+  return `<div class="row">${inline ? "" : act("cal-view", "‹ Back", `data-v="${evBack}"`)}<span class="ev-head" style="--c:${t.color}"><span class="ev-ic">${typeIcon(e.type, 18)}</span>${esc(typeName(e.type))}</span></div>
+    ${body}<div>${act("ev-del", "Delete this " + esc(typeName(e.type).toLowerCase()), `data-i="${i}"`, "danger")}</div>`;
+}
+function calendarHtml() {
+  const first = parseDate(calMonth + "-01"), occ = occurrences(), byDay = {};
+  for (const o of occ) (byDay[o.date] ||= []).push(o);
+  const startCell = addDays(isoDate(first), -first.getDay()), cells = [];
+  for (let n = 0; n < 42; n++) { const d = addDays(startCell, n); if (n >= 35 && d.slice(0, 7) !== calMonth) break; cells.push(d); }
+  const grid = cells.map(d => { const list = byDay[d] || [], out = d.slice(0, 7) !== calMonth;
+    return `<button type="button" class="cal-day${out ? " out" : ""}${d === calDay ? " sel" : ""}${d === TODAY ? " today" : ""}" data-act="cal-day" data-date="${d}"><span class="cal-n">${+d.slice(8)}</span>${list.slice(0, 3).map(o => `<span class="cal-bar${o.off ? " off" : ""}" style="--c:${EVENT_TYPES[o.type].color}"></span>`).join("")}${list.length > 3 ? `<span class="cal-more">+${list.length - 3}</span>` : ""}</button>`; }).join("");
+  const day = byDay[calDay] || [];
+  const dayRows = day.map(o => { const e = content.events[o.i];
+    return `<div class="ev-row" style="--c:${EVENT_TYPES[o.type].color}"><span class="ev-bar"></span><div class="ev-text"><b${o.off ? ' style="text-decoration:line-through"' : ""}>${esc(o.title)}</b><span>${esc(o.off ? words().noIce : slotTime(o.from, o.to))}${o.where && !o.off ? " · " + esc(o.where) : ""}</span></div>
+      <div class="row" style="flex-wrap:nowrap">${e.type === "league" ? act("ev-week", o.off ? "Put back on" : "No ice", `data-i="${o.i}" data-date="${o.date}"`) : ""}${act("cal-edit", e.type === "league" ? "Edit league" : "Edit", `data-i="${o.i}"`)}</div></div>`; }).join("");
+  return `<div class="row" style="flex-wrap:nowrap">${act("cal-prev", "‹", 'aria-label="Previous month"')}<strong class="cal-month">${MONTHS[first.getMonth()]} ${first.getFullYear()}</strong>${act("cal-next", "›", 'aria-label="Next month"')}</div>
+    <div class="cal-grid">${DAYS.map(d => `<span class="cal-wd">${d[0]}</span>`).join("")}${grid}</div>
+    <div class="cal-key">${Object.entries(EVENT_TYPES).map(([k, t]) => `<span><i style="--c:${t.color}"></i>${esc(typeName(k))}</span>`).join("")}</div>
+    <p class="label">${esc(fmtDate(calDay, true))}</p>${dayRows || `<p class="hint">Nothing on this day.</p>`}
+    <p class="label">Add on this day</p><div class="row">${Object.entries(EVENT_TYPES).map(([k, t]) => act("ev-new", esc(typeName(k)), `data-type="${k}" data-date="${calDay}"`)).join("")}</div>`;
+}
+function noticeHtml() {
+  if (conflict) return `<div class="confirm" role="alert"><strong>Someone else saved the editors list after you opened the editor.</strong>
+      <span>Your save was refused so their changes aren't overwritten. Load the latest list and make your changes again.</span>
+      <div class="row">${act("reload", "Load the latest list", "", "primary")}</div></div>`;
+  if (pendingDiscard) return `<div class="confirm"><strong>Discard your unsaved changes?</strong><span>The editor loads the latest saved version of the site.</span>
+      <div class="row">${act("discard-yes", "Discard", "", "primary")}${act("discard-no", "Keep editing")}</div></div>`;
+  if (merging) return mergeHtml();
+  if (staleDraft) return `<div class="confirm" role="alert"><strong>This browser kept changes you hadn't saved, and the site has changed since.</strong>
+      <span>They're merged with the newer version once the version they were made on is read from GitHub, which didn't work just now.</span>
+      <div class="row">${act("draft-retry", "Try again", "", "primary")}${act("draft-drop", "Discard them", "", "danger")}</div></div>`;
+  return "";
+}
+const FIELD_NAMES = { site: "Club details", pages: "Pages", news: "News", events: "Events", rates: "Rates", minutes: "Minutes", press: "In the news links",
+  schedule: "Schedule", social: "Social links", theme: "Look", layout: "Layout", words: "Event words", venue: "Venue", buttons: "Buttons",
+  galleries: "Galleries", photos: "Photos", draws: "Draws", weeks: "Weeks", changes: "Week changes", label: "Small heading", heading: "Heading",
+  body: "Text", title: "Title", slug: "Address", nav: "In the menu", show: "Shown", width: "Width", card: "On a card", size: "Heading size",
+  align: "Alignment", link: "Link", url: "Web address", image: "Image", caption: "Caption", imagePlace: "Image place", tab: "Tab name",
+  donateUrl: "Donate link", donateLabel: "Donate link's name", logoText: "Logo text", name: "Name", start: "Start", from: "From", to: "To",
+  end: "End", where: "Where", note: "Note", notes: "Notes", fee: "Fee", spots: "Spots", closes: "Sign-up closes", date: "Date", author: "Author",
+  item: "Item", price: "Price", source: "Source", count: "How many", more: "More link", moreLink: "More link goes to" };
+const fieldName = k => FIELD_NAMES[k] || (k.charAt(0).toUpperCase() + k.slice(1).replace(/([A-Z])/g, " $1").toLowerCase());
+const itemName = x => x && typeof x === "object" ? x.title || x.name || x.heading || x.label || x.tab || x.item || x.caption || "" : String(x ?? "");
+function whereWords(at) {
+  const out = [];
+  at.forEach((st, n) => {
+    if (typeof st === "string") { if (typeof at[n + 1] !== "object") out.push(fieldName(st)); return; }
+    const list = at[n - 1], x = st.item, nm = itemName(x);
+    if (list === "pages") out.push(`Page "${nm || x.slug}"`);
+    else if (list === "sections") out.push(`Section ${st.i + 1}, ${SECTION_TYPES[x.type]?.name || "section"}${x.heading ? ` "${x.heading}"` : ""}`);
+    else out.push(`${fieldName(list)}: ${nm ? `"${nm}"` : "item " + (st.i + 1)}`);
+  });
+  return out.join(" › ");
+}
+function valueWords(v, kind) {
+  if (v === undefined) return kind === "value" ? "(removed)" : "(deleted)";
+  if (Array.isArray(v)) return `${v.length} item${v.length === 1 ? "" : "s"}${v.length ? ": " + v.map(x => itemName(x) || "(untitled)").join(", ") : ""}`;
+  if (v && typeof v === "object") return (kind === "item" ? "Kept, edited: " : "") + (itemName(v) || "(changed)");
+  return v === "" ? "(empty)" : typeof v === "boolean" ? (v ? "Yes" : "No") : String(v);
+}
+function mergeHtml() {
+  const g = merging, them = g.name ? g.name + "'s" : "The saved version", who = g.name || "Someone";
+  const todo = g.conflicts.filter(c => !g.choices[c.id]).length;
+  const rows = g.conflicts.map((c, n) => {
+    const ch = g.choices[c.id] || {}, words = [c.mine, c.theirs].some(v => typeof v === "string") && ![c.mine, c.theirs].some(v => v && typeof v === "object");
+    const opt = (pick, label, v) => `<label class="pick"><input type="radio" name="mg${n}" data-merge="${n}" value="${pick}"${ch.pick === pick ? " checked" : ""}><span><b>${label}</b>${v === null ? "" : `<span class="val">${esc(valueWords(v, c.kind))}</span>`}</span></label>`;
+    return `<fieldset class="clash"><legend>${esc(whereWords(c.at))}</legend>${opt("mine", "Keep yours", c.mine)}${opt("theirs", "Take " + (g.name ? them : "the saved version"), c.theirs)}${words ? opt("text", "Edit the text", null) + (ch.pick === "text" ? `<textarea data-merge-text="${n}" aria-label="The text to keep">${esc(ch.text)}</textarea>` : "") : ""}</fieldset>`;
+  }).join("");
+  return `<div class="confirm merge" role="alert"><strong>${esc(who)} saved changes while you were editing.</strong>
+    <span>Everything else is merged. ${g.conflicts.length === 1 ? "This was" : `These ${g.conflicts.length} were`} changed by both of you: pick what to keep${g.then === "save" ? ", then Save" : ""}.</span>
+    ${rows}<div class="row">${act("merge-apply", g.then === "save" ? "Save" : "Use these", todo ? "disabled" : "", "primary")}${act("discard", "Discard my changes", "", "danger")}</div></div>`;
+}
+function signInHtml() {
+  if (!EDITING_SET_UP) return `<p>Editing isn't switched on yet.</p>`;
+  if (busy) return `<p>Signing in...</p>`;
+  return `<p>Sign in with the Google account the club added as an editor. Each Save is published to the site (it shows in a minute or two) and recorded with your name.</p>
+    <div id="gsiButton" style="min-height:44px"></div>
+    ${signInError ? `<p class="ph-note" role="alert">${esc(signInError)}</p>` : ""}
+    ${readDraft() ? `<p class="hint">This browser is keeping changes you haven't saved yet; sign in to save them.</p>` : ""}`;
+}
+function updateFoot() {
+  const st = document.getElementById("saveStatus"); if (st) st.textContent = saveStatus;
+  for (const b of document.querySelectorAll('[data-act="save"], [data-act="discard"]')) b.disabled = !dirty || busy || !!conflict || (!!merging && b.dataset.act === "save");
+  for (const [a, st] of [["undo", undoStack], ["redo", redoStack]]) for (const b of document.querySelectorAll(`[data-act="${a}"]`)) b.disabled = !st.length || busy;
+}
+const openItem = { news: -1 };
+function renderDrawer() {
+  const d = document.getElementById("drawer");
+  const scroll = viewChanged ? 0 : d.querySelector(".drawer-body")?.scrollTop || 0;
+  viewChanged = false;
+  const top = `<div class="drawer-top"><strong>Edit site${session ? `<span class="who">${esc(session.name)}${session.admin ? " · admin" : ""}</span>` : ""}</strong><select id="viewSize" aria-label="View the site as">${Object.entries(VIEW_SIZES).map(([k, l]) => `<option value="${k}"${k === viewSize ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>${turnable() ? `<select id="viewTurn" aria-label="Turn the device"><option value="">Portrait</option><option value="1"${viewLandscape ? " selected" : ""}>Landscape</option></select>` : ""}${session ? act("onpage-on", "On page", 'title="Edit on the page itself"', "phone-only") : ""}${act("close", "Close", `aria-label="Close the editor"`)}</div>`;
+  if (!session) {
+    d.innerHTML = top + `<div class="drawer-body" style="grid-row:3">${signInHtml()}</div>`;
+    if (EDITING_SET_UP && !busy) showSignInButton();
+    return;
+  }
+  if (!tabsShown()[tab]) tab = "page";
+  idsUsed.clear();
+  const off = dirty && !busy && !conflict ? "" : " disabled";
+  const saveOff = merging ? " disabled" : off;
+  d.innerHTML = top + `<div class="tabs" role="tablist">${Object.entries(tabsShown()).map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${tab === k}">${l}</button>`).join("")}</div>
+    <div class="drawer-body" role="tabpanel">${noticeHtml()}${EDITORS[tab]()}</div>
+    ${ADD[tab] && ADD[tab]() ? `<div class="drawer-add">${ADD[tab]()}</div>` : ""}
+    <div class="drawer-foot"><span class="status" id="saveStatus" aria-live="polite">${esc(saveStatus)}</span>
+      ${act("undo", UNDO_ICON, 'id="undoBtn" title="Undo" aria-label="Undo"' + (undoStack.length && !busy ? "" : " disabled"))}${act("redo", REDO_ICON, 'id="redoBtn" title="Redo" aria-label="Redo"' + (redoStack.length && !busy ? "" : " disabled"))}
+      ${act("save", "Save", 'id="saveBtn"' + saveOff, "primary")}${act("discard", "Discard changes", 'id="discardBtn"' + off, "danger")}${act("signout", "Sign out")}</div>`;
+  d.querySelector(".drawer-body").scrollTop = scroll;
+}
+let onPage = false;
+function setOnPage(on) {
+  onPage = on; document.body.classList.toggle("on-page", on);
+  const bar = document.getElementById("pageBar"); bar.hidden = !on;
+  if (on) { bar.innerHTML = act("undo", UNDO_ICON, 'title="Undo" aria-label="Undo"') + act("redo", REDO_ICON, 'title="Redo" aria-label="Redo"') + act("save", "Save", "", "primary") + act("onpage-off", "Panel", 'title="Back to the editor panel"'); updateFoot(); }
+}
+document.getElementById("pageBar").addEventListener("click", e => { const b = e.target.closest("[data-act]"); if (b && !b.disabled) runAct(b); });
+function setEditing(on) {
+  editing = on; document.body.classList.toggle("editing", on);
+  if (!on && onPage) setOnPage(false);
+  if (!on && viewSize) setView("");
+  document.getElementById("drawer").hidden = !on;
+  document.getElementById("editToggle").textContent = on ? "Close editor" : "Edit site";
+  let t = ""; try { t = sessionStorage.getItem(TOKEN_KEY) || ""; } catch (e) {}
+  if (on && !session && !busy && EDITING_SET_UP && t && tokenExpiry(t) > Date.now() + 60_000) { startSession(t); return; }
+  renderAll();
+}
+
+function syncFields(path, from) {
+  for (const el of drawer.querySelectorAll(`[data-bind="${path}"]`)) if (el !== from) { if (el.type === "checkbox") el.checked = !!getPath(path); else el.value = getPath(path) ?? ""; }
+}
+let renderTimer = 0;
+const softRender = () => { clearTimeout(renderTimer); renderTimer = setTimeout(() => { renderChrome(); renderMain(); }, 150); };
+const drawer = document.getElementById("drawer");
+drawer.addEventListener("input", e => {
+  if (e.target.dataset.merge != null) {
+    const c = merging.conflicts[+e.target.dataset.merge];
+    merging.choices[c.id] = { pick: e.target.value, text: typeof c.mine === "string" ? c.mine : typeof c.theirs === "string" ? c.theirs : "" };
+    renderDrawer(); return;
+  }
+  if (e.target.dataset.mergeText != null) { merging.choices[merging.conflicts[+e.target.dataset.mergeText].id].text = e.target.value; return; }
+  if (e.target.dataset.edAdmin != null) {
+    const i = +e.target.dataset.edAdmin, x = editorsState.list[i];
+    if (!e.target.checked && lastAdmin(i)) editorsMsg = "At least one editor must stay an admin.";
+    else { x.admin = e.target.checked; editorsState.dirty = true; editorsMsg = ""; }
+    renderDrawer(); return;
+  }
+  const path = e.target.dataset.bind; if (!path) return;
+  remember(path); setPath(path, e.target.type === "checkbox" ? e.target.checked : e.target.value);
+  syncFields(path, e.target); markDirty(); softRender();
+});
+drawer.addEventListener("change", e => { if (e.target.id === "viewSize" || e.target.id === "viewTurn") { if (e.target.id === "viewTurn") viewLandscape = !!e.target.value; setView(e.target.id === "viewSize" ? e.target.value : viewSize); renderDrawer(); return; }  if (e.target.dataset.bind && (/\.(darkMode|showTitle|background)$/.test(e.target.dataset.bind) || /^events\./.test(e.target.dataset.bind))) renderDrawer(); });
+drawer.addEventListener("toggle", e => {
+  if (e.target.matches?.("details.evd")) { const x = content.events[+e.target.dataset.ev]; if (x && e.target.open !== openEvents.has(x)) { e.target.open ? openEvents.add(x) : openEvents.delete(x); if (e.target.open) renderDrawer(); } return; }
+  if (e.target.matches?.("details.sec")) { const x = getPath(e.target.dataset.path)[+e.target.dataset.i]; if (x) e.target.open ? openSections.add(x) : openSections.delete(x); return; } const s = e.target.querySelector("[data-bind]"); if (e.target.open && s) { const [k, i] = s.dataset.bind.split("."); if (k in openItem) openItem[k] = +i; } }, true);
+document.getElementById("main").addEventListener("input", e => {
+  const el = e.target.closest("[data-edit]"); if (!el) return;
+  const path = el.dataset.edit; remember(path); setPath(path, el.innerText.replace(/\n+$/, "")); markDirty();
+  syncFields(path);
+  if (path.startsWith("site.") || /^pages\.\d+\.title$/.test(path)) renderChrome();
+});
+document.getElementById("main").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.closest("[data-edit]") && !/\.(about|intro|body)$/.test(e.target.closest("[data-edit]").dataset.edit)) { e.preventDefault(); e.target.blur(); } });
+document.getElementById("main").addEventListener("focusout", e => { if (e.target.closest && e.target.closest("[data-edit]")) setTimeout(() => { if (!document.activeElement.closest?.("#main [data-edit]")) renderMain(); }, 0); });
+document.getElementById("main").addEventListener("click", e => {
+  const fb = e.target.closest("[data-filter]"); if (fb) { scheduleFilter = fb.dataset.filter; renderMain(); return; }
+  const gt = e.target.closest("[data-gtab]"); if (gt) { const x = getPath(gt.dataset.gtab); if (x) galleryTab.set(x, +gt.dataset.g); renderMain(); return; }
+  const pt = e.target.closest("[data-ptab]"); if (pt) { history.replaceState(null, "", "#" + currentSlug() + "/" + pt.dataset.ptab); renderMain(); return; }
+  if (canEdit() && e.target.closest("[data-edit]") && e.target.closest("a")) e.preventDefault();
+  const b = e.target.closest("[data-act][data-sec]");
+  if (b && canEdit()) runAct(b);
+});
+document.addEventListener("submit", e => {
+  if (e.target.id !== "contactForm") return; e.preventDefault();
+  const ok = document.getElementById("cName").value.trim() && /\S+@\S+\.\S+/.test(document.getElementById("cEmail").value);
+  if (!ok) { document.getElementById("contactResult").textContent = getPath(e.target.dataset.path + ".invalid"); return; }
+  const v = id => document.getElementById(id).value.trim();
+  location.href = "mailto:" + content.site.email + "?subject=" + encodeURIComponent(v("cSubject") || "Message from the website") + "&body=" + encodeURIComponent(v("cMsg").replace(/\r?\n/g, "\r\n") + "\r\n\r\n" + v("cName") + "\r\n" + v("cEmail"));
+  document.getElementById("contactResult").textContent = "Your email app should open with your message ready to send. If it doesn't, email " + content.site.email + ".";
+});
+document.getElementById("editToggle").addEventListener("click", () => { if (content) setEditing(!editing); });
+document.getElementById("tabbar").addEventListener("click", e => { if (e.target.closest("#moreBtn")) setMore(!moreOpen); else if (moreOpen) setMore(false); });
+document.getElementById("more").addEventListener("click", e => { if (e.target.closest("[data-more-close], a")) setMore(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && moreOpen) setMore(false); if (e.key === "Escape") setMenu(false); });
+function setMenu(open) { document.body.classList.toggle("menu-open", open); document.getElementById("menuBtn").setAttribute("aria-expanded", open); }
+document.getElementById("menuBtn").addEventListener("click", () => setMenu(!document.body.classList.contains("menu-open")));
+document.getElementById("menuBack").addEventListener("click", () => setMenu(false));
+window.addEventListener("hashchange", () => { setMenu(false); if (!content) return; if (viewSize) sendPreview(true); moreOpen = false; renderChrome(); renderMain(); if (editing && tab === "page") renderDrawer(); scrollToItem(); });
+function scrollToItem() { const it = location.hash.slice(1).split("/")[2], el = it && document.getElementById(it);
+  if (el) el.scrollIntoView({ block: "start" }); else window.scrollTo(0, 0); }
+
+const move = (arr, i, d) => { const j = i + d; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; };
+const MOVES = { s: (b) => getPath(b.dataset.path), btn: (b) => getPath(b.dataset.path), draw: (b) => getPath(b.dataset.path), press: () => content.press, pg: () => content.pages, rate: () => content.rates, min: () => content.minutes, soc: () => content.site.social, gal: (b) => getPath(b.dataset.path), photo: (b) => getPath(b.dataset.path) };
+const curPage = () => content.pages.find(p => p.slug === currentSlug());
+const slugify = s => (s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "page");
+const ACTIONS = {
+  close: () => setEditing(false),
+  "onpage-on": () => { setOnPage(true); return "keep"; }, "onpage-off": () => { setOnPage(false); renderDrawer(); return "keep"; },
+  undo: () => { stepHistory(undoStack, redoStack); return "keep"; }, redo: () => { stepHistory(redoStack, undoStack); return "keep"; },
+  "s-add": (i, b) => { const base = b.dataset.path; const x = newSection(document.getElementById(b.dataset.from).value); openSections.add(x); getPath(base).unshift(x); addedPath = base + ".0"; },
+  "s-del": (i, b) => getPath(b.dataset.path).splice(i, 1),
+  "btn-add": (i, b) => { const a = getPath(b.dataset.path); a.push({ label: "New button", link: "#home" }); addedPath = b.dataset.path + "." + (a.length - 1); },
+  "btn-del": (i, b) => getPath(b.dataset.path).splice(i, 1),
+  "gal-add": (i, b) => { const a = getPath(b.dataset.path); a.push({ tab: "New gallery", body: "", photos: [] }); addedPath = b.dataset.path + "." + (a.length - 1); },
+  "gal-del": (i, b) => getPath(b.dataset.path).splice(i, 1),
+  "photo-del": (i, b) => getPath(b.dataset.path).splice(i, 1),
+  "press-add": () => content.press.unshift({ title: "New link", source: "", url: "https://" }),
+  "press-del": i => content.press.splice(i, 1),
+  "pg-nav": i => { content.pages[i].nav = !content.pages[i].nav; },
+  "pg-go": i => { tab = "page"; location.hash = content.pages[i].slug; },
+  "pg-del": i => { if (content.pages.length > 1) content.pages.splice(i, 1); },
+  "pg-add": () => {
+    const title = document.getElementById("newPageTitle").value.trim() || "New page";
+    let slug = slugify(title), n = 2; while (content.pages.some(p => p.slug === slug)) slug = slugify(title) + "-" + n++;
+    const v = document.getElementById("newPageType").value, from = content.pages.find(p => "page-" + p.slug === v);
+    content.pages.push({ slug, type: "page", title, nav: true, icon: from?.icon || "text", showTitle: from ? from.showTitle : true,
+      intro: from?.intro || "", sections: from ? clone(from.sections) : [newSection("text")] });
+    tab = "page"; location.hash = slug;
+  },
+  "news-add": () => { content.news.push({ title: "New post", date: TODAY, author: "", image: "", body: "" }); openItem.news = content.news.length - 1; addedPath = "news." + openItem.news; },
+  "news-del": i => { content.news.splice(i, 1); openItem.news = -1; },
+  "cal-view": (i, b) => { evView = b.dataset.v; viewChanged = true; }, "cal-picker": () => {},
+  "cal-edit": i => { evBack = evView === "calendar" ? "calendar" : "list"; evEdit = i; evView = "edit"; viewChanged = true; },
+  "cal-day": (i, b) => { calDay = b.dataset.date; if (calDay.slice(0, 7) !== calMonth) calMonth = calDay.slice(0, 7); },
+  "cal-prev": () => { calMonth = addDays(calMonth + "-01", -1).slice(0, 7); }, "cal-next": () => { calMonth = addDays(calMonth + "-28", 7).slice(0, 7); },
+  "ev-new": (i, b) => { const type = b.dataset.type; content.events.push({ type, where: content.site.venue.name, ...NEW_EVENT[type](b.dataset.date || TODAY) });
+    const n = content.events.length - 1;
+    if (tab === "page" && pageEvents().has(n)) { openEvents.add(content.events[n]); addedPath = "events." + n; return; }
+    evBack = evView === "calendar" ? "calendar" : "list"; evEdit = content.events.length - 1; evView = "edit"; tab = "events"; viewChanged = true; },
+  "ev-del": i => { content.events.splice(i, 1); if (tab === "events") { evView = evBack; evEdit = -1; viewChanged = true; } },
+  "ev-night": (i, b) => { const e = content.events[i], d = parseDate(e.start); if (!d) return; const shift = (+b.dataset.n - d.getDay() + 7) % 7;
+    e.start = addDays(e.start, shift); e.changes = Object.fromEntries(Object.entries(e.changes || {}).map(([k, v]) => [addDays(k, shift), v])); },
+  "ev-week": (i, b) => { const e = content.events[i]; const c = (e.changes ||= {})[b.dataset.date] ||= {}; c.off = !c.off; },
+  "draw-add": (i, b) => { const a = getPath(b.dataset.path), e = content.events[i];
+    a.push(e.type === "bonspiel" ? { date: a.length ? a[a.length - 1].date : e.start, from: "09:00", label: "Draw " + (a.length + 1) } : { from: "20:45", to: "22:45", note: "" }); addedPath = b.dataset.path + "." + (a.length - 1); },
+  "draw-del": (i, b) => getPath(b.dataset.path).splice(i, 1),
+  "soc-add": () => { content.site.social.push({ label: "New link", url: "https://" }); addedPath = "site.social." + (content.site.social.length - 1); },
+  "soc-del": i => content.site.social.splice(i, 1),
+  "rate-add": () => { content.rates.push({ item: "New item", price: "", notes: "" }); addedPath = "rates." + (content.rates.length - 1); },
+  "rate-del": i => content.rates.splice(i, 1),
+  "min-add": () => { content.minutes.unshift({ label: "New minutes", date: TODAY, url: "https://" }); addedPath = "minutes.0"; },
+  "min-del": i => content.minutes.splice(i, 1),
+  save: () => { saveSite(); return "keep"; },
+  discard: () => { pendingDiscard = true; }, "discard-no": () => { pendingDiscard = false; },
+  "discard-yes": () => { pendingDiscard = false; reloadLatest(); return "keep"; },
+  reload: () => { reloadLatest(); return "keep"; },
+  "merge-apply": () => { mergeApply(); return "keep"; },
+  "draft-retry": () => { draftRetry(); return "keep"; },
+  "draft-drop": () => { staleDraft = null; clearDraft(); },
+  signout: () => {
+    writeDraft(); endSession(); dirty = false; signInError = "";
+    if (window.google) google.accounts.id.disableAutoSelect();
+    loadPublished().then(c => { content = c; renderAll(); }, () => {});
+  },
+  "img-up": (i, b) => {
+    const input = document.createElement("input"); input.type = "file"; input.accept = "image/*";
+    input.onchange = () => { if (input.files[0]) uploadImage(input.files[0], b.dataset.path); };
+    input.click(); return "keep";
+  },
+  "img-many": (i, b) => {
+    const input = document.createElement("input"); input.type = "file"; input.accept = "image/*"; input.multiple = true;
+    input.onchange = () => { if (input.files.length) uploadPhotos([...input.files], b.dataset.path); };
+    input.click(); return "keep";
+  },
+  "ed-add": () => {
+    const name = document.getElementById("newEditorName").value.trim(), email = document.getElementById("newEditorEmail").value.trim().toLowerCase();
+    if (!name) { editorsMsg = "Type the editor's name."; return; }
+    if (!/^[^@\s"<>]+@[^@\s"<>]+\.[^@\s"<>]+$/.test(email)) { editorsMsg = "Type the editor's Google account email."; return; }
+    if (editorsState.list.some(x => x.email === email)) { editorsMsg = email + " is already added."; return; }
+    editorsState.list.push({ name, email, admin: document.getElementById("newEditorAdmin").checked }); editorsState.dirty = true; editorsMsg = "";
+  },
+  "ed-del": i => {
+    const list = editorsState.list;
+    if (lastAdmin(i)) { editorsMsg = "At least one editor must stay an admin."; return; }
+    list.splice(i, 1); editorsState.dirty = true; editorsMsg = "";
+  },
+  "ed-save": () => { saveEditors(); return "keep"; }
+};
+
+drawer.addEventListener("click", e => {
+  const tb = e.target.closest("[data-tab]"); if (tb) { tab = tb.dataset.tab; pendingDiscard = false; renderDrawer(); return; }
+  const b = e.target.closest("[data-act]"); if (b && !b.disabled) runAct(b);
+});
+function runAct(b) {
+  if (b.dataset.sec) { const sec = getPath(b.dataset.sec); if (sec) openSections.add(sec); tab = "page"; if (onPage) setOnPage(false); }
+  const changes = /^(pg|sch|news|ev|rate|s|btn|min|draw|press|logo|theme|soc|gal|photo)-/.test(b.dataset.act) && b.dataset.act !== "pg-go";
+  if (changes) remember("");
+  const r = ACTIONS[b.dataset.act](b.dataset.i != null ? +b.dataset.i : undefined, b);
+  if (r === "keep") return;
+  if (changes) markDirty();
+  if (editing) renderAll();
+  if (b.dataset.act === "cal-picker") drawer.querySelector(`.ev-add[data-sec="${b.dataset.sec}"]`)?.scrollIntoView({ block: "center" });
+  if (addedPath) {
+    const el = drawer.querySelector(`.drawer-body [data-bind^="${addedPath}."]`)?.closest(".item, .card");
+    if (el) { if (el.tagName === "DETAILS") el.open = true; el.scrollIntoView({ block: el.offsetHeight > el.closest(".drawer-body").clientHeight * .7 ? "start" : "center" });  el.classList.add("just-added"); setTimeout(() => el.classList.remove("just-added"), 1600); }
+    addedPath = "";
+  }
+}
+let addedPath = "";
+drawer.addEventListener("click", e => { if (e.target.closest("[data-grip]")) e.preventDefault(); }, true);
+drawer.addEventListener("pointerdown", e => {
+  const grip = e.target.closest("[data-grip]"), item = grip?.closest("[data-move]"); if (!item || e.button > 0) return;
+  e.preventDefault();
+  const parent = item.parentElement, from = +item.dataset.i, body = drawer.querySelector(".drawer-body");
+  const sibs = () => [...parent.children].filter(c => c.dataset.move === item.dataset.move && c.dataset.path === item.dataset.path);
+  item.classList.add("dragging");
+  let lastY = e.clientY, scrollTimer = 0;
+  const place = () => {
+    for (const c of sibs()) { if (c === item) continue; const r = c.getBoundingClientRect();
+      if (lastY > r.top && lastY < r.bottom) { parent.insertBefore(item, lastY < r.top + r.height / 2 ? c : c.nextSibling); break; } }
+  };
+  const edge = () => { const r = body.getBoundingClientRect(), d = lastY < r.top + 40 ? -12 : lastY > r.bottom - 40 ? 12 : 0; if (d) { body.scrollTop += d; place(); } };
+  const move = ev => { lastY = ev.clientY; place(); };
+  const up = () => {
+    removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); clearInterval(scrollTimer);
+    item.classList.remove("dragging");
+    const to = sibs().indexOf(item);
+    if (to !== from) { remember(""); const a = MOVES[item.dataset.move](item); a.splice(to, 0, a.splice(from, 1)[0]); markDirty(); }
+    renderAll();
+  };
+  scrollTimer = setInterval(edge, 30);
+  addEventListener("pointermove", move); addEventListener("pointerup", up); addEventListener("pointercancel", up);
+});
+
+const PREVIEW = new URLSearchParams(location.search).has("preview");
+const VIEW_SIZES = { "": "View: editing", "375x667": "iPhone SE", "393x852": "iPhone 16", "430x932": "iPhone 16 Pro Max", "360x780": "Android phone",
+  "744x1133": "iPad mini", "820x1180": "iPad", "1366x900": "Laptop" };
+let viewSize = "", viewLandscape = false;
+const turnable = () => viewSize && viewSize !== "1366x900";
+const viewDims = () => { const [w, h] = viewSize.split("x").map(Number); return viewLandscape && turnable() ? [h, w] : [w, h]; };
+const frame = document.getElementById("previewFrame");
+function setView(size) {
+  viewSize = size; document.getElementById("preview").hidden = !size; document.documentElement.classList.toggle("previewing", !!size);
+  if (!size) { frame.removeAttribute("src"); return; }
+  const [w, h] = viewDims(); frame.width = w; frame.height = h; fitPreview();
+  if (!frame.getAttribute("src")) frame.src = location.pathname + "?preview" + location.hash;
+}
+function fitPreview() {
+  if (!viewSize) return;
+  const [w, h] = viewDims(), pane = document.getElementById("preview");
+  const k = Math.min(1, (pane.clientWidth - 32) / (w + 20), (pane.clientHeight - 32) / (h + 20));
+  document.getElementById("device").style.transform = `scale(${k})`;
+}
+window.addEventListener("resize", fitPreview);
+function sendPreview(go) { frame.contentWindow?.postMessage({ content, localImages, slug: go ? currentSlug() : "" }, location.origin); }
+window.addEventListener("message", e => {
+  if (e.origin !== location.origin) return;
+  if (PREVIEW && e.source === parent && e.data.content) {
+    content = e.data.content; Object.assign(localImages, e.data.localImages);
+    if (e.data.slug && currentSlug() !== e.data.slug) location.hash = e.data.slug; else renderAll();
+  } else if (!PREVIEW && e.source === frame.contentWindow && e.data.previewReady) sendPreview(false);
+});
+
+const head = document.querySelector("header.site");
+let headH = 0, headFrame = 0;
+function headVis() {
+  headFrame = 0;
+  const v = document.body.classList.contains("head-scroll") ? Math.max(0, headH - scrollY) : headH;
+  document.documentElement.style.setProperty("--head-vis", v + "px");
+}
+new ResizeObserver(() => { headH = head.offsetHeight; headVis(); }).observe(head);
+addEventListener("scroll", () => { if (!headFrame && document.body.classList.contains("head-scroll")) headFrame = requestAnimationFrame(headVis); }, { passive: true });
+function applyHeader() {
+  const h = content.site.layout.header, img = h.background === "image" && h.image, b = document.body.classList;
+  b.toggle("head-scroll", h.position === "scroll"); b.toggle("head-accent", h.background === "accent"); b.toggle("head-image", !!img);
+  b.toggle("head-compact", h.size === "compact"); b.toggle("head-tall", h.size === "tall");
+  document.documentElement.style.setProperty("--head-img", img ? `url("${imgSrc(h.image).replace(/["\\\n]/g, "")}")` : "none");
+  document.documentElement.style.setProperty("--head-shade", (+h.shade || 0) / 100);
+  headVis();
+}
+
+const EDITOR_DEVICE_KEY = "inwcc-editor-device";
+const ADMIN_PAGE = new URLSearchParams(location.search).has("admin");
+function showEditButton(on) { document.getElementById("editToggle").hidden = !on; }
+let editorDevice = false; try { editorDevice = localStorage.getItem(EDITOR_DEVICE_KEY) === "1"; } catch (e) {}
+showEditButton(!PREVIEW && (ADMIN_PAGE || editorDevice));
+
+(async () => {
+  if (PREVIEW) { parent.postMessage({ previewReady: true }, location.origin); return; }
+  try { content = await loadPublished(); }
+  catch (e) { document.getElementById("main").innerHTML = `<p class="sheet">The club's pages couldn't be loaded. Check your connection and reload.</p>`; return; }
+  renderAll(); scrollToItem();
+  if (ADMIN_PAGE) setEditing(true);
+})();
+if (!PREVIEW && "serviceWorker" in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
