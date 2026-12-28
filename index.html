@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="INWCC">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="icon" id="tabIcon" type="image/png" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" id="themeFonts" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Saira+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
@@ -732,9 +732,21 @@ async function shrinkImage(file) {
   c.width = c.height = 0;
   return { blob, type };
 }
-async function sendImage(file) {
+async function squareIcon(file) {
+  const url = URL.createObjectURL(file), img = new Image();
+  try {
+    await new Promise((ok, fail) => { img.onload = ok; img.onerror = () => fail(new Error("The image couldn't be read.")); img.src = url; });
+    const w = img.naturalWidth || 512, h = img.naturalHeight || 512, vector = file.type === "image/svg+xml";
+    const side = vector ? 512 : Math.min(512, Math.max(w, h)), scale = side / Math.max(w, h);
+    const c = document.createElement("canvas"); c.width = c.height = side;
+    const ctx = c.getContext("2d"); ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(img, (side - w * scale) / 2, (side - h * scale) / 2, w * scale, h * scale);
+    return { blob: await new Promise(ok => c.toBlob(ok, "image/png")), type: "image/png" };
+  } finally { URL.revokeObjectURL(url); }
+}
+async function sendImage(file, asIcon) {
   if (!/^image\//.test(file.type)) throw new Error("That file isn't an image.");
-  const { blob, type } = await shrinkImage(file);
+  const { blob, type } = await (asIcon ? squareIcon(file) : shrinkImage(file));
   const data = await new Promise((ok, fail) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = fail; r.readAsDataURL(blob); });
   const out = await api("POST", "/image", { name: file.name, type, data });
   localImages[out.path] = URL.createObjectURL(blob);
@@ -752,16 +764,17 @@ async function uploadPhotos(files, listPath) {
   } catch (e) { if (e.status !== undefined) apiFailed(e, ""); else saveStatus = e.message || "The image couldn't be read."; }
   busy = false; renderAll();
 }
-async function uploadImage(file, path) {
+async function uploadImage(file, path, asIcon) {
   busy = true; saveStatus = "Uploading the image..."; updateFoot();
   try {
-    const p = await sendImage(file);
+    const p = await sendImage(file, asIcon);
     remember(""); setPath(path, p); markDirty();
     saveStatus = "Image uploaded. Save to publish it.";
   } catch (e) { if (e.status !== undefined) apiFailed(e, ""); else saveStatus = e.message || "The image couldn't be read."; }
   busy = false; renderAll();
 }
 const imgSrc = u => localImages[u] || u;
+const tabIconSrc = t => t.favicon ? imgSrc(t.favicon) : "icons/icon-192.png";
 function getPath(path) { return path.split(".").reduce((o, k) => o == null ? o : o[k], content); }
 function setPath(path, value) {
   const keys = path.split("."); const last = keys.pop();
@@ -907,6 +920,8 @@ function applyTheme(t) {
   const logo = document.getElementById("brandLogo");
   if (t.logo) { const src = imgSrc(t.logo); if (logo.getAttribute("src") !== src) logo.src = src; }
   logo.hidden = !t.logo; document.getElementById("brandRings").hidden = !!t.logo;
+  const tabIcon = document.getElementById("tabIcon"), iconSrc = tabIconSrc(t);
+  if (tabIcon.getAttribute("href") !== iconSrc) tabIcon.href = iconSrc;
 }
 
 function renderChrome() {
@@ -1050,6 +1065,9 @@ function also(key, here) {
   out.push(...(u.tabs || []).filter(t => t !== here).map(t => t + " tab"));
   return out.length ? `<p class="hint also">Also in: ${esc(out.join(", "))}</p>` : "";
 }
+const faviconFields = () => `<div class="row" style="align-items:center"><img src="${esc(tabIconSrc(content.site.theme))}" alt="The icon now" width="32" height="32">
+  ${act("img-up", "Upload an icon", 'data-path="site.theme.favicon" data-icon' + (busy ? " disabled" : ""))}${content.site.theme.favicon ? act("favicon-del", "Back to the original", "", "danger") : ""}</div>
+  <p class="hint">The small picture on the browser tab and in bookmarks (the favicon). It shows very small, so a simple, square picture works best.</p>`;
 const logoFields = here => `${imageField("site.theme.logo")}${content.site.theme.logo ? act("logo-del", "Remove logo (back to the rings)", "", "danger") : ""}
   ${sel("site.theme.logoHeight", "Logo size", { 32: "Small", 40: "Medium", 48: "Large", 56: "Larger", 64: "Largest" })}${also("logo", here)}`;
 function titleBarFields(here) {
@@ -1334,7 +1352,7 @@ const EDITORS = {
       <div class="card"><p class="label">Start over</p><p class="hint">Puts every color, font and size back to the club's original look (the logo stays).</p>${act("theme-reset", "Reset the look")}</div>`;
   },
   chrome() {
-    return `<div class="card"><p class="label">Menu</p>${headerFields(TABS.chrome)}</div><div class="card"><p class="label">Footer</p>${footerFields(TABS.chrome)}</div>`;
+    return `<div class="card"><p class="label">Menu</p>${headerFields(TABS.chrome)}</div><div class="card"><p class="label">Browser tab icon</p>${faviconFields()}</div><div class="card"><p class="label">Footer</p>${footerFields(TABS.chrome)}</div>`;
   },
   club() {
     return `<div class="card"><p class="label">Email</p>${f("site.email", "The club's email (the contact form's messages go to it)", "email")}${also("email", "Club")}</div>
@@ -1420,7 +1438,7 @@ const FIELD_NAMES = { site: "Club details", pages: "Pages", news: "News", events
   galleries: "Galleries", photos: "Photos", draws: "Draws", weeks: "Weeks", changes: "Week changes", label: "Small heading", heading: "Heading",
   body: "Text", title: "Title", slug: "Address", nav: "In the menu", show: "Shown", width: "Width", card: "On a card", size: "Heading size",
   align: "Alignment", link: "Link", url: "Web address", image: "Image", caption: "Caption", imagePlace: "Image place", tab: "Tab name",
-  donateUrl: "Donate link", donateLabel: "Donate link's name", logoText: "Logo text", name: "Name", start: "Start", from: "From", to: "To",
+  donateUrl: "Donate link", donateLabel: "Donate link's name", logoText: "Logo text", favicon: "Browser tab icon", name: "Name", start: "Start", from: "From", to: "To",
   end: "End", where: "Where", note: "Note", notes: "Notes", fee: "Fee", spots: "Spots", closes: "Sign-up closes", date: "Date", author: "Author",
   item: "Item", price: "Price", source: "Source", count: "How many", more: "More link", moreLink: "More link goes to" };
 const fieldName = k => FIELD_NAMES[k] || (k.charAt(0).toUpperCase() + k.slice(1).replace(/([A-Z])/g, " $1").toLowerCase());
@@ -1617,6 +1635,7 @@ const ACTIONS = {
   "draw-del": (i, b) => getPath(b.dataset.path).splice(i, 1),
   "soc-add": () => { content.site.social.push({ label: "New link", url: "https://" }); addedPath = "site.social." + (content.site.social.length - 1); },
   "soc-del": i => content.site.social.splice(i, 1),
+  "favicon-del": () => { content.site.theme.favicon = ""; },
   "rate-add": () => { content.rates.push({ item: "New item", price: "", notes: "" }); addedPath = "rates." + (content.rates.length - 1); },
   "rate-del": i => content.rates.splice(i, 1),
   "min-add": () => { content.minutes.unshift({ label: "New minutes", date: TODAY, url: "https://" }); addedPath = "minutes.0"; },
@@ -1635,7 +1654,7 @@ const ACTIONS = {
   },
   "img-up": (i, b) => {
     const input = document.createElement("input"); input.type = "file"; input.accept = "image/*";
-    input.onchange = () => { if (input.files[0]) uploadImage(input.files[0], b.dataset.path); };
+    input.onchange = () => { if (input.files[0]) uploadImage(input.files[0], b.dataset.path, "icon" in b.dataset); };
     input.click(); return "keep";
   },
   "img-many": (i, b) => {
@@ -1664,7 +1683,7 @@ drawer.addEventListener("click", e => {
 });
 function runAct(b) {
   if (b.dataset.sec) { const sec = getPath(b.dataset.sec); if (sec) openSections.add(sec); tab = "page"; if (onPage) setOnPage(false); }
-  const changes = /^(pg|sch|news|ev|rate|s|btn|min|draw|press|logo|theme|soc|gal|photo)-/.test(b.dataset.act) && b.dataset.act !== "pg-go";
+  const changes = /^(pg|sch|news|ev|rate|s|btn|min|draw|press|logo|favicon|theme|soc|gal|photo)-/.test(b.dataset.act) && b.dataset.act !== "pg-go";
   if (changes) remember("");
   const r = ACTIONS[b.dataset.act](b.dataset.i != null ? +b.dataset.i : undefined, b);
   if (r === "keep") return;
