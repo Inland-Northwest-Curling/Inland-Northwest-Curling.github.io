@@ -1636,6 +1636,8 @@ const ACTIONS = {
   "soc-add": () => { content.site.social.push({ label: "New link", url: "https://" }); addedPath = "site.social." + (content.site.social.length - 1); },
   "soc-del": i => content.site.social.splice(i, 1),
   "favicon-del": () => { content.site.theme.favicon = ""; },
+  "logo-del": () => { content.site.theme.logo = ""; },
+  "theme-reset": () => { const t = content.site.theme; Object.assign(t, structuredClone(THEME_DEFAULT), { logoHeight: t.logoHeight }); },
   "rate-add": () => { content.rates.push({ item: "New item", price: "", notes: "" }); addedPath = "rates." + (content.rates.length - 1); },
   "rate-del": i => content.rates.splice(i, 1),
   "min-add": () => { content.minutes.unshift({ label: "New minutes", date: TODAY, url: "https://" }); addedPath = "minutes.0"; },
